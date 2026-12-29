@@ -125,7 +125,7 @@ button.part .tab { color: var(--link); text-decoration: underline dotted; text-u
 .discreta :is(.start-band, .band) .sens { background: color-mix(in srgb, var(--on-band) 28%, var(--band)); } .discreta .band .window .sens { background: color-mix(in srgb, var(--ink) 20%, var(--paper)); }
 .discreta .giant .sens { display: inline-block; line-height: .92; border-radius: 10px; }
 .discreta :is(input, textarea).sens:focus { color: var(--ink); background: var(--paper); }
-.discreta .mat { filter: blur(9px); }
+.discreta .mat { filter: blur(9px); } .discreta :is(.needle, .needle-dot) { visibility: hidden; }
 
 @media (max-width: 860px) {
   .top .wrap { flex-wrap: wrap; gap: 0 16px; padding-top: 6px; }

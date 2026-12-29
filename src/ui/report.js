@@ -33,7 +33,7 @@ function hero(ctx, p) {
   const who = [p.person?.nome?.v, p.person?.qualifica?.v, p.person?.livello?.v && `livello ${p.person.livello.v}`].filter(Boolean);
   return h('div.hero.wrap', null,
     h('div.window', null,
-      h('div.window-head', null, h('p.window-co.sens', { text: p.company?.nome?.v ?? 'Azienda non trovata' }), who.length ? h('p.window-who', null, who.map((w, i) => [i ? ', ' : '', h('span', { class: i === 0 && p.person?.nome?.v ? 'sens' : '', text: w })])) : null),
+      h('div.window-head', null, h('p.window-co.sens', { text: p.company?.nome?.v ?? 'Azienda non trovata' }), who.length ? h('p.window-who', null, who.map((w, i) => [i ? ', ' : '', h('span', { class: 'sens', text: w })])) : null),
       h('h1', null, h('span.window-label', { text: `Netto, ${periodLabel(p).toLowerCase()}` }), isNum(val(t.netto)) ? numButton(ctx, t.netto, 'Netto in busta', { path: 'totals.netto', class: 'giant' }) : h('button.giant.num', { type: 'button', onclick: () => ctx.go('correggi') }, 'Da completare')),
       line),
     h('div.say', null, h('p.sentence', null, sentence(p).map(x => (typeof x === 'string' ? x : h('b.sens', { text: x.n })))),
@@ -43,11 +43,14 @@ function hero(ctx, p) {
 function sintesi(ctx, p) {
   const sp = split(p);
   if (!sp) return null;
-  const per100 = v => Math.round(v / sp.whole * 1000) / 10, of = k => k === 'netto' ? null : itemsOf(p, k === 'altro' ? 'trattenute' : k, 'tratt');
+  const per100 = v => Math.round(v / sp.whole * 1000) / 10, of = k => k === 'netto' ? null : k === 'ignoto' ? [] : itemsOf(p, k === 'altro' ? 'trattenute' : k, 'tratt');
+  // Se le voci superano il totale le percentuali sarebbero false: niente grafico finché non si corregge.
+  if (sp.over) return sec('sintesi', 'Dove finisce ogni euro', null, h('p', null, 'Le trattenute riconosciute superano il totale di ', h('b.sens', { text: eur(sp.over) }), ': finché i conti non tornano un grafico mostrerebbe proporzioni sbagliate.'), h('p', null, h('button.btn', { type: 'button', onclick: () => ctx.go('correggi') }, 'Correggi i dati')));
+  const rim = sp.back.length > 0;
   return sec('sintesi', 'Dove finisce ogni euro', null,
     h('div.duo.duo-a', null,
-      donut({ segs: sp.segs, whole: sp.whole, big: eur0(sp.gross), small: 'competenze', label: `Dove finiscono ${eur(sp.gross)} di competenze: ${sp.segs.map(x => `${x.label} ${pct(x.value / sp.whole)}`).join(', ')}` }),
-      h('div', null, h('table.per100', null, h('caption', { text: 'Su 100 euro di competenze' }),
+      donut({ segs: sp.segs, whole: sp.whole, big: eur0(rim ? sp.whole : sp.gross), small: rim ? 'con i rimborsi' : 'competenze', label: `Dove finiscono ${eur(sp.gross)} di competenze: ${sp.segs.map(x => `${x.label} ${pct(x.value / sp.whole)}`).join(', ')}` }),
+      h('div', null, h('table.per100', null, h('caption', { text: rim ? 'Su 100 euro, rimborsi compresi' : 'Su 100 euro di competenze' }),
         h('thead', null, h('tr', null, h('th', { scope: 'col', text: 'Dove' }), h('th.r', { scope: 'col', text: 'Su 100 €' }), h('th.r', { scope: 'col', text: 'Nel mese' }))),
         h('tbody', null, sp.segs.map(x => h('tr', null, h('th', { scope: 'row' }, h('i', { class: 'sw ' + x.color }), x.label), h('td.r.strong', { num: num2(per100(x.value)).replace(/0$/, '') + '\u00a0€' }), h('td.r', null, x.key === 'netto' ? numButton(ctx, p.totals.netto, 'Netto in busta', { path: 'totals.netto' }) : groupButton(ctx, of(x.key), x.label, x.value)))))),
       sp.back.length ? h('p.note', null, sp.back.map(b => [`${b.label}: questo mese il saldo è a tuo favore, `, h('span.sens', { text: eur(-b.value) }), ' ti sono stati restituiti. Per questo la somma supera le competenze.'])) : null)));
@@ -65,7 +68,8 @@ function cascata(ctx, p) {
     } else rows.push({ label: x.label, value: -x.value, color: x.color });
   }
   for (const b of sp.back) rows.push({ label: `${b.label} restituite`, value: -b.value, color: 'c-altro' });
-  if (sp.rounding) rows.push({ label: 'Arrotondamento', value: sp.rounding, color: 'c-altro' });
+  if (sp.over) rows.push({ label: 'Non spiegato', value: sp.over, color: 'c-altro' });
+  if (sp.rounding >= .5) rows.push({ label: 'Arrotondamento', value: sp.rounding, color: 'c-altro' });
   rows.push({ label: 'Netto', value: sp.net, kind: 'total', color: 'c-netto' });
   return sec('cascata', 'Dal lordo al netto', `Si parte da tutte le competenze del mese. Ogni gradino è una trattenuta, l'ultima colonna è quello che ricevi.`, waterfall({ rows: rows.map(r => ({ kind: 'delta', ...r })), label: `Cascata da ${eur(sp.gross)} di competenze a ${eur(sp.net)} netti` }));
 }
@@ -83,7 +87,7 @@ function composizione(ctx, p) {
   return sec('composizione', 'Da che cosa è fatto il lordo', (p.buckets.comp?.base ?? 0) > 0 ? text : null,
     h('div.duo.duo-b', null,
       h('ul.ranked', null, ranked.map(x => h('li', null, h('div.ranked-row', null, h('span', { text: x.label }), h('span.ranked-n', null, h('span.muted', { text: pct(x.value / tot, 0) }), x.key === 'ignoto' ? h('span.sens', { text: eur(x.value) }) : groupButton(ctx, itemsOf(p, x.key, 'comp'), x.label, x.value))), h('div.track', { 'aria-hidden': 'true' }, h('i', { class: 'fill ' + x.color, style: { width: Math.max(0, x.value / max * 100) + '%' } }))))),
-      segs.length > 1 ? donut({ segs, whole: tot, big: eur0(tot), small: 'competenze', label: `Composizione delle competenze: ${segs.map(x => `${x.label} ${pct(x.value / tot)}`).join(', ')}` }) : null));
+      segs.length > 1 ? donut({ segs, whole: tot, big: eur0(tot), small: Math.abs(tot - (val(p.totals.competenze) ?? tot)) > 1 ? 'voci sommate' : 'competenze', label: `Composizione delle competenze: ${segs.map(x => `${x.label} ${pct(x.value / tot)}`).join(', ')}` }) : null));
 }
 
 function tempo(ctx, p) {
@@ -122,14 +126,14 @@ function imposte(ctx, p) {
     const more = y => {
       const base = val(p.bases?.inps), c = p.buckets?.tratt?.contributi; let m = null;
       try { m = ctx.api.marginalRate?.({ year: p.period?.year, imponibile: y, inpsRate: base > 0 && c > 0 && c / base < .13 ? c / base : .0919 }); } catch { /* non calcolabile */ }
-      return isNum(m?.effettiva) && m.effettiva > 0 && m.effettiva < 1 ? h('p', null, 'Di 100 euro lordi in più ne resterebbero circa ', h('strong', { text: `${Math.round((1 - m.effettiva) * 100)} €` }), ', dopo contributi, IRPEF e detrazioni che si riducono. Addizionali escluse.') : '';
+      return isNum(m?.effettiva) && m.effettiva > 0 && m.effettiva < 1 ? h('p.sens-n', null, 'Di 100 euro lordi in più ne resterebbero circa ', h('strong', { text: `${Math.round((1 - m.effettiva) * 100)} €` }), ', dopo contributi, IRPEF e detrazioni che si riducono. Addizionali escluse.') : '';
     };
     const draw = () => {
       ctx.months = Number(sel.value);
       let par = null; try { par = ctx.api.paramsFor?.(p.period?.year); } catch { /* anno assente */ }
       const br = brackets(p.period?.year, par), y = p.bases.fiscale.v * ctx.months, rate = br.find(([to]) => y <= to)[1], i = br.findIndex(([to]) => y <= to), room = br[i][0] - y;
       clear(holder).append(ruler({ brackets: br, value: y, label: `Scaglioni IRPEF: con circa ${eur0(y)} l'anno sei nello scaglione al ${pct(rate)}` }),
-        h('p', null, 'L\'ultima fetta del tuo reddito paga il ', h('strong', { text: pct(rate) }), room !== Infinity ? [' e mancano circa ', h('span.sens', { text: eur0(Math.round(room / 100) * 100) }), ' allo scaglione successivo.'] : '.', ' Le fette sotto pagano le aliquote più basse.'), more(y));
+        h('p.sens-n', null, 'L\'ultima fetta del tuo reddito paga il ', h('strong', { text: pct(rate) }), room !== Infinity ? [' e mancano circa ', h('span.sens', { text: eur0(Math.round(room / 100) * 100) }), ' allo scaglione successivo.'] : '.', ' Le fette sotto pagano le aliquote più basse.'), more(y));
     };
     draw();
     side = h('div', null, h('h3', null, 'Il tuo scaglione ', h('span.tagx', { text: 'stima' })), h('p.with-select', null, h('label', { for: sel.id }, 'Imponibile di questo mese per'), sel), holder);
@@ -158,8 +162,8 @@ function extra(ctx, p) {
   const max = o ? Math.max(...o.items.map(i => i.amount), 1) : 1;
   const A = h('section', { id: 'straordinari', 'aria-labelledby': 't-straordinari' }, h('h2', { id: 't-straordinari', text: 'Straordinari' }), !o ? none('') : [
     h('p.mid-n', null, groupButton(ctx, o.items, 'Straordinari', o.euro)),
-    h('p', null, o.ore !== null ? `${plural(o.ore, 'ora', 'ore')} in più${o.rate ? `, pagate in media ${eur(o.rate)} lordi l'una.` : '.'}${o.items.some(i => i.unit === 'ore' && isNum(i.qty)) && round2(o.rate * o.ore) < o.euro - 1 ? ' Il resto sono maggiorazioni su ore già pagate.' : ''}` : 'Il numero di ore non è presente nel cedolino.'),
-    h('ul.ranked.tight', null, o.items.map(i => h('li', null, h('div.ranked-row', null, h('span', null, i.desc, h('small', { text: isNum(i.qty) ? unitLabel(i.qty, i.unit) + (isNum(i.base) && i.unit === 'ore' ? ` a ${eur(i.base)}` : '') : '' })), itemButton(ctx, i)), h('div.track', { 'aria-hidden': 'true' }, h('i.fill.c-straordinari', { style: { width: Math.max(0, i.amount / max * 100) + '%' } })))))]);
+    h('p.sens-n', null, o.ore !== null ? `${plural(o.ore, 'ora', 'ore')} in più${o.rate ? `, pagate in media ${eur(o.rate)} lordi l'una.` : '.'}${o.items.some(i => i.unit === 'ore' && isNum(i.qty)) && round2(o.rate * o.ore) < o.euro - 1 ? ' Il resto sono maggiorazioni su ore già pagate.' : ''}` : 'Il numero di ore non è presente nel cedolino.'),
+    h('ul.ranked.tight', null, o.items.map(i => h('li', null, h('div.ranked-row', null, h('span', null, i.desc, h('small', { text: isNum(i.qty) ? unitLabel(i.qty, i.unit) + (isNum(i.base) && i.unit === 'ore' ? ` a ${eur(i.base)}` : '') : '', class: 'sens-n' })), itemButton(ctx, i)), h('div.track', { 'aria-hidden': 'true' }, h('i.fill.c-straordinari', { style: { width: Math.max(0, i.amount / max * 100) + '%' } })))))]);
   const year = ctx.list.map(e => e.p).filter(x => x.period?.kind === 'mensile' && x.period.year === p.period?.year && ctx.api.samePerson(x, p));
   if (o?.ore > 0 && year.length > 2) A.append(h('div.others', null, h('h3', { text: `Le ore nel ${p.period.year}` }), columns({ height: 190, rows: year.map(x => ({ label: periodLabel(x), short: periodShort(x).slice(0, 3), ore: x === p ? null : x.buckets?.straordinariOre ?? null, qui: x === p ? o.ore : null })), series: [{ key: 'ore', label: 'Ore', color: 'c-altro' }, { key: 'qui', label: 'Ore', color: 'c-straordinari' }], format: v => qty(Math.round(v * 10) / 10), unit: v => `${qty(v)} ore`, label: 'Ore di straordinario nei mesi caricati' })));
   const tt = t ? t.esenti + t.imponibili : 0;
@@ -167,7 +171,7 @@ function extra(ctx, p) {
     h('p.mid-n', null, groupButton(ctx, t.items, 'Trasferte e rimborsi', t.totale)),
     h('p', { text: [t.giorni !== null ? `${plural(t.giorni, 'giorno', 'giorni')} fuori sede` : null, t.km ? `${qty(t.km)} km rimborsati` : null].filter(Boolean).join(' e ') + (t.giorni !== null || t.km ? '.' : 'Giorni e chilometri non presenti nel cedolino.') }),
     tt > 0 ? [h('div.splitbar', { role: 'img', 'aria-label': `Esente ${eur(t.esenti)}, tassato ${eur(t.imponibili)}` }, t.esenti > 0 ? h('i.fill.c-trasferte', { style: { flex: t.esenti } }) : null, t.imponibili > 0 ? h('i.fill.c-altro', { style: { flex: t.imponibili } }) : null), h('div.split-l', null, h('p', null, h('i.sw.c-trasferte'), 'Esente ', h('b.sens', { text: eur(t.esenti) })), h('p', null, h('i.sw.c-altro'), 'Tassato ', h('b.sens', { text: eur(t.imponibili) }))), h('p.muted', { text: 'La parte esente arriva intera: niente contributi e niente IRPEF.' })] : null,
-    h('ul.ranked.tight', null, t.items.map(i => h('li', null, h('div.ranked-row', null, h('span', null, i.desc, h('small', { text: isNum(i.qty) ? unitLabel(i.qty, i.unit) + (!i.unit && /rimborso_km/.test(i.cat) ? '\u00a0km' : '') + (isNum(i.base) ? ` a ${eur(i.base)}` : '') : '' })), itemButton(ctx, i)))))]);
+    h('ul.ranked.tight', null, t.items.map(i => h('li', null, h('div.ranked-row', null, h('span', null, i.desc, h('small', { text: isNum(i.qty) ? unitLabel(i.qty, i.unit) + (!i.unit && /rimborso_km/.test(i.cat) ? '\u00a0km' : '') + (isNum(i.base) ? ` a ${eur(i.base)}` : '') : '', class: 'sens-n' })), itemButton(ctx, i)))))]);
   return h('div.sec.duo.split.twosec', null, A, B);
 }
 
@@ -232,7 +236,7 @@ function voci(ctx, p) {
     const btn = h('button.desc', { type: 'button', 'aria-expanded': 'false', 'aria-controls': id, onclick: () => { const o = det.hidden; det.hidden = !o; btn.setAttribute('aria-expanded', o); } }, h('span', { text: i.desc }));
     const meta = [isNum(i.qty) ? unitLabel(i.qty, i.unit) : null, isNum(i.base) ? `base ${num2(i.base)}` : null].filter(Boolean).join(', ');
     const amt = () => itemButton(ctx, i, { text: num2(i.amount) });
-    return { i, text: `${i.code ?? ''} ${i.desc} ${info.term} ${GROUP_LABEL[i.group] ?? ''}`.toLowerCase(), rows: [h('tr', null, h('th', { scope: 'row' }, btn, meta ? h('small.only-s', { text: meta }) : null), h('td.r.hide-s', { num: isNum(i.qty) ? unitLabel(i.qty, i.unit) : '' }), h('td.r.hide-s.sens', { num: isNum(i.base) ? num2(i.base) : '' }), h('td.r', null, i.side === 'comp' ? amt() : i.side === 'info' ? h('span.info-n', null, amt()) : ''), h('td.r', null, i.side === 'tratt' ? amt() : '')), det] };
+    return { i, text: `${i.code ?? ''} ${i.desc} ${info.term} ${GROUP_LABEL[i.group] ?? ''}`.toLowerCase(), rows: [h('tr', null, h('th', { scope: 'row' }, btn, meta ? h('small.only-s.sens-n', { text: meta }) : null), h('td.r.hide-s', { num: isNum(i.qty) ? unitLabel(i.qty, i.unit) : '' }), h('td.r.hide-s.sens', { num: isNum(i.base) ? num2(i.base) : '' }), h('td.r', null, i.side === 'comp' ? amt() : i.side === 'info' ? h('span.info-n', null, amt()) : ''), h('td.r', null, i.side === 'tratt' ? amt() : '')), det] };
   };
   const push = (label, items, side) => {
     if (!items.length) return;
@@ -259,7 +263,7 @@ function notice(ctx, p) {
   const miss = [['competenze', 'totale competenze'], ['trattenute', 'totale trattenute'], ['netto', 'netto']].filter(([k]) => !isNum(val(p.totals?.[k]))).map(x => x[1]), low = isNum(p.confidence) && p.confidence < .7;
   const un = [p.buckets?.unexplainedComp, p.buckets?.unexplainedTratt].some(v => Math.abs(v ?? 0) > 1);
   if (!miss.length && !low && !(p.warnings ?? []).length && !un) return null;
-  return h('div.notice.wrap', { role: 'note' }, h('div', null, h('strong', { text: miss.length ? `Non ho trovato: ${miss.join(', ')}.` : 'La lettura può essere incompleta.' }), ' ', [...new Set(p.warnings ?? [])].slice(0, 3).join(' ') || (un ? 'Alcuni importi non sono collegati a una voce. ' : '') + 'Controlla i numeri e correggi quelli sbagliati.'), h('button.btn', { type: 'button', onclick: () => ctx.go('correggi') }, 'Correggi i dati'));
+  return h('div.notice.wrap', { role: 'note' }, h('div', null, h('strong', { text: miss.length ? `Non ho trovato: ${miss.join(', ')}.` : p.corrected ? 'I conti non tornano con le correzioni fatte.' : 'La lettura può essere incompleta.' }), ' ', [...new Set(p.warnings ?? [])].slice(0, 3).join(' ') || (un ? 'Alcuni importi non sono collegati a una voce. ' : '') + 'Controlla i numeri e correggi quelli sbagliati.'), h('button.btn', { type: 'button', onclick: () => ctx.go('correggi') }, 'Correggi i dati'));
 }
 
 export function monthTabs(ctx, view) {

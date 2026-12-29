@@ -22,10 +22,14 @@ export function split(p) {
     if (v < 0) back.push({ key: g, label, value: v }); else segs.push({ key: g, label, value: v, color });
   }
   const known = segs.slice(1).reduce((a, x) => a + x.value, 0) + back.reduce((a, x) => a + x.value, 0);
-  const rest = round2(gross - net - known);
-  if (rest > 0.02) segs.push({ key: 'altro', label: rest < 1 ? 'Arrotondamenti' : 'Altro', value: rest, color: 'c-altro' });
+  // Quel che resta sono le altre trattenute, l'arrotondamento e, se i conti non tornano, una parte non spiegata: mai chiamarla in altro modo.
+  const rest = round2(gross - net - known), un = round2(p.buckets?.unexplainedTratt ?? 0), arr = isNum(p.totals.arrotondamento) ? p.totals.arrotondamento : 0;
+  const gap = round2(rest - (t.trattenute ?? 0) + arr), odd = Math.abs(gap) >= 1 ? gap : Math.abs(un) >= 1 && Math.abs(gap - un) < 1 ? un : 0, other = round2(rest - odd);
+  const its = (p.items ?? []).filter(i => i.side === 'tratt' && i.group === 'trattenute' && i.amount >= 1);
+  if (other > 0.02) segs.push({ key: 'altro', label: other < 1 ? 'Arrotondamenti' : its.length === 1 ? its[0].desc : 'Altre trattenute', value: other, color: 'c-altro' });
+  if (odd > 0) segs.push({ key: 'ignoto', label: 'Non spiegato', value: odd, color: 'c-altro' });
   const whole = round2(segs.reduce((a, x) => a + x.value, 0));
-  return { gross, net, segs: segs.filter(x => x.value > 0), back, whole, rounding: rest < -0.02 ? -rest : 0 };
+  return { gross, net, segs: segs.filter(x => x.value > 0), back, whole, rounding: other < -0.02 ? -other : 0, over: odd < 0 ? -odd : 0 };
 }
 
 export function composition(p) {
@@ -47,6 +51,7 @@ export function sentence(p) {
   if (get('imposte')) parts.push([eur0(get('imposte')), ' imposte']);
   if (get('previdenza')) parts.push([eur0(get('previdenza')), ' fondo pensione']);
   if (get('altro') >= 1) parts.push([eur0(get('altro')), ' altre trattenute']);
+  if (get('ignoto')) parts.push([eur0(get('ignoto')), ' non spiegati']);
   out.push('Su ', { n: eur0(s.gross) }, ' di competenze te ne arrivano ', { n: eur0(s.net) }, '.');
   if (parts.length) {
     out.push(' Del resto, ');
@@ -81,7 +86,9 @@ export function travel(p) {
   const isKm = i => KM.test(i.desc) || /rimborso_km/.test(i.cat);
   const days = items.filter(i => i.unit === 'giorni' && isNum(i.qty));
   // Parte esente e parte tassata della stessa trasferta riportano gli stessi giorni: si conta il massimo, non la somma.
-  const giorni = days.length ? Math.max(...days.map(i => i.qty)) : null;
+  // Italia ed estero sono invece giorni diversi e si sommano.
+  const top = re => Math.max(0, ...days.filter(i => re.test(i.desc)).map(i => i.qty)), it = top(/ital/i), es = top(/ester/i);
+  const giorni = days.length ? Math.max(it + es, ...days.map(i => i.qty)) : null;
   const km = items.filter(i => isKm(i) && isNum(i.qty)).reduce((a, i) => a + i.qty, 0) || null;
   return { items, giorni, piuRighe: days.length > 1, km, esenti: p.buckets?.trasferteEsenti || 0, imponibili: p.buckets?.trasferteImponibili || 0, totale: p.buckets?.comp?.trasferte ?? 0 };
 }

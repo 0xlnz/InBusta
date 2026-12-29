@@ -341,7 +341,7 @@ export function recompute(doc) {
   const part = (id, name, V, s, gap) => {
     if (!V || !items.length) return;
     if (Math.abs(gap) <= 0.011) add(id, 'ok', `Le ${name} tornano voce per voce`, `La somma delle righe è ${eur(s)}, come il totale.`);
-    else add(id, 'warn', `Una parte delle ${name} non è spiegata`, `Le righe lette sommano ${eur(s)}, il totale è ${eur(V.v)}: mancano ${eur(gap)}. Nei grafici compaiono come «non spiegato».`);
+    else add(id, 'warn', gap > 0 ? `Una parte delle ${name} non è spiegata` : `Le voci superano il totale delle ${name}`, `Le righe lette sommano ${eur(s)}, il totale è ${eur(V.v)}: ${gap > 0 ? `mancano ${eur(gap)}` : `ci sono ${eur(-gap)} in più`}. Nei grafici la differenza compare come «non spiegato».`);
   };
   part('voci-comp', 'competenze', C, sc, buckets.unexplainedComp);
   part('voci-tratt', 'trattenute', T, st, buckets.unexplainedTratt);

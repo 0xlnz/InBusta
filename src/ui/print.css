@@ -18,3 +18,4 @@ select { appearance: none; border: 0 !important; background: none !important; pa
 tfoot { display: table-row-group; } .ledger > div, .per100 tbody th, .per100 td { padding-block: 1.6mm; } .leave { padding-block: 3mm; grid-template-columns: 9em 1fr; } .flags li { padding-block: 2.5mm; grid-template-columns: 1fr 1.6fr; } .passed { display: none; }
 .duo-a { grid-template-columns: 1.1fr 1fr; } .per100 th { white-space: nowrap; } .others { margin-top: 5mm; } .ranked li + li { margin-top: 3mm; } .items th:first-child { width: 44%; } .items { font-size: 9pt; } .notice { padding-block: 3mm; }
 .chart text { font-size: 17px; } .cols svg, .lines svg { max-height: 46mm; } .waterfall svg { max-height: 48mm; }
+.discreta :is(.sens, .sens-n, .mat, .needle, .needle-dot) { visibility: hidden !important; }

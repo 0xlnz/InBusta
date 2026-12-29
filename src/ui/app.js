@@ -28,7 +28,7 @@ const ctx = {
   go(name) { if (location.hash === '#' + name) route(); else location.hash = name; },
   edit(ov) { st.cur.ov = ov; refresh(st.cur); },
   show(o) {
-    const e = st.cur, cor = v => ({ ...o, src: e.src, onCorrect: v ? n => { v(n); route(true); announce('Valore corretto. Il report è aggiornato.'); } : null });
+    const e = st.cur, cor = v => ({ ...o, src: e.src, onCorrect: v ? async n => { v(n); await route(true); [...document.querySelectorAll('.num')].find(b => b.offsetParent && b.getAttribute('aria-label')?.startsWith(o.label + ':'))?.focus({ preventScroll: true }); announce('Valore corretto. Il report è aggiornato.'); } : null });
     if (o.item) openSheet({ ...cor(n => ctx.edit(setItem(e.ov, o.item.id, { amount: n }, e.raw.items.find(i => i.id === o.item.id)))), onReset: () => { const items = { ...e.ov.items }; delete items[o.item.id]; ctx.edit({ ...e.ov, items }); route(true); } });
     else if (o.path) { const read = o.path.split('.').reduce((x, k) => x?.[k], e.raw)?.v; openSheet({ ...cor(n => ctx.edit(setField(e.ov, o.path, n, read))), onReset: () => { ctx.edit(setField(e.ov, o.path, null, read)); route(true); } }); }
     else openSheet({ ...o, src: e.src });
@@ -179,6 +179,10 @@ addEventListener('drop', e => { if (!isFile(e)) return; e.preventDefault(); dept
 
 // ---- modalità discreta, finestre, esportazione
 const disc = $('#discreta');
+// Chi stampa con gli importi nascosti non deve ritrovarli nel PDF, nemmeno nelle descrizioni per lettori di schermo.
+let labels = [];
+addEventListener('beforeprint', () => { if (document.body.classList.contains('discreta')) labels = [...document.querySelectorAll('main [aria-label], main [title]')].map(el => { const a = el.getAttribute('aria-label'), t = el.getAttribute('title'); el.removeAttribute('aria-label'); el.removeAttribute('title'); return [el, a, t]; }); });
+addEventListener('afterprint', () => { for (const [el, a, t] of labels) { if (a !== null) el.setAttribute('aria-label', a); if (t !== null) el.setAttribute('title', t); } labels = []; });
 disc.addEventListener('click', () => { const on = document.body.classList.toggle('discreta'); disc.setAttribute('aria-pressed', on); announce(on ? 'Nomi e importi nascosti' : 'Nomi e importi visibili'); });
 for (const d of document.querySelectorAll('dialog')) {
   d.addEventListener('click', e => { if (e.target === d) d.close(); });

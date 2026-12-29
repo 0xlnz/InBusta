@@ -24,7 +24,7 @@ export function renderYear(ctx, root) {
   const avg = rows.length > 2 ? yv?.average?.netto : null, gaps = (yv?.missing ?? []).map(m => MESI[m.month - 1].toLowerCase());
   const ded = [['contributi', 'Contributi INPS', 'c-contributi'], ['previdenza', 'Fondo pensione', 'c-previdenza'], ['imposte', 'Imposte', 'c-imposte'], ['trattenute', 'Altre trattenute', 'c-altro']].filter(([k]) => rows.some(r => r[k] > 1)).map(([key, label, color]) => ({ key, label, color }));
   const box = (title, text, el) => h('section.panel', null, h('h2.h3', { text: title }), text ? h('p.muted', { text }) : null, el);
-  const cols = [['net', 'Netto'], ['gross', 'Competenze'], ['contributi', 'Contributi'], ['imposte', 'Imposte'], ['previdenza', 'Fondo'], ['trattenute', 'Altro'], ['ore', 'Ore straord.'], ['trasferte', 'Trasferte'], ['tfr', 'TFR']].filter(([k]) => rows.some(r => isNum(r[k])));
+  const cols = [['net', 'Netto'], ['gross', 'Competenze'], ['contributi', 'Contributi'], ['imposte', 'Imposte'], ['previdenza', 'Fondo'], ['trattenute', 'Altre tratt.'], ['ore', 'Ore straord.'], ['trasferte', 'Trasferte'], ['tfr', 'TFR']].filter(([k]) => rows.some(r => isNum(r[k])));
   const f = (k, v) => (isNum(v) ? h('span', { class: k === 'ore' ? '' : 'sens', num: k === 'ore' ? qty(v) : num2(v) }) : h('span.missing', { text: '\u2013', 'aria-label': 'non trovato' }));
   clear(root).append(
     band(people.length > 1 ? [ctx.year ? `Il ${ctx.year} di ` : 'Tutti i mesi di ', h('span.sens-n', { text: whoName(who, ctx.who) })] : ctx.year ? `Il tuo ${ctx.year}` : 'Tutti i mesi', isNum(net) ? ['Con ', names, people.length > 1 ? ' risultano ' : ' hai ricevuto ', h('b.sens', { text: eur0(net) }), ' netti su ', h('b.sens', { text: eur0(gross ?? 0) }), ' di competenze.', isNum(avg) ? [' In media ', h('b.sens', { text: eur0(avg) }), ' netti nei mesi ordinari.'] : '', gaps.length ? ` Mancano: ${gaps.join(', ')}.` : ''] : 'Mancano i totali di qualche mese.', people.length > 1 ? h('label.pick', null, 'Persona ', h('select.sens-n', { onchange: e => { ctx.who = Number(e.target.value); ctx.year = undefined; renderYear(ctx, root); } }, people.map((g, i) => h('option', { value: i, selected: i === ctx.who }, whoName(g, i))))) : null, years.length > 1 ? h('label.pick', null, 'Anno ', h('select', { onchange: e => { ctx.year = e.target.value === '' ? null : Number(e.target.value); renderYear(ctx, root); } }, years.map(y => h('option', { value: y ?? '', selected: y === ctx.year }, y ?? 'Senza data')))) : null),
@@ -68,14 +68,16 @@ export function renderSim(ctx, root) {
   }
   const S = ctx.sim, out = h('div.sim-out', { 'aria-live': 'polite' }), steps = h('div');
   const add = p.buckets?.addizionali, fisc = val(p.bases?.fiscale), addRate = add > 0 && fisc > 0 && add / fisc < .05 ? add / fisc : 0;
+  const err = h('p.err', { role: 'alert' });
+  const check = (n, v) => { const ok = v !== null && v >= 0; if (ok) n.removeAttribute('aria-invalid'); else n.setAttribute('aria-invalid', 'true'); err.textContent = ok ? '' : 'Scrivi un numero da 0 in su, per esempio 1.500. Finché non è valido uso il valore di prima.'; return ok; };
   const field = (k, label, max, st, suffix, note) => {
     const id = uid('sim'), r = h('input', { type: 'range', min: 0, max, step: st, value: S[k], 'aria-label': `${label}, cursore`, tabindex: 0 }), n = h('input', { type: 'text', inputmode: 'decimal', id, value: qty(S[k]), autocomplete: 'off' });
     r.addEventListener('input', () => { S[k] = Number(r.value); n.value = qty(S[k]); draw(); });
-    n.addEventListener('input', () => { const v = parseNum(n.value); if (v !== null && v >= 0) { S[k] = v; r.value = v; draw(); } });
+    n.addEventListener('input', () => { const v = parseNum(n.value); if (check(n, v)) { S[k] = v; r.value = v; draw(); } });
     n.addEventListener('blur', () => { n.value = qty(S[k]); });
     return h('div.slider', null, h('label', { for: id }, label, note ? h('small', { text: note }) : null), h('span.with-unit', null, n, suffix), r);
   };
-  const mini = (k, label, suffix) => { const id = uid('sim'), n = h('input', { type: 'text', inputmode: 'decimal', id, value: num2(S[k]).replace(/,00$/, ''), autocomplete: 'off', class: 'sens' }); n.addEventListener('input', () => { const v = parseNum(n.value); if (v !== null && v >= 0) { S[k] = v; draw(); } }); return h('div.mini', null, h('label', { for: id, text: label }), h('span.with-unit', null, n, suffix)); };
+  const mini = (k, label, suffix) => { const id = uid('sim'), n = h('input', { type: 'text', inputmode: 'decimal', id, value: num2(S[k]).replace(/,00$/, ''), autocomplete: 'off', class: 'sens' }); n.addEventListener('input', () => { const v = parseNum(n.value); if (check(n, v)) { S[k] = v; draw(); } }); n.addEventListener('blur', () => { n.value = num2(S[k]).replace(/,00$/, ''); }); return h('div.mini', null, h('label', { for: id, text: label }), h('span.with-unit', null, n, suffix)); };
   const draw = () => {
     let r = null;
     try { r = ctx.api.simulate({ year: p.period?.year ?? 2026, monthlyInps: val(p.bases?.inps) ?? base.monthly, inpsRate: base.inpsRate, months: 13, ral: S.ral, addizionaliRate: addRate }, { ralDelta: S.aumento, straordinari: { ore: S.ore * 12, tariffaOraria: S.tariffa }, fondoPensione: { percent: S.fondo } }); } catch (e) { console.error(e); }
@@ -91,7 +93,7 @@ export function renderSim(ctx, root) {
   draw();
   clear(root).append(band('E se…?', `Parto dai dati di ${periodLabel(p).toLowerCase()} e stimo un anno intero con le regole IRPEF in vigore. È una stima, non un preventivo.`),
     h('div.wrap.sections', null, h('div.sim', null,
-      h('form.sim-in', { onsubmit: e => e.preventDefault() }, h('div.minis', null, mini('ral', 'Lordo annuo di partenza', '€'), mini('tariffa', 'Un\'ora di straordinario', '€')), h('p.muted', { text: base.monthly ? `Lordo annuo: ${base.from} × 13. Se conosci la tua RAL, scrivila.` : 'Non ho trovato la paga mensile: scrivi la tua RAL.' }),
+      h('form.sim-in', { onsubmit: e => e.preventDefault() }, h('div.minis', null, mini('ral', 'Lordo annuo di partenza', '€'), mini('tariffa', 'Un\'ora di straordinario', '€')), err, h('p.muted', { text: base.monthly ? `Lordo annuo: ${base.from} × 13. Se conosci la tua RAL, scrivila.` : 'Non ho trovato la paga mensile: scrivi la tua RAL.' }),
         field('aumento', 'Aumento del lordo annuo', 10000, 100, '€'), field('ore', 'Straordinari in più', 40, 1, 'ore al mese'), field('fondo', 'Versamento al fondo pensione in più', 20, .5, '%', 'percentuale del lordo')),
       out), steps));
 }
@@ -116,8 +118,8 @@ export function renderEdit(ctx, root) {
   const e = ctx.cur, raw = e.raw, p = e.p, cats = Object.entries(ctx.api.CATEGORIES ?? {});
   const status = h('p.edit-status', { role: 'status' }), tb = h('tbody');
   const refresh = () => {
-    const now = ctx.cur.p, bal = balance(now), n = countOverrides(ctx.cur.ov);
-    clear(status).append(bal ? (bal.ok ? 'I totali tornano. ' : h('strong', null, 'Non torna: tra competenze meno trattenute e netto ci sono ', h('span.sens', { text: eur(Math.abs(bal.scarto)) }), '. ')) : 'Completa competenze, trattenute e netto. ', n ? `${n} ${n === 1 ? 'correzione' : 'correzioni'} a mano.` : 'Nessuna correzione.');
+    const now = ctx.cur.p, bal = balance(now), n = countOverrides(ctx.cur.ov), odd = [['competenze', now.buckets?.unexplainedComp], ['trattenute', now.buckets?.unexplainedTratt]].find(([, v]) => Math.abs(v ?? 0) > .02 && now.items?.length);
+    clear(status).append(bal ? (bal.ok ? (odd ? h('strong', null, `Le voci in ${odd[0]} non fanno il totale: la differenza è `, h('span.sens', { text: eur(Math.abs(odd[1])) }), '. ') : 'I totali tornano. ') : h('strong', null, 'Non torna: tra competenze meno trattenute e netto ci sono ', h('span.sens', { text: eur(Math.abs(bal.scarto)) }), '. ')) : 'Completa competenze, trattenute e netto. ', n ? `${n} ${n === 1 ? 'correzione' : 'correzioni'} a mano.` : 'Nessuna correzione.');
     reset.hidden = !n;
   };
   const numInput = (value, label, commit) => {

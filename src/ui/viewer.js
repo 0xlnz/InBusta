@@ -59,6 +59,7 @@ export function openSheet(o, back) {
     body.append(h('form.fix', { onsubmit: e => {
       e.preventDefault(); const n = parseNum(inp.value);
       if (n === null) { err.textContent = 'Scrivi un numero, per esempio 1.234,56'; inp.focus(); return; }
+      if (n < 0 && o.path?.startsWith('totals.')) { err.textContent = 'Netto e totali non possono essere negativi.'; inp.focus(); return; }
       d.close(); o.onCorrect(n);
     } }, h('label', { for: 'correzione' }, v?.v === undefined || v?.v === null ? 'Scrivi il valore che leggi sul cedolino' : 'Il numero è sbagliato? Correggilo'), h('div.fix-row', null, inp, h('button.btn', { type: 'submit' }, 'Salva')), err,
     v?.how === 'manuale' && o.onReset ? h('button.quiet', { type: 'button', onclick: () => { d.close(); o.onReset(); } }, 'Annulla la correzione') : null));
