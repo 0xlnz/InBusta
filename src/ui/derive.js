@@ -71,7 +71,8 @@ export function overtime(p) {
   const items = itemsOf(p, 'straordinari', 'comp'), euro = p.buckets?.straordinariEuro ?? p.buckets?.comp?.straordinari;
   if (!items.length && !(euro > 0)) return null;
   const ore = isNum(p.buckets?.straordinariOre) ? p.buckets.straordinariOre : null;
-  return { items, euro, ore, rate: ore > 0 && euro > 0 ? round2(euro / ore) : null };
+  const conOre = p.buckets?.straordinariOreEuro ?? euro;
+  return { items, euro, ore, rate: ore > 0 && conOre > 0 ? round2(conOre / ore) : null };
 }
 const KM = /\bkm\b|chilom/i;
 export function travel(p) {
@@ -87,7 +88,9 @@ export function travel(p) {
 
 const daysIn = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
 export function timeValue(p) {
-  const net = val(p.totals.netto), gross = val(p.totals.competenze), b = p.buckets ?? {};
+  // Un acconto già incassato fa parte del guadagno del mese, anche se è tolto dal netto.
+  const acconto = round2((p.items ?? []).filter(i => i.side === 'tratt' && i.cat === 'trattenute.acconto').reduce((a, i) => a + i.amount, 0));
+  const printed = val(p.totals.netto), net = isNum(printed) ? round2(printed + acconto) : null, gross = val(p.totals.competenze), b = p.buckets ?? {};
   if (!isNum(net) || !isNum(gross) || gross <= 0) return null;
   const ex = b.trasferteEsenti || 0, out = { };
   const lines = (p.items ?? []).filter(i => i.side === 'comp' && i.unit === 'ore' && isNum(i.qty));
@@ -99,11 +102,11 @@ export function timeValue(p) {
     out.ore = ore;
     out.perHour = round2((net - ex) / ore);
     out.grossHour = round2((gross - ex) / ore);
-    out.formula = `(${num2(net)}${ex ? ` − ${num2(ex)} di rimborsi esenti` : ''}) ÷ ${qty(ore)} ore pagate = ${eur(out.perHour)}`;
+    out.formula = `(${num2(printed)}${acconto ? ` + ${num2(acconto)} di acconto già ricevuto` : ''}${ex ? ` − ${num2(ex)} di rimborsi esenti` : ''}) ÷ ${qty(ore)} ore pagate = ${eur(out.perHour)}`;
   }
   if (!out.ore) {
     const gg = (p.items ?? []).filter(i => i.side === 'comp' && ['base', 'assenze'].includes(i.group) && i.unit === 'giorni' && isNum(i.qty)).reduce((a, i) => a + i.qty, 0);
-    if (gg >= 5 && gg <= 31) Object.assign(out, { giorni: gg, perDay: round2((net - ex) / gg), grossDay: round2((gross - ex) / gg), formula: `(${num2(net)}${ex ? ` − ${num2(ex)} di rimborsi esenti` : ''}) ÷ ${qty(gg)} giorni pagati = ${eur(round2((net - ex) / gg))}` });
+    if (gg >= 5 && gg <= 31) Object.assign(out, { giorni: gg, perDay: round2((net - ex) / gg), grossDay: round2((gross - ex) / gg), formula: `(${num2(printed)}${acconto ? ` + ${num2(acconto)} di acconto già ricevuto` : ''}${ex ? ` − ${num2(ex)} di rimborsi esenti` : ''}) ÷ ${qty(gg)} giorni pagati = ${eur(round2((net - ex) / gg))}` });
   }
   const { month, year, kind } = p.period ?? {};
   const inps = Math.max(0, b.tratt?.contributi ?? 0), tax = Math.max(0, b.tratt?.imposte ?? 0);
@@ -138,7 +141,8 @@ export const simBase = p => {
   const elements = (p.payElements ?? []).reduce((a, e) => a + (isNum(e.v) ? e.v : 0), 0);
   // Elementi della paga orari (sotto 100 euro) non danno una retribuzione mensile.
   const monthly = elements > 400 ? elements : p.buckets?.comp?.base > 0 ? p.buckets.comp.base : inps;
-  const contr = p.buckets?.tratt?.contributi;
-  const rate = isNum(inps) && inps > 0 && contr > 0 ? contr / inps : 0.0919;
-  return { months: mult, monthly: isNum(monthly) ? round2(monthly) : null, inpsRate: rate > 0.04 && rate < 0.13 ? rate : 0.0919, from: elements > 400 ? 'elementi della paga' : p.buckets?.comp?.base > 0 ? 'paga ordinaria del mese' : 'imponibile INPS' };
+  // Solo le voci in percentuale fissa: il contributo aggiuntivo dell'1% lo calcola il simulatore, quelli orari o una tantum no.
+  const contr = (p.items ?? []).filter(i => i.side === 'tratt' && /^contributi\.(ivs|cigs|fis|pubblico)$/.test(i.cat)).reduce((a, i) => a + i.amount, 0);
+  const rate = isNum(inps) && inps > 0 && contr > 0 ? contr / inps : null, ok = rate > 0.04 && rate < 0.13;
+  return { months: mult, monthly: isNum(monthly) ? round2(monthly) : null, inpsRate: ok ? rate : 0.0919, rateLetta: ok, domestico: (p.items ?? []).some(i => i.cat === 'contributi.domestico'), from: elements > 400 ? 'elementi della paga' : p.buckets?.comp?.base > 0 ? 'paga ordinaria del mese' : 'imponibile INPS' };
 };

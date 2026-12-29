@@ -23,6 +23,21 @@ const chiaveDoc = (p) => {
   if (!t.month && !t.year) return null;
   return [t.year, t.month, t.kind, num(p.totals?.netto), num(p.totals?.competenze), p.company?.nome?.v ?? '', p.person?.cf?.v ?? p.person?.nome?.v ?? ''].join('|');
 };
+/** Chi è l'intestatario: codice fiscale e nome normalizzato (l'ordine nome/cognome non conta). */
+const identita = (p) => ({ cf: norm(p?.person?.cf?.v).replace(/[^A-Z0-9]/g, ''), nome: norm(p?.person?.nome?.v).split(/[^A-Z]+/).filter(Boolean).sort().join(' ') });
+/** Vero se i due cedolini possono essere della stessa persona. Senza dati per distinguerli si assume di sì. */
+export function samePerson(a, b) {
+  const x = identita(a), y = identita(b);
+  if (x.cf && y.cf && x.cf === y.cf) return true;
+  if (x.nome && y.nome) return x.nome === y.nome;
+  return !(x.cf && y.cf);
+}
+/** Divide i cedolini per persona, nell'ordine in cui compaiono: [{ nome, list }]. */
+export function groupPeople(list) {
+  const out = [];
+  for (const p of list) { const g = out.find((q) => samePerson(q.list[0], p)); if (g) g.list.push(p); else out.push({ nome: p?.person?.nome?.v ?? null, list: [p] }); }
+  return out;
+}
 function senzaDoppioni(list) {
   const visti = new Set(), out = [];
   for (const p of list) {
@@ -61,7 +76,7 @@ function contesto(p, others) {
   }
 
   const anno = per.year ?? null;
-  const stessoAnno = senzaDoppioni([p, ...others.filter((o) => o && periodoDi(o).year === anno)]);
+  const stessoAnno = senzaDoppioni([p, ...others.filter((o) => o && periodoDi(o).year === anno && samePerson(p, o))]);
   return {
     p, items, trova, comp, tratt, netto, esenti, gruppo, mensile, conMensilita, fiscale, inps, domestico, aliquota, aliquotaRef,
     mese: per.month ?? null, anno, kind: per.kind ?? 'mensile', params: paramsFor(anno), stessoAnno: anno ? stessoAnno : [p],
@@ -139,7 +154,7 @@ const REGOLE = [
     const a = marginalRate({ year: c.anno, imponibile: c.annuo.min, inpsRate: al }), b = marginalRate({ year: c.anno, imponibile: c.annuo.max, inpsRate: al });
     const irpef = a.irpef === b.irpef ? `l'aliquota IRPEF sull'ultimo euro è il ${perc(a.irpef)}` : `l'aliquota IRPEF sull'ultimo euro sta tra il ${perc(a.irpef)} e il ${perc(b.irpef)}`;
     const lo = Math.round(Math.min(1 - a.effettiva, 1 - b.effettiva) * 100), hi = Math.round(Math.max(1 - a.effettiva, 1 - b.effettiva) * 100);
-    return { tone: 'info', title: lo === hi ? `Di 100 euro lordi in più te ne restano circa ${lo}` : `Di 100 euro lordi in più te ne restano tra ${lo} e ${hi} circa`, body: c.conNota(`Stima: con 12-14 mensilità come questa l'imponibile annuo starebbe tra ${euro(c.annuo.min)} e ${euro(c.annuo.max)}, dove ${irpef}. A questa si aggiungono i contributi e le detrazioni che calano al crescere del reddito. L'aliquota più alta colpisce solo la parte in più, mai tutto lo stipendio.`), ref: c.p.bases?.fiscale?.ref, rule: 'Artt. 11 e 13 TUIR' };
+    return { tone: 'info', title: lo === hi ? `Di 100 euro lordi in più te ne restano circa ${lo}` : `Di 100 euro lordi in più te ne restano tra ${lo} e ${hi} circa`, body: c.conNota(`Stima: con 12-14 mensilità come questa l'imponibile annuo starebbe tra ${euro(c.annuo.min)} e ${euro(c.annuo.max)}, dove ${irpef}. A questa si aggiungono i contributi e le detrazioni che calano al crescere del reddito. Le addizionali regionale e comunale sono escluse. L'aliquota più alta colpisce solo la parte in più, mai tutto lo stipendio.`), ref: c.p.bases?.fiscale?.ref, rule: 'Artt. 11 e 13 TUIR' };
   } },
 
   { id: 'acconto', peso: 85, run(c) {
@@ -149,7 +164,7 @@ const REGOLE = [
   } },
 
   { id: 'straordinario-tariffa', peso: 84, run(c) {
-    const ore = isNum(c.b.straordinariOre) ? c.b.straordinariOre : null, eu = isNum(c.b.straordinariEuro) ? c.b.straordinariEuro : null;
+    const ore = isNum(c.b.straordinariOre) ? c.b.straordinariOre : null, eu = isNum(c.b.straordinariOreEuro) ? c.b.straordinariOreEuro : isNum(c.b.straordinariEuro) ? c.b.straordinariEuro : null;
     if (!(ore > 0) || !(eu > 0)) return null;
     const media = eu / ore;
     const riga = c.trova(/^retribuzione\.base$/, 'comp').find((i) => i.unit === 'ore' && i.base > 3 && i.base < 200);
@@ -157,7 +172,7 @@ const REGOLE = [
     const base = riga?.base ?? elem?.v ?? null;
     const ref = c.trova(/^straordinari\./, 'comp')[0]?.ref;
     const testa = `${euro(eu)} ÷ ${plur(ore, 'ora', 'ore')} = ${euro(media)} lordi l'ora.`;
-    if (base === null) return { tone: 'info', title: `Le ore extra valgono in media ${euro(media)} lordi`, body: `${testa} Non trovo la paga oraria ordinaria, quindi non posso calcolare la maggiorazione. Su questa somma si pagano contributi e IRPEF.`, ref };
+    if (base === null) return { tone: 'info', title: `Le ore extra valgono in media ${euro(media)} lordi`, body: `${testa} Non trovo la paga oraria ordinaria, quindi non posso calcolare la maggiorazione.${c.b.sostitutiva > 0 ? '' : ' Su questa somma si pagano contributi e IRPEF.'}`, ref };
     const diff = media / base - 1;
     if (diff < -0.02) return { tone: 'info', title: 'Le righe di lavoro extra valgono meno della paga oraria', body: `${testa} La paga ordinaria è ${euro(base)}. Di solito significa che la riga contiene solo la maggiorazione e che la paga base di quelle ore è su un'altra riga, oppure che le ore sono finite in banca ore.`, ref };
     return { tone: 'info', title: `Le ore extra valgono in media il ${perc(diff, 0)} in più`, body: `${testa} La paga ordinaria è ${euro(base)}. La percentuale corretta dipende dal contratto collettivo e dal tipo di ore: diurne, notturne o festive.`, ref, rule: 'D.Lgs. 66/2003, art. 5: maggiorazioni fissate dai contratti collettivi' };
@@ -178,7 +193,7 @@ const REGOLE = [
 
   { id: 'fringe-soglia', peso: 82, run(c) {
     const re = /^benefit\.(fringe|auto|rimborso_utenze)$/, qui = c.trova(re).filter((i) => i.side !== 'tratt' && i.amount > 0);
-    if (!qui.length) return null;
+    if (!qui.length || c.domestico) return null;
     const unico = (p) => { const s = new Set(); return somma(itemsOf(p).filter((i) => re.test(i.cat) && i.side !== 'tratt' && i.amount > 0 && !s.has(i.cat + i.amount) && s.add(i.cat + i.amount)), (i) => i.amount); };
     const tot = somma(c.stessoAnno, unico), { base, figli } = c.params.fringe, rule = 'Art. 51, c. 3, TUIR';
     const dove = c.stessoAnno.length > 1 ? `nei ${c.stessoAnno.length} cedolini caricati` : 'in questo cedolino';
@@ -243,7 +258,7 @@ const REGOLE = [
   { id: 'ulteriore-detrazione', peso: 75, run(c) {
     const t = c.trova(/^imposte\.detrazioni$/).find((i) => /ULTERIORE|207/.test(norm(i.desc)));
     if (!t || !c.params.cuneo) return null;
-    return { tone: 'info', title: 'Hai l\'ulteriore detrazione del 2025', body: `${t.amount ? `Questo mese vale ${euro(Math.abs(t.amount))}. ` : ''}Riguarda redditi oltre 20.000 e sotto 40.000 euro: 1.000 euro l'anno fino a 32.000, poi scende fino a zero. È già dentro l'IRPEF trattenuta, quindi non va sommata al netto. A fine anno è ricalcolata sul reddito effettivo.`, ref: t.ref, rule: 'L. 207/2024, art. 1, c. 6' };
+    return { tone: 'info', title: 'Hai l\'ulteriore detrazione, in vigore dal 2025', body: `${t.amount ? `Questo mese vale ${euro(Math.abs(t.amount))}. ` : ''}Riguarda redditi oltre 20.000 e sotto 40.000 euro: 1.000 euro l'anno fino a 32.000, poi scende fino a zero. È già dentro l'IRPEF trattenuta, quindi non va sommata al netto. A fine anno è ricalcolata sul reddito effettivo.`, ref: t.ref, rule: 'L. 207/2024, art. 1, c. 6' };
   } },
 
   { id: 'contributo-1', peso: 74, run(c) {
@@ -331,7 +346,7 @@ const REGOLE = [
     const n = giorniDelMese(c.anno, c.mese), g = (c.contributi + c.imposte) / c.tassabile * n;
     if (g <= 0 || g >= n) return null;
     const libero = Math.floor(g) + 1;
-    return { tone: 'info', title: `Dal ${libero} ${MESI[c.mese - 1]} lavori per te`, body: `Tasse e contributi valgono ${nf(g, 1)} giorni su ${n}: (${euro(c.contributi)} + ${euro(c.imposte)}) ÷ ${euro(c.tassabile)} × ${n}. È un modo per leggere le proporzioni, non una scadenza.` };
+    return { tone: 'info', title: `${libero === 1 ? 'Dal 1º' : libero === 8 || libero === 11 ? `Dall'${libero}` : `Dal ${libero}`} ${MESI[c.mese - 1]} lavori per te`, body: `Tasse e contributi valgono ${nf(g, 1)} giorni su ${n}: (${euro(c.contributi)} + ${euro(c.imposte)}) ÷ ${euro(c.tassabile)} × ${n}. È un modo per leggere le proporzioni, non una scadenza.` };
   } },
 
   { id: 'netto-orario', peso: 64, run(c) {
@@ -532,6 +547,7 @@ function riga(p) {
     previdenza: n(b.tratt?.previdenza), altreTrattenute: n(b.tratt?.trattenute),
     straordinariOre: n(b.straordinariOre), straordinariEuro: seTrovato(b.straordinariEuro, /^straordinari/),
     trasferte: n(b.comp?.trasferte), trasferteEsenti: seTrovato(b.trasferteEsenti, /^trasferte/), premi: n(b.comp?.premi),
+    straordinariOreEuro: n(b.straordinariOreEuro ?? b.straordinariEuro),
     tfr: num(p.tfr?.quota), ferieGodute: ferie.length ? somma(ferie, (i) => i.qty) : null,
   };
 }
@@ -560,7 +576,7 @@ export function yearView(payslips) {
   const average = { mesi: mensili.length };
   for (const k of CAMPI) average[k] = s.counts[k] ? round2(s.totals[k] / s.counts[k]) : null;
   const conOre = months.filter((m) => m.straordinariOre > 0 && m.straordinariEuro > 0);
-  average.tariffaStraordinario = conOre.length ? round2(somma(conOre, (m) => m.straordinariEuro) / somma(conOre, (m) => m.straordinariOre)) : null;
+  average.tariffaStraordinario = conOre.length ? round2(somma(conOre, (m) => m.straordinariOreEuro) / somma(conOre, (m) => m.straordinariOre)) : null;
 
   const conNetto = mensili.filter((m) => m.netto !== null);
   const estremo = (f) => (conNetto.length > 1 ? conNetto.reduce((a, m) => (f(m.netto, a.netto) ? m : a)) : null);

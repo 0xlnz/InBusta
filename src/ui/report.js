@@ -122,7 +122,7 @@ function imposte(ctx, p) {
     const more = y => {
       const base = val(p.bases?.inps), c = p.buckets?.tratt?.contributi; let m = null;
       try { m = ctx.api.marginalRate?.({ year: p.period?.year, imponibile: y, inpsRate: base > 0 && c > 0 && c / base < .13 ? c / base : .0919 }); } catch { /* non calcolabile */ }
-      return isNum(m?.effettiva) && m.effettiva > 0 && m.effettiva < 1 ? h('p', null, 'Di 100 euro lordi in più ne resterebbero circa ', h('strong', { text: `${Math.round((1 - m.effettiva) * 100)} €` }), ', dopo contributi, IRPEF e detrazioni che si riducono.') : '';
+      return isNum(m?.effettiva) && m.effettiva > 0 && m.effettiva < 1 ? h('p', null, 'Di 100 euro lordi in più ne resterebbero circa ', h('strong', { text: `${Math.round((1 - m.effettiva) * 100)} €` }), ', dopo contributi, IRPEF e detrazioni che si riducono. Addizionali escluse.') : '';
     };
     const draw = () => {
       ctx.months = Number(sel.value);
@@ -140,14 +140,17 @@ function imposte(ctx, p) {
 function contributi(ctx, p) {
   const its = itemsOf(p, 'contributi', 'tratt'), tot = p.buckets?.tratt?.contributi, base = val(p.bases?.inps);
   const pens = itemsOf(p, 'previdenza', 'tratt');
-  let cost = null; try { cost = isNum(val(p.totals.competenze)) ? ctx.api.employerCost?.({ competenze: round2(p.totals.competenze.v - (p.buckets?.trasferteEsenti || 0)), tfr: val(p.tfr?.quota) }) : null; } catch { /* stima non disponibile */ }
+  // Per colf e dipendenti pubblici le regole del datore sono altre: nessuna stima. I bonus fiscali sono dello Stato, non un costo.
+  const has = re => (p.items ?? []).some(i => re.test(i.cat)), special = has(/^contributi\.(domestico|pubblico)$/);
+  const apprendista = /apprend/i.test(p.person?.qualifica?.v ?? '') || (p.items ?? []).some(i => /apprend/i.test(i.desc) || (i.cat === 'contributi.ivs' && i.unit === '%' && i.qty === 5.84));
+  let cost = null; try { cost = isNum(val(p.totals.competenze)) && !special ? ctx.api.employerCost?.({ competenze: round2(p.totals.competenze.v - (p.buckets?.trasferteEsenti || 0) - (p.buckets?.comp?.crediti || 0)), base, tfr: val(p.tfr?.quota), apprendista }) : null; } catch { /* stima non disponibile */ }
   const costTot = isNum(cost) ? cost : cost?.totale ?? cost?.total ?? cost?.v;
   if (!its.length && !isNum(costTot)) return null;
   const hyp = [cost?.ipotesi ?? cost?.note ?? cost?.assumptions ?? []].flat().filter(x => typeof x === 'string');
   return sec('contributi', 'Contributi', null, h('div.duo.split', null,
     its.length ? h('div', null, h('h3', { text: 'Quelli che paghi tu' }), isNum(base) && tot > 0 ? h('p', null, `Sono il ${pct(tot / base, 2)} dell'imponibile INPS e finanziano soprattutto la tua pensione pubblica.`) : null,
       ledger([isNum(base) && { label: 'Imponibile INPS', value: numButton(ctx, p.bases.inps, 'Imponibile INPS', { path: 'bases.inps' }) }, ...its.map(i => ({ label: i.desc, value: itemButton(ctx, i) })), its.length > 1 && { label: 'Contributi INPS del mese', total: true, value: groupButton(ctx, its, 'Contributi INPS del mese', tot) }, ...pens.map(i => ({ label: i.desc, note: 'previdenza complementare', value: itemButton(ctx, i) }))])) : null,
-    isNum(costTot) ? h('div', null, h('h3', null, 'Quanto costi all\'azienda ', h('span.tagx', { text: 'stima' })), h('p.mid-n', null, numButton(ctx, { v: costTot, how: 'calcolato', formula: cost.formula ?? hyp.join('. ') }, 'Costo azienda stimato', { why: 'Il costo per l\'azienda non è stampato sul cedolino. È una stima con queste ipotesi:', text: `circa ${eur0(costTot)}` })), h('p', null, 'Competenze senza rimborsi esenti, contributi a carico dell\'azienda e quota TFR del mese.', isNum(cost?.min) && isNum(cost?.max) ? [' Intervallo ragionevole: da ', h('b.sens', { text: eur0(cost.min) }), ' a ', h('b.sens', { text: eur0(cost.max) }), '.'] : null), hyp.length ? h('ul.plain', null, hyp.map(x => h('li', { text: x }))) : null) : null));
+    isNum(costTot) ? h('div', null, h('h3', null, 'Quanto costi all\'azienda ', h('span.tagx', { text: 'stima' })), h('p.mid-n', null, numButton(ctx, { v: costTot, how: 'calcolato', formula: cost.formula ?? hyp.join('. ') }, 'Costo azienda stimato', { why: 'Il costo per l\'azienda non è stampato sul cedolino. È una stima con queste ipotesi:', text: `circa ${eur0(costTot)}` })), h('p', null, 'Competenze senza rimborsi esenti e bonus fiscali, contributi a carico dell\'azienda e quota TFR del mese.', isNum(cost?.min) && isNum(cost?.max) ? [' Intervallo ragionevole: da ', h('b.sens', { text: eur0(cost.min) }), ' a ', h('b.sens', { text: eur0(cost.max) }), '.'] : null), hyp.length ? h('ul.plain', null, hyp.map(x => h('li', { text: x }))) : null) : null));
 }
 
 function extra(ctx, p) {
@@ -155,9 +158,9 @@ function extra(ctx, p) {
   const max = o ? Math.max(...o.items.map(i => i.amount), 1) : 1;
   const A = h('section', { id: 'straordinari', 'aria-labelledby': 't-straordinari' }, h('h2', { id: 't-straordinari', text: 'Straordinari' }), !o ? none('') : [
     h('p.mid-n', null, groupButton(ctx, o.items, 'Straordinari', o.euro)),
-    h('p', null, o.ore !== null ? `${plural(o.ore, 'ora', 'ore')} in più${o.rate ? `, pagate in media ${eur(o.rate)} lordi l'una.` : '.'}` : 'Il numero di ore non è presente nel cedolino.'),
+    h('p', null, o.ore !== null ? `${plural(o.ore, 'ora', 'ore')} in più${o.rate ? `, pagate in media ${eur(o.rate)} lordi l'una.` : '.'}${o.items.some(i => i.unit === 'ore' && isNum(i.qty)) && round2(o.rate * o.ore) < o.euro - 1 ? ' Il resto sono maggiorazioni su ore già pagate.' : ''}` : 'Il numero di ore non è presente nel cedolino.'),
     h('ul.ranked.tight', null, o.items.map(i => h('li', null, h('div.ranked-row', null, h('span', null, i.desc, h('small', { text: isNum(i.qty) ? unitLabel(i.qty, i.unit) + (isNum(i.base) && i.unit === 'ore' ? ` a ${eur(i.base)}` : '') : '' })), itemButton(ctx, i)), h('div.track', { 'aria-hidden': 'true' }, h('i.fill.c-straordinari', { style: { width: Math.max(0, i.amount / max * 100) + '%' } })))))]);
-  const year = ctx.list.map(e => e.p).filter(x => x.period?.kind === 'mensile' && x.period.year === p.period?.year);
+  const year = ctx.list.map(e => e.p).filter(x => x.period?.kind === 'mensile' && x.period.year === p.period?.year && ctx.api.samePerson(x, p));
   if (o?.ore > 0 && year.length > 2) A.append(h('div.others', null, h('h3', { text: `Le ore nel ${p.period.year}` }), columns({ height: 190, rows: year.map(x => ({ label: periodLabel(x), short: periodShort(x).slice(0, 3), ore: x === p ? null : x.buckets?.straordinariOre ?? null, qui: x === p ? o.ore : null })), series: [{ key: 'ore', label: 'Ore', color: 'c-altro' }, { key: 'qui', label: 'Ore', color: 'c-straordinari' }], format: v => qty(Math.round(v * 10) / 10), unit: v => `${qty(v)} ore`, label: 'Ore di straordinario nei mesi caricati' })));
   const tt = t ? t.esenti + t.imponibili : 0;
   const B = h('section', { id: 'trasferte', 'aria-labelledby': 't-trasferte' }, h('h2', { id: 't-trasferte', text: 'Trasferte' }), !t ? none('') : [
@@ -261,8 +264,9 @@ function notice(ctx, p) {
 
 export function monthTabs(ctx, view) {
   if (ctx.list.length < 2) return null;
+  const people = ctx.api.groupPeople(ctx.list.map(e => e.p)), first = e => { const n = people.findIndex(g => g.list.includes(e.p)), w = (e.p.person?.nome?.v ?? '').split(/\s+/).filter(Boolean); return w.length ? w.at(-1) : `Persona ${n + 1}`; };
   const sameYear = new Set(ctx.list.map(e => e.p.period?.year)).size === 1;
-  return h('nav.months', { 'aria-label': 'Cedolini aperti' }, h('ul', null, ctx.list.map(e => h('li', null, h('button', { type: 'button', 'aria-current': e.id === ctx.cur.id ? 'true' : null, onclick: () => ctx.select(e.id), 'aria-label': periodLabel(e.p) }, sameYear ? periodShort(e.p).replace(/ \d{4}$/, '') : periodShort(e.p))))));
+  return h('nav.months', { 'aria-label': 'Cedolini aperti' }, h('ul', null, ctx.list.map(e => h('li', null, h('button', { type: 'button', 'aria-current': e.id === ctx.cur.id ? 'true' : null, onclick: () => ctx.select(e.id), 'aria-label': periodLabel(e.p) }, sameYear ? periodShort(e.p).replace(/ \d{4}$/, '') : periodShort(e.p), people.length > 1 ? h('small.sens-n', { text: first(e) }) : null)))));
 }
 
 export function renderReport(ctx, root) {

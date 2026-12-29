@@ -82,7 +82,9 @@ function pickAll(pages, re, o = {}) {
   const out = [], seen = [];
   for (const pg of pages) for (const L of findLabels(pg, re)) {
     if (o.notTail?.test(L.tail) || o.notHead?.test(L.head)) continue;
-    const vs = valuesFor(pg, L, o);
+    let vs = valuesFor(pg, L, o);
+    // Riquadro a colonne: se tra l'etichetta e il numero c'è già una riga di valori, la cella è vuota e il numero è di un'altra riga.
+    if (o.firstRow && vs[0]?.how === 'below' && pg.cells.some(c => c.num && c.base > L.base + 0.45 * L.fs && c.base < vs[0].cell.base - 0.5 * L.fs && c.x1 > L.x0 - 220 && c.x0 < L.x1 + 220)) vs = [];
     const row = { cell: vs[0]?.cell, L, pg, prog: inProgress(pg, L) };
     // stesse etichette ripetute più in basso nella pagina: la prima è il mese, la seconda l'anno
     if (!row.prog && seen.some(o => o.pg === pg && o.L.key === L.key && L.base - o.L.base > 2 * L.fs)) row.prog = true;
@@ -147,8 +149,8 @@ export function readTfr(pages, items, bases, year) {
   const set = (k, a) => { const x = a.find(y => y.v > 0); if (x) out[k] = clean(x); };
   set('fondo', get(/(?:TFR)?(?:F|FDO|FONDO)(?:TFR)?(?:AL)?3112(?:AP|\d{2,4})?|TFR(?:AL)?3112(?:AP|\d{2,4})?|TFRANNIPREC(?:EDENTI)?|FONDOTFR(?:AL3112\w*)?|FDOTFR/));
   set('quotaAnno', get(/QUOTAANNO|TFRANNO|TFRANNUO|QUOTATFRANNO|TFRANNOINCORSO|PROGRTFR/));
-  set('rivalutazione', get(/RIVALUTAZ(?:IONE)?(?:TFR)?/));
-  set('aFondo', [...get(/TFRA(?:FONDI|FONDO)(?:PENSIONE)?|TFRVERSATOAFONDO|QUOTATFRAFONDO/).filter(x => !x.prog), ...info(/^tfr\.a_fondo$/)]);
+  set('rivalutazione', get(/RIVALUTAZ(?:IONE)?(?:TFR)?/, { firstRow: true }).filter(x => x.v !== out.utile?.v));
+  set('aFondo', [...get(/TFRA(?:FONDI|FONDO)(?:PENSIONE)?|TFRVERSATOAFONDO|QUOTATFRAFONDO/, { firstRow: true }).filter(x => !x.prog), ...info(/^tfr\.a_fondo$/)]);
   return out;
 }
 

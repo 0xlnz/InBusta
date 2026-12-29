@@ -385,21 +385,24 @@ export function projectTfr({ fondo = 0, quotaAnnua = 0, anni = 20, inflazione = 
 /**
  * Stima del costo per l'azienda nel mese. È una stima: i contributi del datore non sono in busta.
  * @param {number} o.competenze competenze soggette a contributi (senza rimborsi e trasferte esenti)
+ * @param {number|null} [o.base] imponibile previdenziale del mese, se letto: i contributi si calcolano su questo
+ * @param {boolean} [o.apprendista] usa l'aliquota dell'apprendistato
  * @param {number|null} [o.tfr] quota TFR del mese; se manca è stimata
  * @returns {null | { competenze, contributi, tfr, totale, min, max, stima:true, ipotesi:[string] }}
  */
-export function employerCost({ competenze, tfr = null, aliquotaDatore = 0.29 }) {
+export function employerCost({ competenze, base = null, tfr = null, apprendista = false, aliquotaDatore = apprendista ? 0.1161 : 0.29 }) {
   if (!pos(competenze)) return null;
   const al = frazione(aliquotaDatore, 0.99);
   const letto = Number.isFinite(tfr);
   const quota = letto ? round2(tfr) : round2(competenze / 13.5 - competenze * 0.005);
-  const tot = (a) => round2(competenze + competenze * a + quota);
+  const imp = pos(base) ? base : competenze, lo = apprendista ? 0.0311 : 0.25, hi = apprendista ? 0.1323 : 0.33;
+  const tot = (a) => round2(competenze + imp * a + quota);
   return {
-    competenze: round2(competenze), contributi: round2(competenze * al), tfr: quota,
-    totale: tot(al), min: tot(Math.min(al, 0.25)), max: tot(Math.max(al, 0.33)), stima: true,
+    competenze: round2(competenze), contributi: round2(imp * al), tfr: quota,
+    totale: tot(al), min: tot(Math.min(al, lo)), max: tot(Math.max(al, hi)), stima: true,
     ipotesi: [
-      `Contributi a carico del datore ipotizzati al ${perc(al)} delle competenze: il valore reale dipende da settore, dimensione, qualifica ed esoneri.`,
-      'L\'intervallo mostrato usa aliquote del 25% e del 33%.',
+      `Contributi a carico del datore ipotizzati al ${perc(al)} ${pos(base) ? 'dell\'imponibile previdenziale' : 'delle competenze'}${apprendista ? ', come per l\'apprendistato' : ''}: il valore reale dipende da settore, dimensione, qualifica ed esoneri.`,
+      `L'intervallo mostrato usa aliquote del ${perc(lo)} e del ${perc(hi)}.`,
       letto ? 'Quota TFR letta sul cedolino.' : 'Quota TFR stimata: competenze / 13,5 meno lo 0,50%.',
       'Esclusi premio INAIL, IRAP, ratei di mensilità aggiuntive e ferie, welfare e costi indiretti.',
     ],

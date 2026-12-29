@@ -324,6 +324,8 @@ export function recompute(doc) {
     irpef: round2(pick('tratt', /^imposte\.(irpef|conguaglio|mod730|tassazione_separata)$|^bonus_fiscali\.recupero/)), addizionali: pick('tratt', /^imposte\.addizional/), sostitutiva: pick('tratt', /^imposte\.sostitutiva/),
     inps: tratt.contributi ?? 0,
     straordinariOre: ore.length ? sum(ore, i => i.qty) : null, straordinariEuro: comp.straordinari ?? 0,
+    // importo delle sole righe contate in ore: le maggiorazioni su ore ordinarie non entrano nella tariffa
+    straordinariOreEuro: ore.length ? sum(ore, i => i.amount) : null,
     trasferteEsenti: pick('comp', /^trasferte\.(indennita|rimborso_km|rimborso_spese|trasfertisti)/), trasferteImponibili: pick('comp', /^trasferte\.(imponibile|trasferimento)/),
     unexplainedComp: C ? round2(C.v - sc) : 0, unexplainedTratt: T ? round2(T.v - st) : 0,
   };

@@ -125,3 +125,5 @@ table { border-collapse: collapse; width: 100%; } th { text-align: left; font-we
 }
 
 @media (max-width: 900px) { .edit-items thead { display: none; } .edit-items, .edit-items tbody { display: block; } .edit-items tr { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; padding-block: 18px; border-bottom: 1px solid var(--rule); } .edit-items tbody > tr > * { border: 0; padding: 0; } .edit-items th { grid-column: 1 / -1; font-weight: 640; } .edit-items select, .edit-items td.r input { width: 100%; max-width: none; } }
+.note-cmp { border: 2px solid var(--ink); border-radius: 10px; padding: 14px 18px; max-width: 70ch; }
+.months small { display: block; font-size: 13px; font-weight: 400; }

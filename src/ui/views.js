@@ -6,12 +6,16 @@ import { yearRows, simBase, val, GROUP_LABEL } from './derive.js';
 import { numButton, monthTabs } from './report.js';
 import { setField, setItem, addItem, getPath, countOverrides, balance, emptyOverrides } from './edit.js';
 
-const band = (title, lead, ...more) => h('div.band.band-low', null, h('div.wrap', null, h('h1', { text: title }), lead ? h('p.lead', null, lead) : null, more));
+const band = (title, lead, ...more) => h('div.band.band-low', null, h('div.wrap', null, h('h1', null, title), lead ? h('p.lead', null, lead) : null, more));
 const sumOf = (rows, k) => { const v = rows.map(r => r[k]).filter(isNum); return v.length ? round2(v.reduce((a, b) => a + b, 0)) : null; };
 
 export function renderYear(ctx, root) {
   releaseCharts(root);
-  const all = yearRows(ctx.list.map(e => e.p)), years = [...new Set(all.map(r => r.p.period?.year ?? null))];
+  // Mai sommare persone diverse: una vista per persona.
+  const people = ctx.api.groupPeople(ctx.list.map(e => e.p));
+  if (!people[ctx.who]) ctx.who = Math.max(0, people.findIndex(g => g.list.includes(ctx.cur.p)));
+  const who = people[ctx.who], whoName = (g, i) => g.nome ?? `Persona ${i + 1}`;
+  const all = yearRows(who.list), years = [...new Set(all.map(r => r.p.period?.year ?? null))];
   if (!years.includes(ctx.year)) ctx.year = years.at(-1);
   const rows = all.filter(r => (r.p.period?.year ?? null) === ctx.year).map(r => ({ ...r, short: periodShort(r.p).replace(/ \d{4}$/, '') }));
   let tot = 0, seen = false; for (const r of rows) { if (isNum(r.tfr)) { tot = round2(tot + r.tfr); seen = true; } r.tfrCum = seen ? tot : null; }
@@ -23,7 +27,7 @@ export function renderYear(ctx, root) {
   const cols = [['net', 'Netto'], ['gross', 'Competenze'], ['contributi', 'Contributi'], ['imposte', 'Imposte'], ['previdenza', 'Fondo'], ['trattenute', 'Altro'], ['ore', 'Ore straord.'], ['trasferte', 'Trasferte'], ['tfr', 'TFR']].filter(([k]) => rows.some(r => isNum(r[k])));
   const f = (k, v) => (isNum(v) ? h('span', { class: k === 'ore' ? '' : 'sens', num: k === 'ore' ? qty(v) : num2(v) }) : h('span.missing', { text: '\u2013', 'aria-label': 'non trovato' }));
   clear(root).append(
-    band(ctx.year ? `Il tuo ${ctx.year}` : 'Tutti i mesi', isNum(net) ? ['Con ', names, ' hai ricevuto ', h('b.sens', { text: eur0(net) }), ' netti su ', h('b.sens', { text: eur0(gross ?? 0) }), ' di competenze.', isNum(avg) ? [' In media ', h('b.sens', { text: eur0(avg) }), ' netti nei mesi ordinari.'] : '', gaps.length ? ` Mancano: ${gaps.join(', ')}.` : ''] : 'Mancano i totali di qualche mese.', years.length > 1 ? h('label.pick', null, 'Anno ', h('select', { onchange: e => { ctx.year = e.target.value === '' ? null : Number(e.target.value); renderYear(ctx, root); } }, years.map(y => h('option', { value: y ?? '', selected: y === ctx.year }, y ?? 'Senza data')))) : null),
+    band(people.length > 1 ? [ctx.year ? `Il ${ctx.year} di ` : 'Tutti i mesi di ', h('span.sens-n', { text: whoName(who, ctx.who) })] : ctx.year ? `Il tuo ${ctx.year}` : 'Tutti i mesi', isNum(net) ? ['Con ', names, people.length > 1 ? ' risultano ' : ' hai ricevuto ', h('b.sens', { text: eur0(net) }), ' netti su ', h('b.sens', { text: eur0(gross ?? 0) }), ' di competenze.', isNum(avg) ? [' In media ', h('b.sens', { text: eur0(avg) }), ' netti nei mesi ordinari.'] : '', gaps.length ? ` Mancano: ${gaps.join(', ')}.` : ''] : 'Mancano i totali di qualche mese.', people.length > 1 ? h('label.pick', null, 'Persona ', h('select.sens-n', { onchange: e => { ctx.who = Number(e.target.value); ctx.year = undefined; renderYear(ctx, root); } }, people.map((g, i) => h('option', { value: i, selected: i === ctx.who }, whoName(g, i))))) : null, years.length > 1 ? h('label.pick', null, 'Anno ', h('select', { onchange: e => { ctx.year = e.target.value === '' ? null : Number(e.target.value); renderYear(ctx, root); } }, years.map(y => h('option', { value: y ?? '', selected: y === ctx.year }, y ?? 'Senza data')))) : null),
     h('div.wrap.sections', null,
       rows.length > 1 ? h('div.year-grid', { class: 'n' + [ded.length, ore > 0, rows.some(r => isNum(r.tfrCum))].filter(Boolean).length },
         h('div.y-main', null, box('Lordo e netto, mese per mese', null, lines({ rows, series: [{ key: 'gross', label: 'Competenze', color: 'c-lordo' }, { key: 'net', label: 'Netto', color: 'c-netto' }], label: 'Competenze e netto per mese', height: 300, zero: true })), legend([{ label: 'Competenze', color: 'c-lordo' }, { label: 'Netto', color: 'c-netto' }])),
@@ -36,10 +40,12 @@ export function renderYear(ctx, root) {
 export function renderCompare(ctx, root) {
   releaseCharts(root);
   const L = ctx.list, ids = L.map(e => e.id);
-  if (!ids.includes(ctx.cmp?.[0]) || !ids.includes(ctx.cmp?.[1])) { const i = Math.max(1, L.indexOf(ctx.cur)); ctx.cmp = [L[i - 1].id, L[i].id]; }
-  const [a, b] = ctx.cmp.map(id => L.find(e => e.id === id)), sel = i => h('select', { 'aria-label': i ? 'Secondo mese' : 'Primo mese', onchange: e => { ctx.cmp[i] = e.target.value; renderCompare(ctx, root); root.querySelectorAll('.pickers select')[i].focus(); } }, L.map(x => h('option', { value: x.id, selected: x.id === ctx.cmp[i] }, periodLabel(x.p))));
+  if (!ids.includes(ctx.cmp?.[0]) || !ids.includes(ctx.cmp?.[1])) { const i = Math.max(1, L.indexOf(ctx.cur)); const same = L.slice(0, i).reverse().find(e => ctx.api.samePerson(e.p, L[i].p)); ctx.cmp = [(same ?? L[i - 1]).id, L[i].id]; }
+  const [a, b] = ctx.cmp.map(id => L.find(e => e.id === id)), sel = i => h('select' + (ctx.api.groupPeople(L.map(e => e.p)).length > 1 ? '.sens-n' : ''), { 'aria-label': i ? 'Secondo mese' : 'Primo mese', onchange: e => { ctx.cmp[i] = e.target.value; renderCompare(ctx, root); root.querySelectorAll('.pickers select')[i].focus(); } }, L.map(x => h('option', { value: x.id, selected: x.id === ctx.cmp[i] }, periodLabel(x.p) + (many && x.p.person?.nome?.v ? `, ${x.p.person.nome.v}` : ''))));
   let r = null; if (a !== b) try { r = ctx.api.compare(a.p, b.p); } catch (e) { console.error(e); }
-  const body = [];
+  const body = [], many = ctx.api.groupPeople(L.map(e => e.p)).length > 1, firm = x => (x.p.company?.nome?.v ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  if (a !== b && !ctx.api.samePerson(a.p, b.p)) body.push(h('p.note-cmp', null, h('strong', { text: 'Sono due persone diverse. ' }), 'Il confronto mette accanto due stipendi, non spiega come è cambiato il tuo.'));
+  else if (a !== b && firm(a) && firm(b) && firm(a) !== firm(b)) body.push(h('p.note-cmp', null, h('strong', { text: 'I due cedolini hanno datori diversi. ' }), 'Voci e nomi possono cambiare anche a parità di paga.'));
   if (a === b) body.push(h('p', { text: 'Scegli due mesi diversi.' }));
   else if (!r || !isNum(r.deltaNetto) || !isNum(val(a.p.totals.netto)) || !isNum(val(b.p.totals.netto))) body.push(h('p', { text: 'Per il confronto serve il netto di entrambi i mesi. Correggi quello mancante e riprova.' }));
   else {
@@ -55,8 +61,9 @@ export function renderCompare(ctx, root) {
 export function renderSim(ctx, root) {
   releaseCharts(root);
   const p = ctx.cur.p, base = simBase(p), key = ctx.cur.id;
+  if (base.domestico) { clear(root).append(band('E se…?', 'Nel lavoro domestico questa stima non vale.'), h('div.wrap.sections', null, h('p', { text: 'I contributi di colf e badanti si pagano a ore e la famiglia non trattiene l\'IRPEF: il conto dei lavoratori dipendenti darebbe numeri sbagliati.' }))); return; }
   if (ctx.sim?.id !== key) {
-    const o = p.buckets, tar = o?.straordinariOre > 0 && o.straordinariEuro > 0 ? round2(o.straordinariEuro / o.straordinariOre) : base.monthly ? round2(base.monthly / 173 * 1.25) : 0;
+    const o = p.buckets, tar = o?.straordinariOre > 0 && (o.straordinariOreEuro ?? o.straordinariEuro) > 0 ? round2((o.straordinariOreEuro ?? o.straordinariEuro) / o.straordinariOre) : base.monthly ? round2(base.monthly / 173 * 1.25) : 0;
     ctx.sim = { id: key, ral: base.monthly ? Math.round(base.monthly * 13 / 100) * 100 : 28000, aumento: 1000, ore: 0, tariffa: tar, fondo: 0 };
   }
   const S = ctx.sim, out = h('div.sim-out', { 'aria-live': 'polite' }), steps = h('div');
@@ -79,7 +86,7 @@ export function renderSim(ctx, root) {
     clear(out).append(h('p.sim-l', { text: still ? 'Muovi un cursore per vedere l\'effetto sul netto' : 'Netto in media al mese' }), h('p.sim-n', null, h('span.sens', { text: still ? eur(0) : signed(r.deltaNettoMese) })), h('dl.sim-ab', null, h('div', null, h('dt', { text: 'Netto annuo ora' }), h('dd.sens', { num: eur0(a) })), h('div', null, h('dt', { text: 'Dopo' }), h('dd.sens', { num: eur0(b) })), h('div', null, h('dt', { text: 'Differenza' }), h('dd.sens', { num: still ? eur0(0) : (d > 0 ? '+' : '') + eur0(d) }))));
     const st = (r.steps ?? []).filter(x => isNum(x.value) && Math.abs(x.value) >= .005);
     if (st.length) steps.append(h('section.sec', null, h('header.sec-head', null, h('h2', { text: 'Come ci si arriva' }), h('p', { text: 'Differenze in un anno, passo per passo.' })), h('div.duo', null, waterfall({ horizontal: true, format: eur0, label: 'Passaggi della simulazione', rows: [...st.map(x => ({ label: x.label, value: x.value, kind: 'delta', color: x.value > 0 ? 'c-up' : 'c-down' })), { label: 'Netto in più o in meno', value: d, kind: 'total', color: 'c-netto' }] }), h('div', null, st.some(x => x.formula) ? h('dl.formulas', null, st.filter(x => x.formula).map(x => h('div', null, h('dt', { text: x.label }), h('dd.sens', { text: x.formula })))) : null))));
-    const hyp = r.assumptions ?? r.ipotesi ?? []; if (hyp.length) steps.append(h('details.passed', null, h('summary', { text: 'Ipotesi della simulazione' }), h('ul', null, hyp.map(t => h('li', { text: t })))));
+    const hyp = r.assumptions ?? r.ipotesi ?? []; if (hyp.length) steps.append(h('details.passed', null, h('summary', { text: 'Ipotesi della simulazione' }), h('ul', null, hyp.map(t => h('li', { text: !base.rateLetta && /aliquota letta sul cedolino/.test(t) ? t.replace('usano l\'aliquota letta sul cedolino', 'usano il 9,19%, perché sul cedolino non ho trovato un\'aliquota valida') : t })))));
   };
   draw();
   clear(root).append(band('E se…?', `Parto dai dati di ${periodLabel(p).toLowerCase()} e stimo un anno intero con le regole IRPEF in vigore. È una stima, non un preventivo.`),
