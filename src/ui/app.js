@@ -77,7 +77,8 @@ function spy() {
 
 // ---- apertura dei file
 const statusBox = $('#lavoro'), errBox = $('#errori'), env = $('#busta-disegno');
-let busy = false;
+const statusHome = statusBox.parentElement, statusNext = statusBox.nextElementSibling;
+let busy = false, jobs = null, stopper = null;
 function progress(text, frac) {
   statusBox.hidden = !text; if (!text) return;
   $('#lavoro-testo').textContent = text; const b = $('#lavoro-barra'); if (isNum(frac)) b.value = Math.max(0, Math.min(1, frac)); else b.removeAttribute('value');
@@ -102,11 +103,11 @@ function askPassword(name, wrong) {
 class Known extends Error { constructor(msg, hint) { super(msg); this.hint = hint; } }
 const HINTS = { rotto: 'Scaricalo di nuovo dal portale paghe e riprova.', vuoto: 'Scaricalo di nuovo dal portale paghe e riprova.', pagine: 'Estrai solo le pagine del cedolino e riprova.' };
 const wantsPassword = e => /password/i.test(`${e?.name} ${e?.code} ${e?.message}`);
-async function openOne(file) {
+async function openOne(file, signal) {
   let openFile; try { ({ openFile } = await import('../io/pdf.js')); } catch (e) { console.error(e); throw new Known('Il lettore di PDF non si è caricato.', 'Ricarica la pagina e riprova.'); }
   let password, src, tries = 0;
   for (;;) {
-    try { src = await openFile(file, { password, onProgress: onProgress(file.name) }); } catch (e) { if (e?.constructor?.name === 'FileError' || (e?.code && !wantsPassword(e))) throw new Known(e.message, HINTS[e.code]); if (!wantsPassword(e)) throw e; src = { needsPassword: true }; }
+    try { src = await openFile(file, { password, signal, onProgress: onProgress(file.name) }); } catch (e) { if (signal.aborted) throw e; if (e?.constructor?.name === 'FileError' || (e?.code && !wantsPassword(e))) throw new Known(e.message, HINTS[e.code]); if (!wantsPassword(e)) throw e; src = { needsPassword: true }; }
     if (!src.needsPassword) break;
     progress('In attesa della password');
     password = await askPassword(file.name, tries++ > 0);
@@ -120,7 +121,7 @@ function addDocs(pages, src, name) {
   if (st.list.some(e => e.demo)) { st.list = []; st.cur = null; ctx.sim = null; ctx.cmp = null; }
   let added = 0; const dup = [];
   for (const raw of docs) {
-    const same = st.list.find(e => periodKey(e.raw) === periodKey(raw) && raw.period?.month && e.raw.totals.netto?.v === raw.totals.netto?.v && e.raw.totals.competenze?.v === raw.totals.competenze?.v);
+    const same = st.list.find(e => periodKey(e.raw) === periodKey(raw) && raw.period?.month && e.raw.totals.netto?.v === raw.totals.netto?.v && e.raw.totals.competenze?.v === raw.totals.competenze?.v && api.samePerson(e.raw, raw));
     if (same) { dup.push(periodLabel(raw)); continue; }
     const e = { id: `c${++st.n}`, raw, ov: emptyOverrides(), src, name, demo: Boolean(src.demo) }; e.p = raw; st.list.push(e); added++; st.last = e;
   }
@@ -135,30 +136,39 @@ function first(list, demo, last, added) {
   return pool.reduce((a, b) => (rich(b) >= rich(a) ? b : a));
 }
 async function openFiles(files, demo) {
-  if (busy) return; busy = true;
+  if (busy) { if (files?.length && jobs) { jobs.push(...files); announce(files.length === 1 ? 'File messo in coda' : `${files.length} file messi in coda`); } return; }
+  busy = true; jobs = demo ? [null] : [...files]; stopper = new AbortController();
   await ready;
-  if (broken) { clear(errBox); errBox.hidden = false; errBox.append(h('div.wrap', null, h('p', { text: 'L\'app non si è caricata del tutto. Ricarica la pagina e riprova.' }))); busy = false; return; }
+  if (broken) { clear(errBox); errBox.hidden = false; errBox.append(h('div.wrap', null, h('p', { text: 'L\'app non si è caricata del tutto. Ricarica la pagina e riprova.' }))); busy = false; jobs = null; return; }
+  // dal report la pagina iniziale è nascosta: l'avanzamento va in una barra fissa in basso
+  const afar = $('#vista-inizio').hidden; statusBox.classList.toggle('afar', afar);
+  if (afar) document.body.append(statusBox); else statusHome.insertBefore(statusBox, statusNext);
   clear(errBox); errBox.hidden = true; clear($('#avvisi')); $('#avvisi').hidden = true; env.classList.add('working'); document.body.classList.add('busy');
   const errors = []; let added = 0;
-  const jobs = demo ? [null] : [...files];
+  const signal = stopper.signal;
+  // la coda può crescere mentre si legge: chi trascina altri file non deve aspettare
   for (const [i, file] of jobs.entries()) {
     const name = file?.name ?? 'Esempio', pre = jobs.length > 1 ? `File ${i + 1} di ${jobs.length}. ` : '';
+    let opened = null;
+    if (signal.aborted) break;
     progress(`${pre}Leggo ${name}`);
     try {
       let r;
-      if (demo) {
+      if (!file) {
         let data = null;
         try { const res = await fetch('samples/demo.json'); if (res.ok) data = await res.json(); } catch { /* sotto */ }
         if (data?.pages) { const pages = data.pages.map(p => ({ ...p, source: 'demo', tokens: p.tokens.map(t => (Array.isArray(t) ? { text: t[0], x: t[1], y: t[2], w: t[3], h: t[4], base: t[5], fs: t[6], ang: 0 } : t)) })); r = addDocs(pages, { pages, demo: true }, name); }
         else throw new Known('L\'esempio non si è caricato.', 'Ricarica la pagina e riprova.');
-      } else { const o = await openOne(file); r = addDocs(o.pages, o.src, name); }
+      } else { opened = (await openOne(file, signal)).src; r = addDocs(opened.pages, opened, name); if (!r.added) opened.close(); }
       added += r.added; if (r.dup.length) errors.push({ name, msg: `Già aperto: ${r.dup.join(', ')}.` });
     } catch (e) {
+      try { opened?.close(); } catch { /* già chiuso */ }
+      if (signal.aborted) { errors.push({ name, msg: 'Lettura annullata.' }); break; }
       if (!(e instanceof Known)) console.error(e);
       errors.push({ name, msg: e instanceof Known ? e.message : 'Non sono riuscito a leggere questo file.', hint: e instanceof Known ? e.hint : 'Se è una scansione, prova con una foto dritta e nitida. Se è un PDF, scaricalo di nuovo.' });
     }
   }
-  progress(null); env.classList.remove('working'); document.body.classList.remove('busy'); busy = false;
+  progress(null); env.classList.remove('working'); document.body.classList.remove('busy'); busy = false; jobs = stopper = null;
   st.list.sort((a, b) => periodKey(a.raw) - periodKey(b.raw));
   if (added) { st.cur = first(st.list, demo, st.last, added); shown = shown === 'busta' ? null : shown; if (['#busta', ''].includes(location.hash) && location.hash) await route(true); else location.hash = 'busta'; announce(added === 1 ? 'Report pronto' : `${added} cedolini pronti`); }
   if (errors.length) {
@@ -167,6 +177,7 @@ async function openFiles(files, demo) {
     if (el === errBox) { errBox.tabIndex = -1; errBox.focus(); }
   }
 }
+$('#annulla').addEventListener('click', () => stopper?.abort(new Error('annullato')));
 const input = $('#file');
 input.addEventListener('change', () => { if (input.files.length) openFiles([...input.files]); input.value = ''; });
 $('#scegli').addEventListener('click', () => input.click());
@@ -193,11 +204,12 @@ if (FRAMED) Promise.resolve(window.claude?.use?.('downloads')).then(d => { downl
 function openExport() {
   const d = $('#dlg-esporta'), area = $('#esporta-testo'), msg = $('#esporta-msg'), ps = st.list.map(e => e.p), one = $('#solo-questo');
   $('#riga-solo').hidden = ps.length < 2;
-  const make = () => { msg.textContent = ''; const csv = $('input[name=formato]:checked').value === 'csv', set = one.checked && ps.length > 1 ? [st.cur.p] : ps; try { const f = csv ? api.toCSV : api.toJSON; if (!f) throw new Error('modulo assente'); const r = f(set); area.value = typeof r === 'string' ? r : JSON.stringify(r, null, 2); } catch (e) { console.error(e); area.value = ''; msg.textContent = 'L\'esportazione non è disponibile in questo momento.'; } return csv ? 'csv' : 'json'; };
+  let text = '';
+  const make = () => { msg.textContent = ''; const csv = $('input[name=formato]:checked').value === 'csv', set = one.checked && ps.length > 1 ? [st.cur.p] : ps; try { const f = csv ? api.toCSV : api.toJSON; if (!f) throw new Error('modulo assente'); const r = f(set); text = typeof r === 'string' ? r : JSON.stringify(r, null, 2); area.value = text.replace(/^\ufeff/, ''); } catch (e) { console.error(e); text = area.value = ''; msg.textContent = 'L\'esportazione non è disponibile in questo momento.'; } return csv ? 'csv' : 'json'; };
   let ext = make(); for (const i of d.querySelectorAll('input')) i.onchange = () => { ext = make(); };
   $('#scarica').hidden = FRAMED && !downloads;
   $('#scarica').onclick = async () => {
-    const name = `in-busta.${ext}`, data = (ext === 'csv' ? '\ufeff' : '') + area.value;
+    const name = `in-busta.${ext}`, data = text;
     try {
       if (downloads) await downloads.save({ filename: name, data });
       else { const url = URL.createObjectURL(new Blob([data], { type: ext === 'csv' ? 'text/csv' : 'application/json' })), a = h('a', { href: url, download: name }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 5000); }

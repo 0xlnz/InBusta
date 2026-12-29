@@ -52,7 +52,7 @@ function sintesi(ctx, p) {
       donut({ segs: sp.segs, whole: sp.whole, big: eur0(rim ? sp.whole : sp.gross), small: rim ? 'con i rimborsi' : 'competenze', label: `Dove finiscono ${eur(sp.gross)} di competenze: ${sp.segs.map(x => `${x.label} ${pct(x.value / sp.whole)}`).join(', ')}` }),
       h('div', null, h('table.per100', null, h('caption', { text: rim ? 'Su 100 euro, rimborsi compresi' : 'Su 100 euro di competenze' }),
         h('thead', null, h('tr', null, h('th', { scope: 'col', text: 'Dove' }), h('th.r', { scope: 'col', text: 'Su 100 €' }), h('th.r', { scope: 'col', text: 'Nel mese' }))),
-        h('tbody', null, sp.segs.map(x => h('tr', null, h('th', { scope: 'row' }, h('i', { class: 'sw ' + x.color }), x.label), h('td.r.strong', { num: num2(per100(x.value)).replace(/0$/, '') + '\u00a0€' }), h('td.r', null, x.key === 'netto' ? numButton(ctx, p.totals.netto, 'Netto in busta', { path: 'totals.netto' }) : groupButton(ctx, of(x.key), x.label, x.value)))))),
+        h('tbody', null, sp.segs.map(x => h('tr', null, h('th', { scope: 'row' }, h('i', { class: 'sw ' + x.color }), x.label), h('td.r.strong.sens-n', { num: num2(per100(x.value)).replace(/0$/, '') + '\u00a0€' }), h('td.r', null, x.key === 'netto' ? numButton(ctx, p.totals.netto, 'Netto in busta', { path: 'totals.netto' }) : groupButton(ctx, of(x.key), x.label, x.value)))))),
       sp.back.length ? h('p.note', null, sp.back.map(b => [`${b.label}: questo mese il saldo è a tuo favore, `, h('span.sens', { text: eur(-b.value) }), ' ti sono stati restituiti. Per questo la somma supera le competenze.'])) : null)));
 }
 
@@ -219,11 +219,11 @@ function controlli(ctx, p) {
   const ck = [...(p.checks ?? [])], { bad, extra: ins } = flags(ctx, p), ok = ck.filter(c => c.level === 'ok');
   const all = [...bad.map(c => ({ tone: c.level, title: c.title, body: c.detail })), ...ins.filter(i => i.tone !== 'good')].sort((a, b) => warnFirst(a.tone) - warnFirst(b.tone));
   ok.push(...ctx.insights.filter(i => i.tone === 'good').map(i => ({ title: i.title, detail: i.body, ref: i.ref })));
-  const cut = Math.max(5, all.filter(i => i.tone === 'warn').length), flag = i => h('li', { class: i.tone === 'warn' ? 'warn' : '' }, h('h3', null, i.tone === 'warn' ? h('span.mark-warn', { text: 'Attenzione ' }) : null, h('span', { class: /€/.test(i.title) ? 'sens-n' : '', text: i.title })), h('div', null, h('p.sens-n', { text: i.body }), i.rule ? h('p.muted', { text: i.rule }) : null, i.ref ? h('button.quiet', { type: 'button', onclick: () => ctx.show({ label: i.title, val: { how: 'letto', ref: i.ref }, text: '' }) }, 'Fammelo vedere') : null));
+  const cut = Math.max(5, all.filter(i => i.tone === 'warn').length), flag = i => h('li', { class: i.tone === 'warn' ? 'warn' : '' }, h('h3', null, i.tone === 'warn' ? h('span.mark-warn', { text: 'Attenzione ' }) : null, h('span', { class: /\d/.test(i.title) ? 'sens-n' : '', text: i.title })), h('div', null, h('p.sens-n', { text: i.body }), i.rule ? h('p.muted', { text: i.rule }) : null, i.ref ? h('button.quiet', { type: 'button', onclick: () => ctx.show({ label: i.title, val: { how: 'letto', ref: i.ref }, text: '' }) }, 'Fammelo vedere') : null));
   return sec('controlli', 'Cose da controllare', all.length ? null : 'Nessuna segnalazione per questo mese.',
     h('ul.flags', null, all.slice(0, cut).map(flag)),
     all.length > cut ? h('details.passed', null, h('summary', { text: `Altre ${all.length - cut} osservazioni` }), h('ul.flags', null, all.slice(cut).map(flag))) : null,
-    ok.length ? h('details.passed', null, h('summary', { text: `${ok.length === 1 ? 'Un controllo superato' : `${ok.length} controlli superati`}` }), h('ul', null, ok.map(c => h('li', null, h('b', { text: c.title }), ' ', h('span.sens-n', { text: c.detail }))))) : null);
+    ok.length ? h('details.passed', null, h('summary', { text: `${ok.length === 1 ? 'Un controllo superato' : `${ok.length} controlli superati`}` }), h('ul', null, ok.map(c => h('li', null, h('b', { class: /\d/.test(c.title) ? 'sens-n' : '', text: c.title }), ' ', h('span.sens-n', { text: c.detail }))))) : null);
 }
 
 function voci(ctx, p) {

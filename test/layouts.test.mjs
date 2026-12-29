@@ -125,3 +125,8 @@ test('etichette stampate sotto i valori', () => {
 test('voci detassate e TFR pagato nella colonna giusta', () => {
   for (const [s, side, cat] of [['PREMIO DI RISULTATO DETASSATO', 'comp', 'premi.risultato'], ['STRAORDINARIO DETASSATO', 'comp', 'straordinari.straordinario'], ['IMPOSTA SOSTITUTIVA 5%', 'tratt', 'imposte.sostitutiva'], ['T.F.R. LORDO', 'comp', 'tfr.liquidato'], ['PIGN.TO PRESSO TERZI', 'tratt', 'trattenute.pignoramento'], ['CONTRIBUTO AZIENDA FONDO PENSIONE', undefined, 'previdenza_complementare.ditta']]) assert.equal(classify(s, side), cat, s);
 });
+test('una pagina fittissima viene rifiutata subito', () => {
+  const tokens = Array.from({ length: 30000 }, (_, i) => ({ text: 'parola', x: (i % 100) * 6, y: Math.floor(i / 100) * 3, w: 5, h: 2, base: Math.floor(i / 100) * 3 + 2, fs: 2, ang: 0 })), t = Date.now();
+  assert.equal(analyze([{ n: 1, width: 595, height: 842, source: 'pdf', tokens }]).rejected.kind, 'fitto');
+  assert.ok(Date.now() - t < 500);
+});

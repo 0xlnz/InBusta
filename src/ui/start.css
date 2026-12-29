@@ -35,3 +35,7 @@ progress:indeterminate { background: linear-gradient(90deg, var(--band-line) 0 3
   .start-copy .lead { font-size: 18px; } .start-actions { gap: 10px; } .start-actions .btn { flex: 1 1 100%; } .start-more { gap: 48px; }
   .gets > div { grid-template-columns: 1fr; padding-block: 14px; }
 }
+.work #annulla { color: inherit; }
+.work.afar { position: fixed; z-index: 20; left: 50%; bottom: 20px; transform: translateX(-50%); width: min(27em, calc(100vw - 32px)); margin: 0; padding: 16px 20px; box-sizing: border-box; background: var(--paper); color: var(--ink); border: 2px solid var(--ink); border-radius: 12px; }
+.work.afar[hidden] { display: none; }
+@media print { .work { display: none; } }

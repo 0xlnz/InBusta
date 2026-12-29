@@ -1,5 +1,6 @@
 // Riconoscimento ottico con Tesseract.js, tutto da file locali. Usato solo se il testo manca.
 const V = new URL('../../vendor/tesseract/', import.meta.url).href;
+const STALL = 90_000;
 let worker = null, report = () => {};
 
 async function start() {
@@ -14,10 +15,21 @@ async function start() {
 }
 
 /** @returns {Promise<Token[]>} parole in punti pagina */
-export async function recognize(canvas, scale, onProgress = () => {}) {
-  report = onProgress;
-  const w = await start();
-  const { data } = await w.recognize(canvas, { rotateAuto: true }, { blocks: true });
+export async function recognize(canvas, scale, onProgress = () => {}, signal) {
+  // Se il motore si pianta la sua promessa non finisce mai: un limite senza progressi e l'annullamento la chiudono da fuori.
+  let timer, fail, abort;
+  const stuck = new Promise((_, no) => { fail = no; });
+  stuck.catch(() => {});
+  const beat = () => { clearTimeout(timer); timer = setTimeout(() => fail(new Error('OCR fermo')), STALL); };
+  report = r => { beat(); onProgress(r); };
+  abort = () => fail(signal.reason);
+  signal?.addEventListener('abort', abort, { once: true });
+  beat();
+  let data;
+  try {
+    signal?.throwIfAborted();
+    ({ data } = await Promise.race([start().then(w => { beat(); return w.recognize(canvas, { rotateAuto: true }, { blocks: true }); }), stuck]));
+  } finally { clearTimeout(timer); signal?.removeEventListener('abort', abort); report = () => {}; }
   const words = (data.blocks ?? []).flatMap(b => b.paragraphs.flatMap(p => p.lines.flatMap(l => l.words.map(x => ({ x, base: l.baseline })))));
   const out = [];
   for (const { x, base } of words) {
@@ -32,7 +44,7 @@ export async function recognize(canvas, scale, onProgress = () => {}) {
   }
   return out;
 }
-export async function stop() { const w = worker; worker = null; await w?.terminate(); }
+export async function stop() { const w = worker; worker = null; try { await w?.terminate(); } catch { /* già chiuso */ } }
 
 /** Errori tipici dell'OCR sui numeri: solo dove la forma è inequivocabile. */
 export function fixText(s) {

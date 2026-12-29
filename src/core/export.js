@@ -58,15 +58,14 @@ export function toCSV(payslips) {
 }
 
 /**
- * JSON con il modello completo. Per prudenza toglie i dati della persona e il codice fiscale dell'azienda;
+ * JSON con il modello completo. Per prudenza toglie i dati della persona e l'azienda (nel lavoro domestico il datore è una persona);
  * con { personali: true } li include.
  */
 export function toJSON(payslips, { personali = false } = {}) {
   const cedolini = (payslips ?? []).filter(Boolean).map((p) => {
     if (personali) return p;
-    const { nome, cf, matricola, ...person } = p.person ?? {};
-    const { cf: cfAzienda, ...company } = p.company ?? {};
-    return { ...p, person, company };
+    const { nome, cf, matricola, assunzione, ...person } = p.person ?? {};
+    return { ...p, person, company: {} };
   });
   return JSON.stringify({ formato: 'in-busta', versione: 1, datiPersonali: personali, cedolini }, null, 2);
 }

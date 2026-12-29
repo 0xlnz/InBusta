@@ -16,6 +16,9 @@ function fixSpaces(tokens) {
   });
 }
 
+// Un cedolino fitto ha meno di 2.000 parole: oltre questo limite è un altro documento, e leggerlo bloccherebbe la pagina.
+export const MAX_TOKENS = 6000;
+
 /** Migliaia separate da uno spazio: "2 500,00". Solo se nella pagina nessun numero usa un'altra scrittura. */
 function joinThousands(toks) {
   if (toks.some(t => /\d[.'’]\d{3},\d{2}|(?<![\d.,])\d{4,},\d{2}/.test(t.text))) return toks;
@@ -63,13 +66,13 @@ export function buildPage(page) {
     cells.push(...r.cells);
   }
   // etichette su due righe: "TOTALE" sopra "COMPETENZE"
-  const stacked = [];
+  const stacked = [], text = new Map(cells.map(c => [c, c.num ? 0 : letters(c.text)]));
   for (let i = 0; i < rows.length; i++) {
     for (const a of rows[i].cells) {
-      if (a.num || a.words.length > 2 || letters(a.text) < 3 || a.key.length > 18) continue;
+      if (a.num || a.words.length > 2 || text.get(a) < 3 || a.key.length > 18) continue;
       for (let j = i + 1; j < rows.length && rows[j].base - a.base < 1.45 * a.fs; j++) {
         for (const b of rows[j].cells) {
-          if (b.num || b.words.length > 3 || letters(b.text) < 2 || rows[j].base - a.base < 0.6 * a.fs) continue;
+          if (b.num || b.words.length > 3 || text.get(b) < 2 || rows[j].base - a.base < 0.6 * a.fs) continue;
           const ov = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
           if (ov > 0.5 * Math.min(a.x1 - a.x0, b.x1 - b.x0)) {
             stacked.push({ ...b, text: `${a.text} ${b.text}`, key: a.key + b.key, x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), y: a.y, h: b.y + b.h - a.y, stacked: true, parts: [a, b],

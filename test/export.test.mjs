@@ -68,3 +68,8 @@ test('casi vuoti e risultato ripetibile', () => {
   assert.deepEqual(JSON.parse(toJSON()).cedolini, []);
   assert.equal(toCSV([doc]), toCSV([doc]));
 });
+
+test('il JSON senza dati personali non nomina il datore né la data di assunzione', () => {
+  const p = { person: { assunzione: { v: '01/02/2020' }, livello: { v: 'C2' } }, company: { nome: { v: 'BIANCHI ADA' } } }, t = toJSON([p]);
+  assert.ok(!/BIANCHI|2020/.test(t) && /C2/.test(t));
+});

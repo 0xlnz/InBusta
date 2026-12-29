@@ -12,23 +12,24 @@ async function pdfjs() {
 }
 
 export const MAX_BYTES = 40 * 1024 * 1024, MAX_PAGES = 60;
+const MAX_SIDE = 12000; // oltre, alcuni browser restituiscono un disegno vuoto
 export class FileError extends Error { constructor(code, message) { super(message); this.code = code; } }
 
 /**
  * @param {File} file
- * @param {{password?:string, onProgress?:(p:{phase:string, page?:number, pages?:number, ratio?:number})=>void}} [o]
+ * @param {{password?:string, signal?:AbortSignal, onProgress?:(p:{phase:string, page?:number, pages?:number, ratio?:number})=>void}} [o]
  */
-export async function openFile(file, { password, onProgress = () => {} } = {}) {
+export async function openFile(file, { password, onProgress = () => {}, signal } = {}) {
   if (file.size > MAX_BYTES) throw new FileError('grande', 'Il file supera i 40 MB.');
   if (!file.size) throw new FileError('vuoto', 'Il file è vuoto.');
   const head = new Uint8Array(await file.slice(0, 1024).arrayBuffer());
   const isPdf = new TextDecoder('latin1').decode(head).includes('%PDF-');
-  if (isPdf) return openPdf(file, password, onProgress);
-  if (/^image\/(png|jpe?g|webp|bmp|gif)$/.test(file.type) || /\.(png|jpe?g|webp|bmp)$/i.test(file.name)) return openImage(file, onProgress);
+  if (isPdf) return openPdf(file, password, onProgress, signal);
+  if (/^image\/(png|jpe?g|webp|bmp|gif)$/.test(file.type) || /\.(png|jpe?g|webp|bmp)$/i.test(file.name)) return openImage(file, onProgress, signal);
   throw new FileError('formato', /heic|heif/i.test(file.type + file.name) ? 'Le foto HEIC non si possono leggere qui: esportala come JPEG e riprova.' : 'Formato non supportato. Servono un PDF, un PNG o un JPEG.');
 }
 
-async function openPdf(file, password, onProgress) {
+async function openPdf(file, password, onProgress, signal) {
   const lib = await pdfjs();
   onProgress({ phase: 'apertura' });
   const task = lib.getDocument({
@@ -53,24 +54,32 @@ async function openPdf(file, password, onProgress) {
   let usedOcr = false, ocr = null;
   try {
     for (let n = 1; n <= doc.numPages; n++) {
+      signal?.throwIfAborted();
       onProgress({ phase: 'lettura', page: n, pages: doc.numPages });
-      const p = await pageTokens(await doc.getPage(n), n);
+      const page = await doc.getPage(n), p = await pageTokens(page, n);
       pages.push(p);
       // scansione, oppure modulo con le etichette dentro un'immagine: servono gli occhi dell'OCR
-      if (needsOcr(p)) {
+      if (needsOcr(p) && !(p.tokens.length === 0 && await blank(page, lib.OPS))) {
         usedOcr = true;
         ocr ??= await import('./ocr.js');
-        const scale = Math.min(300 / 72, Math.sqrt(14e6 / (p.width * p.height))), canvas = document.createElement('canvas');
+        const scale = Math.min(300 / 72, Math.sqrt(14e6 / (p.width * p.height)), MAX_SIDE / p.width, MAX_SIDE / p.height), canvas = document.createElement('canvas');
         await renderPage(n, canvas, scale);
-        const words = await ocr.recognize(canvas, scale, r => onProgress({ phase: 'ocr', page: n, pages: doc.numPages, ratio: r }));
+        const words = await ocr.recognize(canvas, scale, r => onProgress({ phase: 'ocr', page: n, pages: doc.numPages, ratio: r }), signal);
         p.tokens = merge(p.tokens, words); p.source = 'ocr';
         canvas.width = 0;
       }
     }
-  } finally { await ocr?.stop(); }
+  } catch (e) { await ocr?.stop(); await task.destroy(); throw e; }
+  await ocr?.stop();
   return { pages, renderPage, usedOcr, needsPassword: false, close: () => task.destroy() };
 }
 
+// Pagina davvero vuota: né testo né immagini né tracciati. Le lettere possono anche essere disegnate come forme.
+async function blank(page, OPS) {
+  const { fnArray } = await page.getOperatorList();
+  const marks = ['paintImageXObject', 'paintInlineImageXObject', 'paintImageMaskXObject', 'paintImageXObjectRepeat', 'paintImageMaskXObjectRepeat', 'paintImageMaskXObjectGroup', 'paintInlineImageXObjectGroup', 'paintSolidColorImageMask', 'constructPath', 'showText', 'showSpacedText', 'shadingFill', 'rawFillPath'].map(k => OPS[k]);
+  return !fnArray.some(f => marks.includes(f));
+}
 const LABELS = /NETTO|TOTALE|COMPETENZE|TRATTENUTE|IMPONIBILE|RITENUTE|RETRIBUZIONE|IRPEF|DESCRIZIONE/i;
 export function needsOcr(p) {
   if (p.tokens.length < 12) return true;
@@ -85,17 +94,18 @@ function merge(native, ocr) {
   return [...native, ...ocr.filter(o => !native.some(n => hit(n, o)))];
 }
 
-async function openImage(file, onProgress) {
+async function openImage(file, onProgress, signal) {
   let bmp;
   try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch { throw new FileError('immagine', 'Questa immagine non si apre.'); }
-  const width = 595, height = width * bmp.height / bmp.width, k = Math.min(2480 / bmp.width, Math.sqrt(14e6 / (bmp.width * bmp.height)));
+  if (Math.max(bmp.width / bmp.height, bmp.height / bmp.width) > 12) { bmp.close(); throw new FileError('forma', 'Questa immagine è troppo stretta per contenere un cedolino.'); }
+  const width = 595, height = width * bmp.height / bmp.width, k = Math.min(2480 / bmp.width, MAX_SIDE / bmp.height, Math.sqrt(14e6 / (bmp.width * bmp.height)));
   const src = document.createElement('canvas');
   src.width = Math.round(bmp.width * k); src.height = Math.round(bmp.height * k);
   src.getContext('2d').drawImage(bmp, 0, 0, src.width, src.height);
   bmp.close();
   const scale = src.width / width, ocr = await import('./ocr.js');
   let tokens;
-  try { tokens = await ocr.recognize(src, scale, r => onProgress({ phase: 'ocr', page: 1, pages: 1, ratio: r })); } finally { await ocr.stop(); }
+  try { tokens = await ocr.recognize(src, scale, r => onProgress({ phase: 'ocr', page: 1, pages: 1, ratio: r }), signal); } finally { await ocr.stop(); }
   return {
     pages: [{ n: 1, width, height, source: 'ocr', tokens }], usedOcr: true, needsPassword: false, close() { src.width = 0; },
     async renderPage(n, canvas, s = 1.5) { canvas.width = Math.round(width * s); canvas.height = Math.round(height * s); canvas.getContext('2d').drawImage(src, 0, 0, canvas.width, canvas.height); return { width, height }; },

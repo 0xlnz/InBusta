@@ -1,5 +1,5 @@
 // Dalle pagine ai cedolini: divide, legge, quadra, controlla. Nessuna stima passata per dato.
-import { buildPage, findLabels, valuesFor, refOf, keyOf, isLabel } from './layout.js';
+import { MAX_TOKENS, buildPage, findLabels, valuesFor, refOf, keyOf, isLabel } from './layout.js';
 import { readTables, toItems, readLoose, looseItems } from './table.js';
 import { readTotals, readBases, readTfr, readLeave, readPay, readPeriod, readPeople } from './fields.js';
 import { CATEGORIES, classify } from './lexicon.js';
@@ -20,7 +20,9 @@ const REJECT = [
 ];
 
 export function analyze(rawPages) {
-  const pages = rawPages.map(buildPage);
+  const readable = rawPages.filter(p => p.tokens.length <= MAX_TOKENS), dense = rawPages.length - readable.length;
+  if (dense && !readable.length) return { docs: [], rejected: { kind: 'fitto', message: 'Questo documento è troppo fitto di testo per essere una busta paga.' } };
+  const pages = readable.map(buildPage);
   if (!pages.some(p => p.cells.length > 5)) return { docs: [], rejected: { kind: 'vuoto', message: 'In questo file non c’è testo leggibile.' } };
   const heads = pages.map(pg => {
     const period = readPeriod([pg]), t = readTotals([pg]), own = !!t.netto && readTables(pg).length > 0;
@@ -51,6 +53,7 @@ export function analyze(rawPages) {
     docs.push(d);
   }
   if (docs.length) rejected = null;
+  if (dense) for (const [i, d] of docs.entries()) docs[i] = recompute({ ...d, warnings: [...d.warnings, dense === 1 ? 'Una pagina del file è troppo fitta di testo e non è stata letta.' : `${dense} pagine del file sono troppo fitte di testo e non sono state lette.`] });
   return { docs, rejected };
 }
 
