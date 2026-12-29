@@ -29,7 +29,7 @@ function ledger(rows) {
 const flags = (ctx, p) => { const bad = (p.checks ?? []).filter(c => c.level !== 'ok'); return { bad, extra: ctx.insights.filter(i => !bad.some(c => i.body?.startsWith(c.title))) }; };
 function hero(ctx, p) {
   const t = p.totals, fl = flags(ctx, p), warns = fl.bad.filter(c => c.level === 'warn').length + fl.extra.filter(i => i.tone === 'warn').length;
-  const line = isNum(val(t.competenze)) && isNum(val(t.trattenute)) ? h('p.window-sum', null, numButton(ctx, t.competenze, 'Totale competenze', { path: 'totals.competenze' }), ' di competenze meno ', numButton(ctx, t.trattenute, 'Totale trattenute', { path: 'totals.trattenute' }), ' di trattenute') : null;
+  const line = isNum(val(t.competenze)) && isNum(val(t.trattenute)) ? h('p.window-sum', null, numButton(ctx, t.competenze, 'Totale competenze', { path: 'totals.competenze' }), ...(val(t.trattenute) < 0 ? [' di competenze, con trattenute a tuo favore per ', numButton(ctx, t.trattenute, 'Totale trattenute', { path: 'totals.trattenute' })] : [' di competenze meno ', numButton(ctx, t.trattenute, 'Totale trattenute', { path: 'totals.trattenute' }), ' di trattenute'])) : null;
   const who = [p.person?.nome?.v, p.person?.qualifica?.v, p.person?.livello?.v && `livello ${p.person.livello.v}`].filter(Boolean);
   return h('div.hero.wrap', null,
     h('div.window', null,

@@ -46,7 +46,7 @@ export function analyze(rawPages) {
     const d = readOne(g.pages, text, docs.length);
     const strong = d.totals.netto && d.totals.competenze && d.closes && d.items.length >= 2;
     if (bad && !(strong && !['cu', '730', 'f24', 'pensione'].includes(bad[0]))) { rejected ??= { kind: bad[0], message: bad[2] }; continue; }
-    if (!d.totals.netto && !d.totals.competenze) { rejected ??= { kind: 'sconosciuto', message: 'Non trovo né il netto né il totale delle competenze: non sembra una busta paga, o la sua impaginazione non è leggibile.' }; continue; }
+    if (!d.totals.competenze && (!d.totals.netto || !d.items.some(i => i.side !== 'info' && /^(retribuzione|contributi|imposte|mensilita|premi)/.test(i.cat)))) { rejected ??= { kind: 'sconosciuto', message: 'Non trovo i totali di un cedolino: non sembra una busta paga, o la sua impaginazione non è leggibile.' }; continue; }
     delete d.closes;
     docs.push(d);
   }

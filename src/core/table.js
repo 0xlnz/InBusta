@@ -245,7 +245,7 @@ export function looseItems(lines) {
   return lines.map(l => {
     const d2 = l.nums.filter(n => n.dec === 2), n = d2.at(-1);
     if (!n) return null;
-    const side = l.section === 'info' ? 'info' : n.v < 0 && !l.section ? 'tratt' : (CATEGORIES[classify(l.desc, l.section ?? undefined)]?.side === 'info' ? 'info' : l.section ?? guessSide(l.desc, n.v));
+    const side = l.section === 'info' || /\bRESTANO\b|\bRESIDU[OI]\b/i.test(l.desc) ? 'info' : n.v < 0 && !l.section ? 'tratt' : (CATEGORIES[classify(l.desc, l.section ?? undefined)]?.side === 'info' ? 'info' : l.section ?? guessSide(l.desc, n.v));
     const rest = l.nums.filter(x => x !== n);
     return item(l, n.paren ? 'info' : side, side === 'tratt' && !l.section ? Math.abs(n.v) : n.v, rest[0]?.v ?? null, rest[1]?.v ?? null, rest.some(x => x.pct));
   }).filter(i => i && normalize(i.desc).replace(/[^A-Z]/g, '').length >= 3);
