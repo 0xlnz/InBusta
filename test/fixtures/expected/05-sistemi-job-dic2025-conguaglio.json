@@ -1,0 +1,122 @@
+{
+ "id": "05-sistemi-job-dic2025-conguaglio",
+ "family": "Sistemi JOB, dicembre con riquadri mese e anno",
+ "source": "pdf/05-sistemi-job-dic2025-conguaglio.pdf",
+ "rejected": null,
+ "docs": [
+  {
+   "period": {
+    "month": 12,
+    "year": 2025,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "STRAMBELLI CORRADO",
+    "cf": "STRCRD79H30X959N",
+    "matricola": 7
+   },
+   "company": {
+    "nome": "TESSITURA ARIANNA SRL"
+   },
+   "software": "sistemi",
+   "fields": {
+    "totals.competenze": 2065.72,
+    "totals.trattenute": 482.02,
+    "totals.netto": 1584,
+    "totals.arrPrec": 0.52,
+    "totals.arrAtt": 0.82,
+    "bases.inps": [
+     2066,
+     2065.72
+    ],
+    "bases.fiscale": 1869.65,
+    "bases.irpefLorda": 430.02,
+    "bases.detrazioni": 289.91,
+    "bases.irpefNetta": 140.11,
+    "tfr.utile": 2065.72
+   },
+   "absent": [
+    "tfr.fondo"
+   ],
+   "buckets": {
+    "comp": {
+     "base": 2065.72
+    },
+    "tratt": {
+     "contributi": 196.07,
+     "imposte": 285.95
+    },
+    "irpef": 285.95,
+    "addizionali": 0,
+    "sostitutiva": 0,
+    "inps": 196.07,
+    "straordinariOre": null,
+    "straordinariEuro": 0,
+    "trasferteEsenti": 0,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "ore",
+     "prev": 18,
+     "accrued": 160,
+     "used": 152,
+     "balance": 26
+    },
+    {
+     "kind": "rol",
+     "unit": "ore",
+     "prev": 0,
+     "accrued": 32,
+     "used": 28,
+     "balance": 4
+    },
+    {
+     "kind": "exfest",
+     "unit": "ore",
+     "prev": 4,
+     "accrued": 32,
+     "used": 32,
+     "balance": 4
+    }
+   ],
+   "items": [
+    {
+     "desc": "Retribuzione ordinaria",
+     "amount": 1974.42,
+     "side": "comp"
+    },
+    {
+     "desc": "Festivita' non goduta",
+     "amount": 91.3,
+     "side": "comp"
+    }
+   ],
+   "boxItems": [
+    {
+     "desc": "INPS",
+     "amount": 189.87,
+     "side": "tratt"
+    },
+    {
+     "desc": "CIGS",
+     "amount": 6.2,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 140.11,
+     "side": "tratt"
+    },
+    {
+     "desc": "Conguaglio IRPEF a debito",
+     "amount": 145.84,
+     "side": "tratt"
+    }
+   ]
+  }
+ ]
+}

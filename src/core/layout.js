@@ -1,0 +1,139 @@
+// Dai token alle celle: frasi e numeri con la loro posizione. Nessuna conoscenza dei cedolini qui dentro.
+import { parseDec, parseInt_ } from './numbers.js';
+
+export const keyOf = s => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9%]/g, '');
+const letters = s => (s.match(/[A-Za-zÀ-ú]/g) ?? []).length;
+
+/** Zucchetti stampa a volte una "s" al posto dello spazio: TOTALEsCOMPETENZE. */
+function fixSpaces(tokens) {
+  const hits = tokens.filter(t => /[A-Z]{3,}s(?:[A-Z]|$)/.test(t.text)).length;
+  if (hits < 2) return tokens;
+  return tokens.flatMap(t => {
+    if (!/[A-Za-z.'0-9]s(?=[A-Z0-9(])/.test(t.text)) return [t];
+    const parts = t.text.split(/(?<=[A-Za-z.'0-9])s(?=[A-Z0-9(])/), unit = t.w / t.text.length;
+    let o = 0;
+    return parts.map(p => { const r = { ...t, text: p, x: t.x + o * unit, w: p.length * unit }; o += p.length + 1; return r; });
+  });
+}
+
+export function buildPage(page) {
+  const toks = fixSpaces(page.tokens).filter(t => t.text.trim());
+  const sorted = [...toks].sort((p, q) => p.base - q.base || p.x - q.x), rows = [];
+  for (const t of sorted) {
+    const r = rows.at(-1);
+    if (r && Math.abs(r.base - t.base) <= 0.36 * Math.min(r.fs, t.fs)) r.toks.push(t);
+    else rows.push({ base: t.base, fs: t.fs, toks: [t] });
+  }
+  const cells = [];
+  for (const [ri, r] of rows.entries()) {
+    r.toks.sort((p, q) => p.x - q.x);
+    let cur = null;
+    r.cells = [];
+    r.toks.forEach((t, i) => {
+      const x1 = t.x + t.w, prev = r.toks[i - 1], next = r.toks[i + 1];
+      const gapL = prev ? t.x - prev.x - prev.w : 1e9, gapR = next ? next.x - x1 : 1e9;
+      let num = parseDec(t.text);
+      if (!num && gapL > 0.8 * t.fs) { const n = parseInt_(t.text); if (n && (gapR > 0.8 * t.fs || /^(ORE|GG|GIORNI|%)$/i.test(next?.text ?? ''))) num = n; }
+      const make = () => ({ page: page.n, row: ri, base: t.base, fs: t.fs, x0: t.x, x1, y: t.y, h: t.h, toks: [t] });
+      if (num) { r.cells.push({ ...make(), text: t.text, num, key: '', words: [] }); cur = null; return; }
+      if (cur && gapL <= 0.95 * t.fs) {
+        cur.words.push({ at: cur.key.length, x0: t.x, x1 }); cur.key += keyOf(t.text); cur.text += ' ' + t.text; cur.x1 = Math.max(cur.x1, x1); cur.toks.push(t);
+      } else {
+        cur = { ...make(), text: t.text, num: null, key: keyOf(t.text), words: [{ at: 0, x0: t.x, x1 }] };
+        r.cells.push(cur);
+      }
+    });
+    cells.push(...r.cells);
+  }
+  // etichette su due righe: "TOTALE" sopra "COMPETENZE"
+  const stacked = [];
+  for (let i = 0; i < rows.length; i++) {
+    for (const a of rows[i].cells) {
+      if (a.num || a.words.length > 2 || letters(a.text) < 3 || a.key.length > 18) continue;
+      for (let j = i + 1; j < rows.length && rows[j].base - a.base < 1.45 * a.fs; j++) {
+        for (const b of rows[j].cells) {
+          if (b.num || b.words.length > 3 || letters(b.text) < 2 || rows[j].base - a.base < 0.6 * a.fs) continue;
+          const ov = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0);
+          if (ov > 0.5 * Math.min(a.x1 - a.x0, b.x1 - b.x0)) {
+            stacked.push({ ...b, text: `${a.text} ${b.text}`, key: a.key + b.key, x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), y: a.y, h: b.y + b.h - a.y, stacked: true, parts: [a, b],
+              words: [...a.words, ...b.words.map(w => ({ ...w, at: w.at + a.key.length }))] });
+          }
+        }
+      }
+    }
+  }
+  // stampe con la "s" al posto dello spazio anche fra minuscole: si confronta ignorando tutte le S
+  const loose = page.tokens.filter(t => /[A-Z]{3,}s(?:[A-Z]|$)/.test(t.text)).length >= 2;
+  return { loose, n: page.n, width: page.width, height: page.height, source: page.source, rows, cells, stacked };
+}
+
+export const refOf = c => ({ page: c.page, x: c.x0, y: c.y, w: c.x1 - c.x0, h: c.h });
+export const isLabel = c => !c.num && letters(c.text) >= 2;
+
+const anchored = new Map();
+const whole = re => { let r = anchored.get(re.source); if (!r) anchored.set(re.source, r = new RegExp(`^(?:${re.source})$`)); return r; };
+
+/** Trova un'etichetta: la regex deve coprire parole intere (chiave senza spazi), la più lunga possibile. */
+export function findLabels(pg, re, { stacked = true } = {}) {
+  const full = whole(re), noS = pg.loose ? whole(new RegExp(re.source.replace(/(?<!\\)S/g, ''))) : null, out = [];
+  for (const c of stacked ? [...pg.cells, ...pg.stacked] : pg.cells) {
+    if (c.num || !c.key) continue;
+    const at = i => c.words[i]?.at ?? c.key.length;
+    for (let i = 0; i < c.words.length; i++) {
+      for (let j = Math.min(c.words.length, i + 8); j > i; j--) {
+        const key = c.key.slice(at(i), at(j));
+        if (!key || !(full.test(key) || noS?.test(key.replace(/S/g, '')))) continue;
+        out.push({ page: c.page, cell: c, key, base: c.base, fs: c.fs, x0: c.stacked ? c.x0 : c.words[i].x0, x1: c.stacked ? c.x1 : c.words[j - 1].x1, tail: c.key.slice(at(j)), head: c.key.slice(0, at(i)) });
+        i = j - 1;
+        break;
+      }
+    }
+  }
+  return out;
+}
+
+/** Valori numerici plausibili per un'etichetta: a destra sulla stessa riga, oppure sotto nella sua casella. */
+export function valuesFor(pg, L, { minDec = 2, maxDec = 5, reach = 0.85, down } = {}) {
+  const ok = c => c.num && c.num.dec >= minDec && c.num.dec <= maxDec;
+  const parts = L.cell.parts ?? [L.cell];
+  const side = pg.cells.filter(c => !parts.includes(c) && c.x0 >= L.x1 - 1 && Math.abs(c.base - L.base) <= 0.55 * Math.max(L.fs, 5)).sort((a, b) => a.x0 - b.x0);
+  const out = [];
+  if (!L.tail || /^(EURO?|E|ORE|GG)$/.test(L.tail)) {
+    for (const c of side) {
+      if (c.x0 - L.x1 > reach * pg.width) break;
+      if (isLabel(c) && !/^(EURO?|E|ORE|GG|DI|IMPORTO)$/.test(c.key)) break;
+      if (ok(c)) { out.push({ cell: c, how: 'right', d: c.x0 - L.x1 }); break; }
+    }
+  }
+  const inner = L.tail ? L.cell.words.find(w => w.x0 > L.x1 - 1) : null; // altra etichetta fusa nella stessa cella
+  const next = side[0];
+  const xMax = Math.min(inner?.x0 ?? 1e9, next?.x0 ?? 1e9, L.x1 + 0.35 * pg.width) + 2;
+  const limit = down ?? Math.max(33, 3.3 * L.fs);
+  const below = pg.cells.filter(c => c.base > L.base + 0.45 * L.fs && c.base <= L.base + limit).sort((a, b) => a.base - b.base || a.x0 - b.x0);
+  let hitBase = null;
+  for (const c of below) {
+    if (hitBase !== null && c.base > hitBase + 0.5 * c.fs) break;
+    if (isLabel(c) && !/^(EURO?|E|ORE|GG)$/.test(c.key) && c.x0 < L.x1 && c.x1 > L.x0) break;
+    if (ok(c) && c.x1 > L.x0 + 1 && c.x1 <= Math.max(xMax, L.x1 + 2)) { out.push({ cell: c, how: 'below', d: c.base - L.base }); hitBase = c.base; }
+  }
+  return out;
+}
+
+/** Testo associato a un'etichetta di testata. */
+export function textFor(pg, L, test = () => true) {
+  const parts = L.cell.parts ?? [L.cell];
+  const side = pg.cells.filter(c => !parts.includes(c) && c.x0 >= L.x1 - 1 && Math.abs(c.base - L.base) <= 0.55 * Math.max(L.fs, 5)).sort((a, b) => a.x0 - b.x0);
+  const nextX = side[0]?.x0 ?? pg.width;
+  if (/:$/.test(L.cell.text) || !L.tail) {
+    const c = side[0];
+    if (c && c.x0 - L.x1 < 14 * L.fs && test(c.text) && /:\s*$/.test(L.cell.text)) return c;
+  }
+  if (L.tail && /:/.test(L.cell.text)) {
+    const t = L.cell.text.slice(L.cell.text.indexOf(':') + 1).trim();
+    if (t && test(t)) return { ...L.cell, text: t };
+  }
+  const below = pg.cells.filter(c => c.base > L.base + 0.45 * L.fs && c.base <= L.base + Math.max(26, 3 * L.fs) && c.x0 >= L.x0 - 5 && c.x0 < Math.max(nextX - 2, L.x1)).sort((a, b) => a.base - b.base || a.x0 - b.x0);
+  if (below[0] && test(below[0].text)) return below[0];
+  const c = side[0];
+  return c && c.x0 - L.x1 < 8 * L.fs && test(c.text) ? c : null;
+}

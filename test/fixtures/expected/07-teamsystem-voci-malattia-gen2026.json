@@ -1,0 +1,153 @@
+{
+ "id": "07-teamsystem-voci-malattia-gen2026",
+ "family": "TeamSystem 3b, malattia INPS e integrazione ditta",
+ "source": "pdf/07-teamsystem-voci-malattia-gen2026.pdf",
+ "rejected": null,
+ "docs": [
+  {
+   "period": {
+    "month": 1,
+    "year": 2026,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "ZANFROGNINI ILARIA MATILDE",
+    "cf": "ZNFLMT90P61X947K",
+    "matricola": 1021
+   },
+   "company": {
+    "nome": "LIBRERIE CARTAPESTA SPA"
+   },
+   "software": "teamsystem",
+   "fields": {
+    "totals.competenze": 1968.06,
+    "totals.trattenute": 358.25,
+    "totals.netto": 1610,
+    "totals.arrAtt": 0.19,
+    "bases.inps": 1777,
+    "bases.fiscale": 1800.01,
+    "bases.irpefLorda": 414,
+    "bases.detrazioni": 275.22,
+    "bases.irpefNetta": 138.78,
+    "tfr.quota": 136.89,
+    "tfr.utile": 1968.06,
+    "tfr.fondo": 15224.9,
+    "tfr.quotaAnno": 136.89
+   },
+   "absent": [],
+   "buckets": {
+    "comp": {
+     "base": 1987.4,
+     "assenze": -19.34
+    },
+    "tratt": {
+     "contributi": 168.05,
+     "imposte": 188.11,
+     "trattenute": [
+      2,
+      2.09
+     ]
+    },
+    "irpef": 138.78,
+    "addizionali": 49.33,
+    "sostitutiva": 0,
+    "inps": 168.05,
+    "straordinariOre": null,
+    "straordinariEuro": 0,
+    "trasferteEsenti": 0,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "ore",
+     "prev": 61.5,
+     "accrued": 14.44,
+     "used": 0,
+     "balance": 75.94
+    },
+    {
+     "kind": "rol",
+     "unit": "ore",
+     "prev": 9,
+     "accrued": 6,
+     "used": 0,
+     "balance": 15
+    },
+    {
+     "kind": "exfest",
+     "unit": "ore",
+     "prev": 0,
+     "accrued": 2.67,
+     "used": 0,
+     "balance": 2.67
+    }
+   ],
+   "items": [
+    {
+     "desc": "Retribuzione ordinaria",
+     "amount": 1987.4,
+     "side": "comp"
+    },
+    {
+     "desc": "Assenza per malattia",
+     "amount": -611.51,
+     "side": "comp"
+    },
+    {
+     "desc": "Carenza malattia c/ditta",
+     "amount": 229.32,
+     "side": "comp"
+    },
+    {
+     "desc": "Indennita' malattia INPS 50%",
+     "amount": 191.1,
+     "side": "comp"
+    },
+    {
+     "desc": "Integrazione malattia ditta",
+     "amount": 171.75,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributo IVS",
+     "amount": 163.31,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo FIS",
+     "amount": 4.74,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 138.78,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale regionale a.p.",
+     "amount": 36.66,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale comunale a.p.",
+     "amount": 12.67,
+     "side": "tratt"
+    },
+    {
+     "desc": "Fondo EST c/dip.",
+     "amount": 2,
+     "side": "tratt"
+    },
+    {
+     "desc": "Arrotondamento mese prec.",
+     "amount": 0.09,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  }
+ ]
+}

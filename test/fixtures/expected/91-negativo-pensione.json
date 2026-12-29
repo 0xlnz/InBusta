@@ -1,0 +1,9 @@
+{
+ "id": "91-negativo-pensione",
+ "family": "Cedolino di pensione INPS",
+ "source": "pdf/91-negativo-pensione.pdf",
+ "rejected": {
+  "kind": "pensione"
+ },
+ "docs": []
+}

@@ -1,0 +1,147 @@
+{
+ "id": "01-zucchetti-classico-mar2026",
+ "family": "Zucchetti classico",
+ "source": "pdf/01-zucchetti-classico-mar2026.pdf",
+ "rejected": null,
+ "docs": [
+  {
+   "period": {
+    "month": 3,
+    "year": 2026,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "BRENTAZZI OTTAVIA",
+    "cf": "BRNTTV88D52X955P",
+    "matricola": 45
+   },
+   "company": {
+    "nome": "OFFICINE CHIMERA SRL"
+   },
+   "software": "zucchetti",
+   "fields": {
+    "totals.competenze": 2172.97,
+    "totals.trattenute": 504.8,
+    "totals.netto": 1669,
+    "totals.arrAtt": 0.83,
+    "bases.inps": 2173,
+    "bases.fiscale": 1940.67,
+    "bases.irpefLorda": 446.35,
+    "bases.detrazioni": 257.33,
+    "bases.irpefNetta": 189.02,
+    "tfr.quota": 150.09,
+    "tfr.utile": 2172.97,
+    "tfr.fondo": 9512.77,
+    "tfr.quotaAnno": 450.27,
+    "tfr.aFondo": [
+     150.09,
+     450.27
+    ]
+   },
+   "absent": [],
+   "buckets": {
+    "comp": {
+     "base": 2172.97
+    },
+    "tratt": {
+     "contributi": 206.22,
+     "previdenza": 26.08,
+     "imposte": 252.22,
+     "trattenute": [
+      19.87,
+      20.28
+     ]
+    },
+    "irpef": 189.02,
+    "addizionali": 63.2,
+    "sostitutiva": 0,
+    "inps": 206.22,
+    "straordinariOre": null,
+    "straordinariEuro": 0,
+    "trasferteEsenti": 0,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "ore",
+     "prev": 41.33333,
+     "accrued": 40,
+     "used": 16,
+     "balance": 65.33333
+    },
+    {
+     "kind": "exfest",
+     "unit": "ore",
+     "prev": 8,
+     "accrued": 8,
+     "used": 0,
+     "balance": 16
+    },
+    {
+     "kind": "rol",
+     "unit": "ore",
+     "prev": 3.5,
+     "accrued": 18,
+     "used": 6,
+     "balance": 15.5
+    }
+   ],
+   "items": [
+    {
+     "desc": "Retribuzione",
+     "amount": 2172.97,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributo IVS",
+     "amount": 199.7,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo CIGS",
+     "amount": 6.52,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo Fondo Cometa",
+     "amount": 26.08,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 189.02,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale regionale a.p.",
+     "amount": 42.32,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale comunale a.p.",
+     "amount": 13.7,
+     "side": "tratt"
+    },
+    {
+     "desc": "Acconto addiz. comunale",
+     "amount": 7.18,
+     "side": "tratt"
+    },
+    {
+     "desc": "Trattenuta sindacale",
+     "amount": 19.87,
+     "side": "tratt"
+    },
+    {
+     "desc": "Arrotondamento mese prec.",
+     "amount": 0.41,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  }
+ ]
+}

@@ -1,0 +1,82 @@
+{
+ "id": "13-zucchetti-tredicesima-2025",
+ "family": "Zucchetti, cedolino di tredicesima",
+ "source": "pdf/13-zucchetti-tredicesima-2025.pdf",
+ "rejected": null,
+ "docs": [
+  {
+   "period": {
+    "month": 12,
+    "year": 2025,
+    "kind": "tredicesima"
+   },
+   "person": {
+    "nome": "BRENTAZZI OTTAVIA",
+    "cf": "BRNTTV88D52X955P",
+    "matricola": 45
+   },
+   "company": {
+    "nome": "OFFICINE CHIMERA SRL"
+   },
+   "software": "zucchetti",
+   "fields": {
+    "totals.competenze": 2130.71,
+    "totals.trattenute": 645.78,
+    "totals.netto": 1485,
+    "totals.arrAtt": 0.07,
+    "bases.inps": 2131,
+    "bases.fiscale": 1928.48,
+    "bases.irpefLorda": 443.55,
+    "bases.irpefNetta": 443.55,
+    "tfr.quota": 147.17,
+    "tfr.utile": 2130.71,
+    "tfr.fondo": 7605.21,
+    "tfr.quotaAnno": 1766.04
+   },
+   "absent": [],
+   "buckets": {
+    "comp": {
+     "mensilita": 2130.71
+    },
+    "tratt": {
+     "contributi": 202.23,
+     "imposte": 443.55
+    },
+    "irpef": 443.55,
+    "addizionali": 0,
+    "sostitutiva": 0,
+    "inps": 202.23,
+    "straordinariOre": null,
+    "straordinariEuro": 0,
+    "trasferteEsenti": 0,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [],
+   "items": [
+    {
+     "desc": "Tredicesima mensilita'",
+     "amount": 2130.71,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributo IVS 13ma",
+     "amount": 195.84,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo CIGS 13ma",
+     "amount": 6.39,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 443.55,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  }
+ ]
+}

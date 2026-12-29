@@ -1,0 +1,124 @@
+{
+ "id": "09-noipa-ott2025",
+ "family": "NoiPA, riepilogo e dettaglio",
+ "source": "pdf/09-noipa-ott2025.pdf",
+ "rejected": null,
+ "docs": [
+  {
+   "period": {
+    "month": 10,
+    "year": 2025,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "FIORDALISI EUGENIO",
+    "cf": "FRDGNE77C14X959U",
+    "matricola": 4417
+   },
+   "company": {
+    "nome": "ISTITUTO SUPERIORE 'A. DELLE NEBBIE'"
+   },
+   "software": "noipa",
+   "fields": {
+    "totals.competenze": 2271.19,
+    "totals.trattenute": 504.81,
+    "totals.netto": 1766.38,
+    "bases.fiscale": 2027.04,
+    "bases.irpefLorda": 466.22,
+    "bases.detrazioni": 273.66,
+    "bases.irpefNetta": 192.56
+   },
+   "absent": [
+    "tfr.quota",
+    "tfr.fondo",
+    "leave"
+   ],
+   "buckets": {
+    "comp": {
+     "base": 1958.13,
+     "indennita": 194.8,
+     "straordinari": 118.26
+    },
+    "tratt": {
+     "contributi": 244.15,
+     "imposte": 250.96,
+     "trattenute": 9.7
+    },
+    "irpef": 192.56,
+    "addizionali": 58.4,
+    "sostitutiva": 0,
+    "inps": 244.15,
+    "straordinariOre": null,
+    "straordinariEuro": 118.26,
+    "trasferteEsenti": 0,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [],
+   "items": [
+    {
+     "desc": "Stipendio tabellare",
+     "amount": 1938.74,
+     "side": "comp"
+    },
+    {
+     "desc": "Retribuzione professionale docenti",
+     "amount": 194.8,
+     "side": "comp"
+    },
+    {
+     "desc": "Indennita' di vacanza contrattuale",
+     "amount": 19.39,
+     "side": "comp"
+    },
+    {
+     "desc": "Ore eccedenti sostituzione colleghi",
+     "amount": 118.26,
+     "side": "comp"
+    },
+    {
+     "desc": "Ritenuta pensione INPDAP",
+     "amount": 199.86,
+     "side": "tratt"
+    },
+    {
+     "desc": "Fondo credito",
+     "amount": 7.95,
+     "side": "tratt"
+    },
+    {
+     "desc": "Opera di previdenza TFR",
+     "amount": 36.34,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 192.56,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale regionale a.p.",
+     "amount": 39.11,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale comunale a.p.",
+     "amount": 12.66,
+     "side": "tratt"
+    },
+    {
+     "desc": "Acconto addiz. comunale",
+     "amount": 6.63,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo sindacale delega",
+     "amount": 9.7,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  }
+ ]
+}

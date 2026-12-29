@@ -1,0 +1,1634 @@
+{
+ "id": "00-demo-2026",
+ "family": "Demo: 12 mesi, tredicesima e premio",
+ "source": "../../samples/demo.json",
+ "rejected": null,
+ "docs": [
+  {
+   "period": {
+    "month": 1,
+    "year": 2026,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "SERENARI GIULIA",
+    "cf": "SRNGLI91P54X919Q",
+    "matricola": 27
+   },
+   "company": {
+    "nome": "BUSSOLA E COMPASSO SRL"
+   },
+   "software": "zucchetti",
+   "fields": {
+    "totals.competenze": 2197.72,
+    "totals.trattenute": 489.29,
+    "totals.netto": 1709,
+    "totals.arrAtt": 0.57,
+    "bases.inps": 2198,
+    "bases.fiscale": 1962.76,
+    "bases.irpefLorda": 451.43,
+    "bases.detrazioni": 256.56,
+    "bases.irpefNetta": 194.87,
+    "tfr.quota": 151.8,
+    "tfr.utile": 2197.72,
+    "tfr.fondo": 13480.26,
+    "tfr.quotaAnno": 151.8
+   },
+   "absent": [],
+   "buckets": {
+    "comp": {
+     "base": 2197.72
+    },
+    "tratt": {
+     "contributi": 208.59,
+     "previdenza": 26.37,
+     "imposte": 253.89,
+     "trattenute": [
+      0,
+      0.44
+     ]
+    },
+    "irpef": 194.87,
+    "addizionali": 59.02,
+    "sostitutiva": 0,
+    "inps": 208.59,
+    "straordinariOre": null,
+    "straordinariEuro": 0,
+    "trasferteEsenti": 0,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "ore",
+     "prev": 32,
+     "accrued": 13.33333,
+     "used": 8,
+     "balance": 37.33333
+    },
+    {
+     "kind": "rol",
+     "unit": "ore",
+     "prev": 10,
+     "accrued": 6,
+     "used": 0,
+     "balance": 16
+    }
+   ],
+   "items": [
+    {
+     "desc": "Retribuzione",
+     "amount": 2197.72,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributo IVS",
+     "amount": 202,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo CIGS",
+     "amount": 6.59,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo Fondo Cometa",
+     "amount": 26.37,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 194.87,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale regionale a.p.",
+     "amount": 44.59,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale comunale a.p.",
+     "amount": 14.43,
+     "side": "tratt"
+    },
+    {
+     "desc": "Arrotondamento mese prec.",
+     "amount": 0.44,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  },
+  {
+   "period": {
+    "month": 2,
+    "year": 2026,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "SERENARI GIULIA",
+    "cf": "SRNGLI91P54X919Q",
+    "matricola": 27
+   },
+   "company": {
+    "nome": "BUSSOLA E COMPASSO SRL"
+   },
+   "software": "zucchetti",
+   "fields": {
+    "totals.competenze": 2293,
+    "totals.trattenute": 544,
+    "totals.netto": 1749,
+    "bases.inps": 2293,
+    "bases.fiscale": 2047.87,
+    "bases.irpefLorda": 471.01,
+    "bases.detrazioni": 231.73,
+    "bases.irpefNetta": 239.28,
+    "tfr.quota": 158.38,
+    "tfr.utile": 2293,
+    "tfr.fondo": 13480.26,
+    "tfr.quotaAnno": 310.18
+   },
+   "absent": [],
+   "buckets": {
+    "comp": {
+     "base": 2197.72,
+     "straordinari": 95.28
+    },
+    "tratt": {
+     "contributi": 217.61,
+     "previdenza": 27.52,
+     "imposte": 298.3,
+     "trattenute": [
+      0,
+      0.57
+     ]
+    },
+    "irpef": 239.28,
+    "addizionali": 59.02,
+    "sostitutiva": 0,
+    "inps": 217.61,
+    "straordinariOre": 6,
+    "straordinariEuro": 95.28,
+    "trasferteEsenti": 0,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "ore",
+     "prev": 32,
+     "accrued": 26.66667,
+     "used": 8,
+     "balance": 50.66667
+    },
+    {
+     "kind": "rol",
+     "unit": "ore",
+     "prev": 10,
+     "accrued": 12,
+     "used": 4,
+     "balance": 18
+    }
+   ],
+   "items": [
+    {
+     "desc": "Retribuzione",
+     "amount": 2197.72,
+     "side": "comp"
+    },
+    {
+     "desc": "Straordinario 25%",
+     "amount": 95.28,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributo IVS",
+     "amount": 210.73,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo CIGS",
+     "amount": 6.88,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo Fondo Cometa",
+     "amount": 27.52,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 239.28,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale regionale a.p.",
+     "amount": 44.59,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale comunale a.p.",
+     "amount": 14.43,
+     "side": "tratt"
+    },
+    {
+     "desc": "Arrotondamento mese prec.",
+     "amount": 0.57,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  },
+  {
+   "period": {
+    "month": 3,
+    "year": 2026,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "SERENARI GIULIA",
+    "cf": "SRNGLI91P54X919Q",
+    "matricola": 27
+   },
+   "company": {
+    "nome": "BUSSOLA E COMPASSO SRL"
+   },
+   "software": "zucchetti",
+   "fields": {
+    "totals.competenze": 2575.71,
+    "totals.trattenute": 546.03,
+    "totals.netto": 2030,
+    "totals.arrAtt": 0.32,
+    "bases.inps": 2357,
+    "bases.fiscale": 2104.55,
+    "bases.irpefLorda": 484.05,
+    "bases.detrazioni": 256.56,
+    "bases.irpefNetta": 227.49,
+    "tfr.quota": 162.77,
+    "tfr.utile": 2356.51,
+    "tfr.fondo": 13480.26,
+    "tfr.quotaAnno": 472.95
+   },
+   "absent": [],
+   "buckets": {
+    "comp": {
+     "base": 2197.72,
+     "straordinari": 158.79,
+     "trasferte": 219.2
+    },
+    "tratt": {
+     "contributi": 223.68,
+     "previdenza": 28.28,
+     "imposte": 294.07
+    },
+    "irpef": 227.49,
+    "addizionali": 66.58,
+    "sostitutiva": 0,
+    "inps": 223.68,
+    "straordinariOre": 10,
+    "straordinariEuro": 158.79,
+    "trasferteEsenti": 219.2,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "ore",
+     "prev": 32,
+     "accrued": 40,
+     "used": 8,
+     "balance": 64
+    },
+    {
+     "kind": "rol",
+     "unit": "ore",
+     "prev": 10,
+     "accrued": 18,
+     "used": 4,
+     "balance": 24
+    }
+   ],
+   "items": [
+    {
+     "desc": "Retribuzione",
+     "amount": 2197.72,
+     "side": "comp"
+    },
+    {
+     "desc": "Straordinario 25%",
+     "amount": 158.79,
+     "side": "comp"
+    },
+    {
+     "desc": "Trasferta Italia esente",
+     "amount": 139.44,
+     "side": "comp"
+    },
+    {
+     "desc": "Rimborso km auto propria",
+     "amount": 79.76,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributo IVS",
+     "amount": 216.61,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo CIGS",
+     "amount": 7.07,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo Fondo Cometa",
+     "amount": 28.28,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 227.49,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale regionale a.p.",
+     "amount": 44.59,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale comunale a.p.",
+     "amount": 14.43,
+     "side": "tratt"
+    },
+    {
+     "desc": "Acconto addiz. comunale",
+     "amount": 7.56,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  },
+  {
+   "period": {
+    "month": 4,
+    "year": 2026,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "SERENARI GIULIA",
+    "cf": "SRNGLI91P54X919Q",
+    "matricola": 27
+   },
+   "company": {
+    "nome": "BUSSOLA E COMPASSO SRL"
+   },
+   "software": "zucchetti",
+   "fields": {
+    "totals.competenze": 2197.72,
+    "totals.trattenute": 505.01,
+    "totals.netto": 1693,
+    "totals.arrAtt": 0.29,
+    "bases.inps": 2198,
+    "bases.fiscale": 1962.76,
+    "bases.irpefLorda": 451.43,
+    "bases.detrazioni": 248.28,
+    "bases.irpefNetta": 203.15,
+    "tfr.quota": 151.8,
+    "tfr.utile": 2197.72,
+    "tfr.fondo": 13480.26,
+    "tfr.quotaAnno": 624.75
+   },
+   "absent": [],
+   "buckets": {
+    "comp": {
+     "base": 2197.72
+    },
+    "tratt": {
+     "contributi": 208.59,
+     "previdenza": 26.37,
+     "imposte": 269.73,
+     "trattenute": [
+      0,
+      0.32
+     ]
+    },
+    "irpef": 203.15,
+    "addizionali": 66.58,
+    "sostitutiva": 0,
+    "inps": 208.59,
+    "straordinariOre": null,
+    "straordinariEuro": 0,
+    "trasferteEsenti": 0,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "ore",
+     "prev": 32,
+     "accrued": 53.33333,
+     "used": 24,
+     "balance": 61.33333
+    },
+    {
+     "kind": "rol",
+     "unit": "ore",
+     "prev": 10,
+     "accrued": 24,
+     "used": 4,
+     "balance": 30
+    }
+   ],
+   "items": [
+    {
+     "desc": "Retribuzione",
+     "amount": 2197.72,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributo IVS",
+     "amount": 202,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo CIGS",
+     "amount": 6.59,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo Fondo Cometa",
+     "amount": 26.37,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 203.15,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale regionale a.p.",
+     "amount": 44.59,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale comunale a.p.",
+     "amount": 14.43,
+     "side": "tratt"
+    },
+    {
+     "desc": "Acconto addiz. comunale",
+     "amount": 7.56,
+     "side": "tratt"
+    },
+    {
+     "desc": "Arrotondamento mese prec.",
+     "amount": 0.32,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  },
+  {
+   "period": {
+    "month": 5,
+    "year": 2026,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "SERENARI GIULIA",
+    "cf": "SRNGLI91P54X919Q",
+    "matricola": 27
+   },
+   "company": {
+    "nome": "BUSSOLA E COMPASSO SRL"
+   },
+   "software": "zucchetti",
+   "fields": {
+    "totals.competenze": 2524.2,
+    "totals.trattenute": 521.06,
+    "totals.netto": 2004,
+    "totals.arrAtt": 0.86,
+    "bases.inps": 2276,
+    "bases.fiscale": 2033.18,
+    "bases.irpefLorda": 467.63,
+    "bases.detrazioni": 256.56,
+    "bases.irpefNetta": 211.07,
+    "tfr.quota": 156.12,
+    "tfr.utile": 2261.24,
+    "tfr.fondo": 13480.26,
+    "tfr.quotaAnno": 780.87
+   },
+   "absent": [],
+   "buckets": {
+    "comp": {
+     "base": 2197.72,
+     "straordinari": 63.52,
+     "trasferte": 262.96
+    },
+    "tratt": {
+     "contributi": 215.99,
+     "previdenza": 27.13,
+     "imposte": 277.65,
+     "trattenute": [
+      0,
+      0.29
+     ]
+    },
+    "irpef": 211.07,
+    "addizionali": 66.58,
+    "sostitutiva": 0,
+    "inps": 215.99,
+    "straordinariOre": 4,
+    "straordinariEuro": 63.52,
+    "trasferteEsenti": 247.9,
+    "trasferteImponibili": 15.06,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "ore",
+     "prev": 32,
+     "accrued": 66.66667,
+     "used": 24,
+     "balance": 74.66667
+    },
+    {
+     "kind": "rol",
+     "unit": "ore",
+     "prev": 10,
+     "accrued": 30,
+     "used": 12,
+     "balance": 28
+    }
+   ],
+   "items": [
+    {
+     "desc": "Retribuzione",
+     "amount": 2197.72,
+     "side": "comp"
+    },
+    {
+     "desc": "Straordinario 25%",
+     "amount": 63.52,
+     "side": "comp"
+    },
+    {
+     "desc": "Trasferta Italia esente",
+     "amount": 92.96,
+     "side": "comp"
+    },
+    {
+     "desc": "Trasferta estero esente",
+     "amount": 154.94,
+     "side": "comp"
+    },
+    {
+     "desc": "Trasferta estero imponibile",
+     "amount": 15.06,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributo IVS",
+     "amount": 209.16,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo CIGS",
+     "amount": 6.83,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo Fondo Cometa",
+     "amount": 27.13,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 211.07,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale regionale a.p.",
+     "amount": 44.59,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale comunale a.p.",
+     "amount": 14.43,
+     "side": "tratt"
+    },
+    {
+     "desc": "Acconto addiz. comunale",
+     "amount": 7.56,
+     "side": "tratt"
+    },
+    {
+     "desc": "Arrotondamento mese prec.",
+     "amount": 0.29,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  },
+  {
+   "period": {
+    "month": 6,
+    "year": 2026,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "SERENARI GIULIA",
+    "cf": "SRNGLI91P54X919Q",
+    "matricola": 27
+   },
+   "company": {
+    "nome": "BUSSOLA E COMPASSO SRL"
+   },
+   "software": "zucchetti",
+   "fields": {
+    "totals.competenze": 3400.92,
+    "totals.trattenute": 641.7,
+    "totals.netto": 2760,
+    "totals.arrAtt": 0.78,
+    "bases.inps": 3401,
+    "bases.fiscale": 2010.3,
+    "bases.irpefLorda": 462.37,
+    "bases.detrazioni": 248.28,
+    "bases.irpefNetta": 214.09,
+    "tfr.quota": 149.72,
+    "tfr.utile": 2250.92,
+    "tfr.fondo": 13480.26,
+    "tfr.quotaAnno": 930.59
+   },
+   "absent": [],
+   "buckets": {
+    "comp": {
+     "base": 2250.92,
+     "premi": 1150
+    },
+    "tratt": {
+     "contributi": 322.75,
+     "previdenza": 27.01,
+     "imposte": 291.08,
+     "trattenute": [
+      0,
+      0.86
+     ]
+    },
+    "irpef": 214.09,
+    "addizionali": 66.58,
+    "sostitutiva": 10.41,
+    "inps": 322.75,
+    "straordinariOre": null,
+    "straordinariEuro": 0,
+    "trasferteEsenti": 0,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "ore",
+     "prev": 32,
+     "accrued": 80,
+     "used": 32,
+     "balance": 80
+    },
+    {
+     "kind": "rol",
+     "unit": "ore",
+     "prev": 10,
+     "accrued": 36,
+     "used": 12,
+     "balance": 34
+    }
+   ],
+   "items": [
+    {
+     "desc": "Retribuzione",
+     "amount": 2250.92,
+     "side": "comp"
+    },
+    {
+     "desc": "Premio di risultato 2025",
+     "amount": 1150,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributo IVS",
+     "amount": 312.55,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo CIGS",
+     "amount": 10.2,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo Fondo Cometa",
+     "amount": 27.01,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 214.09,
+     "side": "tratt"
+    },
+    {
+     "desc": "Imposta sostitutiva premi 1%",
+     "amount": 10.41,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale regionale a.p.",
+     "amount": 44.59,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale comunale a.p.",
+     "amount": 14.43,
+     "side": "tratt"
+    },
+    {
+     "desc": "Acconto addiz. comunale",
+     "amount": 7.56,
+     "side": "tratt"
+    },
+    {
+     "desc": "Arrotondamento mese prec.",
+     "amount": 0.86,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  },
+  {
+   "period": {
+    "month": 7,
+    "year": 2026,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "SERENARI GIULIA",
+    "cf": "SRNGLI91P54X919Q",
+    "matricola": 27
+   },
+   "company": {
+    "nome": "BUSSOLA E COMPASSO SRL"
+   },
+   "software": "zucchetti",
+   "fields": {
+    "totals.competenze": 3053.09,
+    "totals.trattenute": 612.53,
+    "totals.netto": 2441,
+    "totals.arrAtt": 0.44,
+    "bases.inps": 2567,
+    "bases.fiscale": 2292.67,
+    "bases.irpefLorda": 527.31,
+    "bases.detrazioni": 256.56,
+    "bases.irpefNetta": 270.75,
+    "tfr.quota": 177.31,
+    "tfr.utile": 2567.09,
+    "tfr.fondo": 13480.26,
+    "tfr.quotaAnno": 1107.9
+   },
+   "absent": [],
+   "buckets": {
+    "comp": {
+     "base": 2250.92,
+     "straordinari": 316.17,
+     "crediti": 486
+    },
+    "tratt": {
+     "contributi": 243.61,
+     "previdenza": 30.81,
+     "imposte": 337.33,
+     "trattenute": [
+      0,
+      0.78
+     ]
+    },
+    "irpef": 270.75,
+    "addizionali": 66.58,
+    "sostitutiva": 0,
+    "inps": 243.61,
+    "straordinariOre": 18,
+    "straordinariEuro": 316.17,
+    "trasferteEsenti": 0,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "ore",
+     "prev": 32,
+     "accrued": 93.33333,
+     "used": 32,
+     "balance": 93.33333
+    },
+    {
+     "kind": "rol",
+     "unit": "ore",
+     "prev": 10,
+     "accrued": 42,
+     "used": 12,
+     "balance": 40
+    }
+   ],
+   "items": [
+    {
+     "desc": "Retribuzione",
+     "amount": 2250.92,
+     "side": "comp"
+    },
+    {
+     "desc": "Straordinario 25%",
+     "amount": 195.17,
+     "side": "comp"
+    },
+    {
+     "desc": "Lavoro festivo 55%",
+     "amount": 121,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributo IVS",
+     "amount": 235.91,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo CIGS",
+     "amount": 7.7,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo Fondo Cometa",
+     "amount": 30.81,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 270.75,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale regionale a.p.",
+     "amount": 44.59,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale comunale a.p.",
+     "amount": 14.43,
+     "side": "tratt"
+    },
+    {
+     "desc": "Acconto addiz. comunale",
+     "amount": 7.56,
+     "side": "tratt"
+    },
+    {
+     "desc": "Rimborso IRPEF mod. 730/2026",
+     "amount": 486,
+     "side": "comp"
+    },
+    {
+     "desc": "Arrotondamento mese prec.",
+     "amount": 0.78,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  },
+  {
+   "period": {
+    "month": 8,
+    "year": 2026,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "SERENARI GIULIA",
+    "cf": "SRNGLI91P54X919Q",
+    "matricola": 27
+   },
+   "company": {
+    "nome": "BUSSOLA E COMPASSO SRL"
+   },
+   "software": "zucchetti",
+   "fields": {
+    "totals.competenze": 2250.92,
+    "totals.trattenute": 513.46,
+    "totals.netto": 1738,
+    "totals.arrAtt": 0.54,
+    "bases.inps": 2251,
+    "bases.fiscale": 2010.29,
+    "bases.irpefLorda": 462.37,
+    "bases.detrazioni": 256.56,
+    "bases.irpefNetta": 205.81,
+    "tfr.quota": 155.47,
+    "tfr.utile": 2250.92,
+    "tfr.fondo": 13480.26,
+    "tfr.quotaAnno": 1263.37
+   },
+   "absent": [],
+   "buckets": {
+    "comp": {
+     "base": 2250.92
+    },
+    "tratt": {
+     "contributi": 213.62,
+     "previdenza": 27.01,
+     "imposte": 272.39,
+     "trattenute": [
+      0,
+      0.44
+     ]
+    },
+    "irpef": 205.81,
+    "addizionali": 66.58,
+    "sostitutiva": 0,
+    "inps": 213.62,
+    "straordinariOre": null,
+    "straordinariEuro": 0,
+    "trasferteEsenti": 0,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "ore",
+     "prev": 32,
+     "accrued": 106.66667,
+     "used": 120,
+     "balance": 18.66667
+    },
+    {
+     "kind": "rol",
+     "unit": "ore",
+     "prev": 10,
+     "accrued": 48,
+     "used": 12,
+     "balance": 46
+    }
+   ],
+   "items": [
+    {
+     "desc": "Retribuzione",
+     "amount": 2250.92,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributo IVS",
+     "amount": 206.87,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo CIGS",
+     "amount": 6.75,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo Fondo Cometa",
+     "amount": 27.01,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 205.81,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale regionale a.p.",
+     "amount": 44.59,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale comunale a.p.",
+     "amount": 14.43,
+     "side": "tratt"
+    },
+    {
+     "desc": "Acconto addiz. comunale",
+     "amount": 7.56,
+     "side": "tratt"
+    },
+    {
+     "desc": "Arrotondamento mese prec.",
+     "amount": 0.44,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  },
+  {
+   "period": {
+    "month": 9,
+    "year": 2026,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "SERENARI GIULIA",
+    "cf": "SRNGLI91P54X919Q",
+    "matricola": 27
+   },
+   "company": {
+    "nome": "BUSSOLA E COMPASSO SRL"
+   },
+   "software": "zucchetti",
+   "fields": {
+    "totals.competenze": 2600.3,
+    "totals.trattenute": 521.84,
+    "totals.netto": 2079,
+    "totals.arrAtt": 0.54,
+    "bases.inps": 2251,
+    "bases.fiscale": 2010.29,
+    "bases.irpefLorda": 462.37,
+    "bases.detrazioni": 248.28,
+    "bases.irpefNetta": 214.09,
+    "tfr.quota": 155.47,
+    "tfr.utile": 2250.92,
+    "tfr.fondo": 13480.26,
+    "tfr.quotaAnno": 1418.84
+   },
+   "absent": [],
+   "buckets": {
+    "comp": {
+     "base": 2250.92,
+     "trasferte": 349.38
+    },
+    "tratt": {
+     "contributi": 213.62,
+     "previdenza": 27.01,
+     "imposte": 280.67,
+     "trattenute": [
+      0,
+      0.54
+     ]
+    },
+    "irpef": 214.09,
+    "addizionali": 66.58,
+    "sostitutiva": 0,
+    "inps": 213.62,
+    "straordinariOre": null,
+    "straordinariEuro": 0,
+    "trasferteEsenti": 349.38,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "ore",
+     "prev": 32,
+     "accrued": 120,
+     "used": 120,
+     "balance": 32
+    },
+    {
+     "kind": "rol",
+     "unit": "ore",
+     "prev": 10,
+     "accrued": 54,
+     "used": 16,
+     "balance": 48
+    }
+   ],
+   "items": [
+    {
+     "desc": "Retribuzione",
+     "amount": 2250.92,
+     "side": "comp"
+    },
+    {
+     "desc": "Trasferta Italia esente",
+     "amount": 232.4,
+     "side": "comp"
+    },
+    {
+     "desc": "Rimborso km auto propria",
+     "amount": 116.98,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributo IVS",
+     "amount": 206.87,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo CIGS",
+     "amount": 6.75,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo Fondo Cometa",
+     "amount": 27.01,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 214.09,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale regionale a.p.",
+     "amount": 44.59,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale comunale a.p.",
+     "amount": 14.43,
+     "side": "tratt"
+    },
+    {
+     "desc": "Acconto addiz. comunale",
+     "amount": 7.56,
+     "side": "tratt"
+    },
+    {
+     "desc": "Arrotondamento mese prec.",
+     "amount": 0.54,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  },
+  {
+   "period": {
+    "month": 10,
+    "year": 2026,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "SERENARI GIULIA",
+    "cf": "SRNGLI91P54X919Q",
+    "matricola": 27
+   },
+   "company": {
+    "nome": "BUSSOLA E COMPASSO SRL"
+   },
+   "software": "zucchetti",
+   "fields": {
+    "totals.competenze": 2771.53,
+    "totals.trattenute": 561.06,
+    "totals.netto": 2211,
+    "totals.arrAtt": 0.53,
+    "bases.inps": 2404,
+    "bases.fiscale": 2146.91,
+    "bases.irpefLorda": 493.79,
+    "bases.detrazioni": 256.56,
+    "bases.irpefNetta": 237.23,
+    "tfr.quota": 164.35,
+    "tfr.utile": 2381.03,
+    "tfr.fondo": 13480.26,
+    "tfr.quotaAnno": 1583.19
+   },
+   "absent": [],
+   "buckets": {
+    "comp": {
+     "base": 2250.92,
+     "straordinari": 130.11,
+     "trasferte": 390.5
+    },
+    "tratt": {
+     "contributi": 228.14,
+     "previdenza": 28.57,
+     "imposte": 303.81,
+     "trattenute": [
+      0,
+      0.54
+     ]
+    },
+    "irpef": 237.23,
+    "addizionali": 66.58,
+    "sostitutiva": 0,
+    "inps": 228.14,
+    "straordinariOre": 8,
+    "straordinariEuro": 130.11,
+    "trasferteEsenti": 367.91,
+    "trasferteImponibili": 22.59,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "ore",
+     "prev": 32,
+     "accrued": 133.33333,
+     "used": 120,
+     "balance": 45.33333
+    },
+    {
+     "kind": "rol",
+     "unit": "ore",
+     "prev": 10,
+     "accrued": 60,
+     "used": 16,
+     "balance": 54
+    }
+   ],
+   "items": [
+    {
+     "desc": "Retribuzione",
+     "amount": 2250.92,
+     "side": "comp"
+    },
+    {
+     "desc": "Straordinario 25%",
+     "amount": 130.11,
+     "side": "comp"
+    },
+    {
+     "desc": "Trasferta Italia esente",
+     "amount": 92.96,
+     "side": "comp"
+    },
+    {
+     "desc": "Trasferta estero esente",
+     "amount": 232.41,
+     "side": "comp"
+    },
+    {
+     "desc": "Trasferta estero imponibile",
+     "amount": 22.59,
+     "side": "comp"
+    },
+    {
+     "desc": "Rimborso km auto propria",
+     "amount": 42.54,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributo IVS",
+     "amount": 220.93,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo CIGS",
+     "amount": 7.21,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo Fondo Cometa",
+     "amount": 28.57,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 237.23,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale regionale a.p.",
+     "amount": 44.59,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale comunale a.p.",
+     "amount": 14.43,
+     "side": "tratt"
+    },
+    {
+     "desc": "Acconto addiz. comunale",
+     "amount": 7.56,
+     "side": "tratt"
+    },
+    {
+     "desc": "Arrotondamento mese prec.",
+     "amount": 0.54,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  },
+  {
+   "period": {
+    "month": 11,
+    "year": 2026,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "SERENARI GIULIA",
+    "cf": "SRNGLI91P54X919Q",
+    "matricola": 27
+   },
+   "company": {
+    "nome": "BUSSOLA E COMPASSO SRL"
+   },
+   "software": "zucchetti",
+   "fields": {
+    "totals.competenze": 2332.24,
+    "totals.trattenute": 547.21,
+    "totals.netto": 1786,
+    "totals.arrAtt": 0.97,
+    "bases.inps": 2332,
+    "bases.fiscale": 2082.94,
+    "bases.irpefLorda": 479.08,
+    "bases.detrazioni": 248.28,
+    "bases.irpefNetta": 230.8,
+    "tfr.quota": 161.1,
+    "tfr.utile": 2332.24,
+    "tfr.fondo": 13480.26,
+    "tfr.quotaAnno": 1744.29
+   },
+   "absent": [],
+   "buckets": {
+    "comp": {
+     "base": 2250.92,
+     "straordinari": 81.32
+    },
+    "tratt": {
+     "contributi": 221.31,
+     "previdenza": 27.99,
+     "imposte": 297.38,
+     "trattenute": [
+      0,
+      0.53
+     ]
+    },
+    "irpef": 230.8,
+    "addizionali": 66.58,
+    "sostitutiva": 0,
+    "inps": 221.31,
+    "straordinariOre": 5,
+    "straordinariEuro": 81.32,
+    "trasferteEsenti": 0,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "ore",
+     "prev": 32,
+     "accrued": 146.66667,
+     "used": 120,
+     "balance": 58.66667
+    },
+    {
+     "kind": "rol",
+     "unit": "ore",
+     "prev": 10,
+     "accrued": 66,
+     "used": 24,
+     "balance": 52
+    }
+   ],
+   "items": [
+    {
+     "desc": "Retribuzione",
+     "amount": 2250.92,
+     "side": "comp"
+    },
+    {
+     "desc": "Straordinario 25%",
+     "amount": 81.32,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributo IVS",
+     "amount": 214.31,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo CIGS",
+     "amount": 7,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo Fondo Cometa",
+     "amount": 27.99,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 230.8,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale regionale a.p.",
+     "amount": 44.59,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale comunale a.p.",
+     "amount": 14.43,
+     "side": "tratt"
+    },
+    {
+     "desc": "Acconto addiz. comunale",
+     "amount": 7.56,
+     "side": "tratt"
+    },
+    {
+     "desc": "Arrotondamento mese prec.",
+     "amount": 0.53,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  },
+  {
+   "period": {
+    "month": 12,
+    "year": 2026,
+    "kind": "tredicesima"
+   },
+   "person": {
+    "nome": "SERENARI GIULIA",
+    "cf": "SRNGLI91P54X919Q",
+    "matricola": 27
+   },
+   "company": {
+    "nome": "BUSSOLA E COMPASSO SRL"
+   },
+   "software": "zucchetti",
+   "fields": {
+    "totals.competenze": 2250.92,
+    "totals.trattenute": 682.2,
+    "totals.netto": 1569,
+    "totals.arrAtt": 0.28,
+    "bases.inps": 2251,
+    "bases.fiscale": 2037.3,
+    "bases.irpefLorda": 468.58,
+    "bases.irpefNetta": 468.58,
+    "tfr.quota": 155.47,
+    "tfr.utile": 2250.92,
+    "tfr.fondo": 13480.26,
+    "tfr.quotaAnno": 1899.76
+   },
+   "absent": [],
+   "buckets": {
+    "comp": {
+     "mensilita": 2250.92
+    },
+    "tratt": {
+     "contributi": 213.62,
+     "imposte": 468.58
+    },
+    "irpef": 468.58,
+    "addizionali": 0,
+    "sostitutiva": 0,
+    "inps": 213.62,
+    "straordinariOre": null,
+    "straordinariEuro": 0,
+    "trasferteEsenti": 0,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [],
+   "items": [
+    {
+     "desc": "Tredicesima mensilita'",
+     "amount": 2250.92,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributo IVS",
+     "amount": 206.87,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo CIGS",
+     "amount": 6.75,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 468.58,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  },
+  {
+   "period": {
+    "month": 12,
+    "year": 2026,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "SERENARI GIULIA",
+    "cf": "SRNGLI91P54X919Q",
+    "matricola": 27
+   },
+   "company": {
+    "nome": "BUSSOLA E COMPASSO SRL"
+   },
+   "software": "zucchetti",
+   "fields": {
+    "totals.competenze": 2323.04,
+    "totals.trattenute": 447.41,
+    "totals.netto": 1876,
+    "totals.arrAtt": 0.37,
+    "bases.inps": 2251,
+    "bases.fiscale": 2010.29,
+    "bases.irpefLorda": 462.37,
+    "bases.detrazioni": 256.56,
+    "bases.irpefNetta": 205.81,
+    "tfr.quota": 155.47,
+    "tfr.utile": 2250.92,
+    "tfr.fondo": 13480.26,
+    "tfr.quotaAnno": 2055.23
+   },
+   "absent": [],
+   "buckets": {
+    "comp": {
+     "base": 2250.92,
+     "crediti": 72.12
+    },
+    "tratt": {
+     "contributi": 213.62,
+     "previdenza": 27.01,
+     "imposte": 205.81,
+     "trattenute": [
+      0,
+      0.97
+     ]
+    },
+    "irpef": 205.81,
+    "addizionali": 0,
+    "sostitutiva": 0,
+    "inps": 213.62,
+    "straordinariOre": null,
+    "straordinariEuro": 0,
+    "trasferteEsenti": 0,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "ore",
+     "prev": 32,
+     "accrued": 160,
+     "used": 144,
+     "balance": 48
+    },
+    {
+     "kind": "rol",
+     "unit": "ore",
+     "prev": 10,
+     "accrued": 72,
+     "used": 24,
+     "balance": 58
+    }
+   ],
+   "items": [
+    {
+     "desc": "Retribuzione",
+     "amount": 2250.92,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributo IVS",
+     "amount": 206.87,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo CIGS",
+     "amount": 6.75,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo Fondo Cometa",
+     "amount": 27.01,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 205.81,
+     "side": "tratt"
+    },
+    {
+     "desc": "Conguaglio IRPEF a credito",
+     "amount": 72.12,
+     "side": "comp"
+    },
+    {
+     "desc": "Arrotondamento mese prec.",
+     "amount": 0.97,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  }
+ ]
+}

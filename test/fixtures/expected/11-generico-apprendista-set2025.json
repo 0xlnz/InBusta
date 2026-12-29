@@ -1,0 +1,126 @@
+{
+ "id": "11-generico-apprendista-set2025",
+ "family": "Fornitore ignoto, colonna unica con meno finale, apprendista",
+ "source": "pdf/11-generico-apprendista-set2025.pdf",
+ "rejected": null,
+ "docs": [
+  {
+   "period": {
+    "month": 9,
+    "year": 2025,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "GIROTONDI SVEVA",
+    "cf": "GRTSVV04L42X986Y",
+    "matricola": 88
+   },
+   "company": {
+    "nome": "BAR GELATERIA SATURNO SAS"
+   },
+   "software": null,
+   "fields": {
+    "totals.competenze": 1361.7,
+    "totals.trattenute": 332.97,
+    "totals.netto": 1029,
+    "totals.arrAtt": 0.27,
+    "bases.inps": 1203,
+    "bases.fiscale": 1132.77,
+    "bases.irpefLorda": 260.54,
+    "bases.detrazioni": 160.68,
+    "bases.irpefNetta": 99.86,
+    "tfr.quota": 83.09,
+    "tfr.utile": 1203.03
+   },
+   "absent": [],
+   "buckets": {
+    "comp": {
+     "base": 1136.92,
+     "straordinari": 66.11,
+     "crediti": 158.67
+    },
+    "tratt": {
+     "contributi": 70.26,
+     "imposte": 99.86,
+     "trattenute": 162.85
+    },
+    "irpef": 99.86,
+    "addizionali": 0,
+    "sostitutiva": 0,
+    "inps": 70.26,
+    "straordinariOre": 5,
+    "straordinariEuro": 66.11,
+    "trasferteEsenti": 0,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "ore",
+     "prev": 0,
+     "accrued": 115.56,
+     "used": 80,
+     "balance": 35.56
+    },
+    {
+     "kind": "permessi",
+     "unit": "ore",
+     "prev": 0,
+     "accrued": 21.33,
+     "used": 6,
+     "balance": 15.33
+    }
+   ],
+   "items": [
+    {
+     "desc": "Retribuzione ordinaria",
+     "amount": 1136.92,
+     "side": "comp"
+    },
+    {
+     "desc": "Maggiorazione lavoro notturno",
+     "amount": 23.14,
+     "side": "comp"
+    },
+    {
+     "desc": "Lavoro straordinario 30%",
+     "amount": 42.97,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributo INPS apprendisti",
+     "amount": 70.26,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 99.86,
+     "side": "tratt"
+    },
+    {
+     "desc": "Trattamento integr. L.21/2020",
+     "amount": 98.63,
+     "side": "comp"
+    },
+    {
+     "desc": "Somma art.1 c.4 L.207/24",
+     "amount": 60.04,
+     "side": "comp"
+    },
+    {
+     "desc": "Trattenuta divisa",
+     "amount": 12.5,
+     "side": "tratt"
+    },
+    {
+     "desc": "Recupero anticipo contanti",
+     "amount": 150.35,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  }
+ ]
+}

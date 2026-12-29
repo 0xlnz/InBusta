@@ -1,0 +1,126 @@
+{
+ "id": "14-zucchetti-dic2025-conguaglio",
+ "family": "Zucchetti, dicembre con conguaglio e rivalutazione TFR",
+ "source": "pdf/14-zucchetti-dic2025-conguaglio.pdf",
+ "rejected": null,
+ "docs": [
+  {
+   "period": {
+    "month": 12,
+    "year": 2025,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "MONTELUPONI DIEGO",
+    "cf": "MNTDGI86C17X944U",
+    "matricola": 262
+   },
+   "company": {
+    "nome": "MOLINI BORGOVENTO SPA"
+   },
+   "software": "zucchetti",
+   "fields": {
+    "totals.competenze": 2962.85,
+    "totals.trattenute": 1058.52,
+    "totals.netto": 1905,
+    "totals.arrAtt": 0.67,
+    "bases.inps": 2963,
+    "bases.fiscale": 2681.66,
+    "bases.irpefLorda": 658.58,
+    "bases.detrazioni": 229.81,
+    "bases.irpefNetta": 428.77,
+    "tfr.quota": 204.65,
+    "tfr.utile": 2962.85,
+    "tfr.fondo": 24110.63,
+    "tfr.quotaAnno": 2433.05,
+    "tfr.rivalutazione": 557.23
+   },
+   "absent": [],
+   "buckets": {
+    "comp": {
+     "base": 2595.31,
+     "straordinari": 367.54
+    },
+    "tratt": {
+     "contributi": 281.19,
+     "imposte": 776.56,
+     "trattenute": [
+      0,
+      0.77
+     ]
+    },
+    "irpef": 776.56,
+    "addizionali": 0,
+    "sostitutiva": 0,
+    "inps": 281.19,
+    "straordinariOre": 18,
+    "straordinariEuro": 367.54,
+    "trasferteEsenti": 0,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "ore",
+     "prev": 12,
+     "accrued": 173.33333,
+     "used": 160,
+     "balance": 25.33333
+    },
+    {
+     "kind": "rol",
+     "unit": "ore",
+     "prev": 5.25,
+     "accrued": 60,
+     "used": 44,
+     "balance": 21.25
+    }
+   ],
+   "items": [
+    {
+     "desc": "Retribuzione",
+     "amount": 2595.31,
+     "side": "comp"
+    },
+    {
+     "desc": "Straordinario 25%",
+     "amount": 187.52,
+     "side": "comp"
+    },
+    {
+     "desc": "Lavoro festivo 50%",
+     "amount": 180.02,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributo IVS",
+     "amount": 272.3,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo CIGS",
+     "amount": 8.89,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 428.77,
+     "side": "tratt"
+    },
+    {
+     "desc": "Conguaglio IRPEF a debito",
+     "amount": 347.79,
+     "side": "tratt"
+    },
+    {
+     "desc": "Arrotondamento mese prec.",
+     "amount": 0.77,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  }
+ ]
+}

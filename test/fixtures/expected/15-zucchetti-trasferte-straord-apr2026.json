@@ -1,0 +1,171 @@
+{
+ "id": "15-zucchetti-trasferte-straord-apr2026",
+ "family": "Zucchetti, trasferte Italia ed estero, km, notturno e festivo",
+ "source": "pdf/15-zucchetti-trasferte-straord-apr2026.pdf",
+ "rejected": null,
+ "docs": [
+  {
+   "period": {
+    "month": 4,
+    "year": 2026,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "SCARPANTIBUS RUGGERO",
+    "cf": "SCRRGR84M08X957P",
+    "matricola": 611
+   },
+   "company": {
+    "nome": "MONTAGGI IPOTETICI SRL"
+   },
+   "software": "zucchetti",
+   "fields": {
+    "totals.competenze": 4334.17,
+    "totals.trattenute": 1160.73,
+    "totals.netto": 3174,
+    "totals.arrAtt": 0.56,
+    "bases.inps": 3559,
+    "bases.fiscale": 3221.15,
+    "bases.irpefLorda": 829.65,
+    "bases.detrazioni": 95.73,
+    "bases.irpefNetta": 733.92,
+    "tfr.quota": 238.32,
+    "tfr.utile": 3457.66,
+    "tfr.fondo": 22931.8,
+    "tfr.quotaAnno": 821.37
+   },
+   "absent": [],
+   "buckets": {
+    "comp": {
+     "base": 2813.62,
+     "straordinari": 644.04,
+     "trasferte": 876.51
+    },
+    "tratt": {
+     "contributi": 337.75,
+     "imposte": 822.93,
+     "trattenute": [
+      0,
+      0.05
+     ]
+    },
+    "irpef": 733.92,
+    "addizionali": 89.01,
+    "sostitutiva": 0,
+    "inps": 337.75,
+    "straordinariOre": 26,
+    "straordinariEuro": 644.04,
+    "trasferteEsenti": 775.27,
+    "trasferteImponibili": 101.24,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "ore",
+     "prev": 88,
+     "accrued": 53.33333,
+     "used": 0,
+     "balance": 141.33333
+    },
+    {
+     "kind": "rol",
+     "unit": "ore",
+     "prev": 11.5,
+     "accrued": 24,
+     "used": 2,
+     "balance": 33.5
+    }
+   ],
+   "items": [
+    {
+     "desc": "Retribuzione",
+     "amount": 2813.62,
+     "side": "comp"
+    },
+    {
+     "desc": "Straordinario 25%",
+     "amount": 243.96,
+     "side": "comp"
+    },
+    {
+     "desc": "Straordinario 50%",
+     "amount": 146.37,
+     "side": "comp"
+    },
+    {
+     "desc": "Magg. lavoro notturno 20%",
+     "amount": 52.04,
+     "side": "comp"
+    },
+    {
+     "desc": "Lavoro festivo",
+     "amount": 201.67,
+     "side": "comp"
+    },
+    {
+     "desc": "Trasferta Italia esente",
+     "amount": 278.88,
+     "side": "comp"
+    },
+    {
+     "desc": "Trasferta Italia imponibile",
+     "amount": 51.12,
+     "side": "comp"
+    },
+    {
+     "desc": "Trasferta estero esente",
+     "amount": 309.88,
+     "side": "comp"
+    },
+    {
+     "desc": "Trasferta estero imponibile",
+     "amount": 50.12,
+     "side": "comp"
+    },
+    {
+     "desc": "Rimborso km auto propria",
+     "amount": 186.51,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributo IVS",
+     "amount": 327.07,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo CIGS",
+     "amount": 10.68,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 733.92,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale regionale a.p.",
+     "amount": 59.61,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale comunale a.p.",
+     "amount": 19.29,
+     "side": "tratt"
+    },
+    {
+     "desc": "Acconto addiz. comunale",
+     "amount": 10.11,
+     "side": "tratt"
+    },
+    {
+     "desc": "Arrotondamento mese prec.",
+     "amount": 0.05,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  }
+ ]
+}

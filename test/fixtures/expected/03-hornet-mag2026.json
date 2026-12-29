@@ -1,0 +1,154 @@
+{
+ "id": "03-hornet-mag2026",
+ "family": "Zucchetti HR (Hornet), 2 pagine",
+ "source": "pdf/03-hornet-mag2026.pdf",
+ "rejected": null,
+ "docs": [
+  {
+   "period": {
+    "month": 5,
+    "year": 2026,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "QUARTAPELLE TESEO",
+    "cf": "QRTTSE81M27X949Q",
+    "matricola": 90417
+   },
+   "company": {
+    "nome": "CANTIERI NUVOLARI SPA"
+   },
+   "software": "hornet",
+   "fields": {
+    "totals.competenze": 3027.14,
+    "totals.trattenute": 923.14,
+    "totals.netto": 2104,
+    "totals.arrPrec": 0.63,
+    "totals.arrAtt": 0.13,
+    "bases.inps": 3027,
+    "bases.fiscale": 2731.68,
+    "bases.irpefLorda": 668.12,
+    "bases.detrazioni": 140.3,
+    "bases.irpefNetta": 527.82,
+    "tfr.quota": 209.08,
+    "tfr.utile": 3027.01,
+    "tfr.fondo": 31077.4
+   },
+   "absent": [],
+   "buckets": {
+    "comp": {
+     "base": 2856.4,
+     "straordinari": 78.11,
+     "indennita": 92.5
+    },
+    "tratt": {
+     "contributi": 295.33,
+     "imposte": 605.78,
+     "trattenute": 21.4
+    },
+    "irpef": 527.82,
+    "addizionali": 77.96,
+    "sostitutiva": 0,
+    "inps": 295.33,
+    "straordinariOre": 4,
+    "straordinariEuro": 78.11,
+    "trasferteEsenti": 0,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "giorni",
+     "prev": 6,
+     "accrued": 10.833,
+     "used": 1,
+     "balance": 15.833
+    },
+    {
+     "kind": "rol",
+     "unit": "ore",
+     "prev": 12,
+     "accrued": 30,
+     "used": 0,
+     "balance": 42
+    },
+    {
+     "kind": "exfest",
+     "unit": "ore",
+     "prev": 0,
+     "accrued": 13.333,
+     "used": 8,
+     "balance": 5.333
+    },
+    {
+     "kind": "bancaore",
+     "unit": "ore",
+     "prev": 2.5,
+     "accrued": 0,
+     "used": 0,
+     "balance": 2.5
+    }
+   ],
+   "items": [
+    {
+     "desc": "Retrib. ordinaria",
+     "amount": 2856.4,
+     "side": "comp"
+    },
+    {
+     "desc": "Straordinario diurno",
+     "amount": 78.11,
+     "side": "comp"
+    },
+    {
+     "desc": "Indennita' reperibilita'",
+     "amount": 92.5,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributo IVS",
+     "amount": 278.18,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo CIGS",
+     "amount": 9.08,
+     "side": "tratt"
+    },
+    {
+     "desc": "Fondo solidarieta'",
+     "amount": 8.07,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 527.82,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale regionale a.p.",
+     "amount": 50.62,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale comunale a.p.",
+     "amount": 17.94,
+     "side": "tratt"
+    },
+    {
+     "desc": "Acconto addiz. comunale",
+     "amount": 9.4,
+     "side": "tratt"
+    },
+    {
+     "desc": "Quota associativa sindacale",
+     "amount": 21.4,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  }
+ ]
+}

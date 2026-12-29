@@ -1,0 +1,450 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Count 1 /Kids [10 0 R] >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /FirstChar 0 /LastChar 255 /Widths [0 500 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 278 278 355 556 556 889 667 191 333 333 389 584 278 333 278 278 556 556 556 556 556 556 556 556 556 556 278 278 584 584 584 556 1015 667 667 722 722 667 611 778 722 278 500 667 556 833 722 778 667 778 722 667 611 722 667 944 667 667 611 278 278 278 469 556 333 556 556 500 556 556 278 556 556 222 222 500 222 833 556 556 556 556 333 278 278 556 500 722 500 500 500 334 260 334 584 365 556 0 222 556 333 1000 556 556 333 1000 667 333 1000 0 611 0 0 222 222 333 333 350 556 1000 333 1000 500 333 944 0 500 667 278 333 556 556 556 556 260 556 333 737 370 556 584 333 737 552 400 549 333 333 333 576 537 278 333 333 365 556 834 834 834 611 667 667 667 667 667 667 1000 722 667 667 667 667 278 278 278 278 722 722 778 778 778 778 778 584 778 722 722 722 722 667 667 611 556 556 556 556 556 556 889 500 556 556 556 556 278 278 278 278 556 556 556 556 556 556 556 549 611 556 556 556 556 500 556 500] /Encoding << /Type /Encoding /BaseEncoding /WinAnsiEncoding /Differences [1 /s 115 /space] >> /ToUnicode 7 0 R >>
+endobj
+7 0 obj
+<< /Length 2514 >>
+stream
+/CIDInit /ProcSet findresource begin 12 dict begin begincmap /CMapName /S def /CMapType 2 def
+1 begincodespacerange <00> <ff> endcodespacerange
+100 beginbfchar
+<01> <0073>
+<20> <0020>
+<21> <0021>
+<22> <0022>
+<23> <0023>
+<24> <0024>
+<25> <0025>
+<26> <0026>
+<27> <0027>
+<28> <0028>
+<29> <0029>
+<2a> <002a>
+<2b> <002b>
+<2c> <002c>
+<2d> <002d>
+<2e> <002e>
+<2f> <002f>
+<30> <0030>
+<31> <0031>
+<32> <0032>
+<33> <0033>
+<34> <0034>
+<35> <0035>
+<36> <0036>
+<37> <0037>
+<38> <0038>
+<39> <0039>
+<3a> <003a>
+<3b> <003b>
+<3c> <003c>
+<3d> <003d>
+<3e> <003e>
+<3f> <003f>
+<40> <0040>
+<41> <0041>
+<42> <0042>
+<43> <0043>
+<44> <0044>
+<45> <0045>
+<46> <0046>
+<47> <0047>
+<48> <0048>
+<49> <0049>
+<4a> <004a>
+<4b> <004b>
+<4c> <004c>
+<4d> <004d>
+<4e> <004e>
+<4f> <004f>
+<50> <0050>
+<51> <0051>
+<52> <0052>
+<53> <0053>
+<54> <0054>
+<55> <0055>
+<56> <0056>
+<57> <0057>
+<58> <0058>
+<59> <0059>
+<5a> <005a>
+<5b> <005b>
+<5c> <005c>
+<5d> <005d>
+<5e> <005e>
+<5f> <005f>
+<60> <0060>
+<61> <0061>
+<62> <0062>
+<63> <0063>
+<64> <0064>
+<65> <0065>
+<66> <0066>
+<67> <0067>
+<68> <0068>
+<69> <0069>
+<6a> <006a>
+<6b> <006b>
+<6c> <006c>
+<6d> <006d>
+<6e> <006e>
+<6f> <006f>
+<70> <0070>
+<71> <0071>
+<72> <0072>
+<73> <0073>
+<74> <0074>
+<75> <0075>
+<76> <0076>
+<77> <0077>
+<78> <0078>
+<79> <0079>
+<7a> <007a>
+<7b> <007b>
+<7c> <007c>
+<7d> <007d>
+<7e> <007e>
+<a0> <00a0>
+<a1> <00a1>
+<a2> <00a2>
+<a3> <00a3>
+endbfchar
+92 beginbfchar
+<a4> <00a4>
+<a5> <00a5>
+<a6> <00a6>
+<a7> <00a7>
+<a8> <00a8>
+<a9> <00a9>
+<aa> <00aa>
+<ab> <00ab>
+<ac> <00ac>
+<ad> <00ad>
+<ae> <00ae>
+<af> <00af>
+<b0> <00b0>
+<b1> <00b1>
+<b2> <00b2>
+<b3> <00b3>
+<b4> <00b4>
+<b5> <00b5>
+<b6> <00b6>
+<b7> <00b7>
+<b8> <00b8>
+<b9> <00b9>
+<ba> <00ba>
+<bb> <00bb>
+<bc> <00bc>
+<bd> <00bd>
+<be> <00be>
+<bf> <00bf>
+<c0> <00c0>
+<c1> <00c1>
+<c2> <00c2>
+<c3> <00c3>
+<c4> <00c4>
+<c5> <00c5>
+<c6> <00c6>
+<c7> <00c7>
+<c8> <00c8>
+<c9> <00c9>
+<ca> <00ca>
+<cb> <00cb>
+<cc> <00cc>
+<cd> <00cd>
+<ce> <00ce>
+<cf> <00cf>
+<d0> <00d0>
+<d1> <00d1>
+<d2> <00d2>
+<d3> <00d3>
+<d4> <00d4>
+<d5> <00d5>
+<d6> <00d6>
+<d7> <00d7>
+<d8> <00d8>
+<d9> <00d9>
+<da> <00da>
+<db> <00db>
+<dc> <00dc>
+<dd> <00dd>
+<de> <00de>
+<df> <00df>
+<e0> <00e0>
+<e1> <00e1>
+<e2> <00e2>
+<e3> <00e3>
+<e4> <00e4>
+<e5> <00e5>
+<e6> <00e6>
+<e7> <00e7>
+<e8> <00e8>
+<e9> <00e9>
+<ea> <00ea>
+<eb> <00eb>
+<ec> <00ec>
+<ed> <00ed>
+<ee> <00ee>
+<ef> <00ef>
+<f0> <00f0>
+<f1> <00f1>
+<f2> <00f2>
+<f3> <00f3>
+<f4> <00f4>
+<f5> <00f5>
+<f6> <00f6>
+<f7> <00f7>
+<f8> <00f8>
+<f9> <00f9>
+<fa> <00fa>
+<fb> <00fb>
+<fc> <00fc>
+<fd> <00fd>
+<fe> <00fe>
+<ff> <00ff>
+endbfchar
+endcmap end end
+endstream
+endobj
+8 0 obj
+<< /Producer (Fixture sintetica) /Title () >>
+endobj
+9 0 obj
+<< /Font << /H 3 0 R /B 4 0 R /C 5 0 R /S 6 0 R >> /ProcSet [/PDF /Text] >>
+endobj
+10 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.88] /Resources 9 0 R /Contents 11 0 R >>
+endobj
+11 0 obj
+<< /Length 11688 >>
+stream
+BT /B 10 Tf 0 Tc 1 0 0 1 36 807.88 Tm <4c41424f5241544f52492050495249544520535041> Tj 0 Tc ET
+BT /B 12 Tf 0 Tc 1 0 0 1 413.66 807.88 Tm <43415254454c4c494e4f2050524553454e5a45> Tj 0 Tc ET
+BT /H 8 Tf 0 Tc 1 0 0 1 36 793.88 Tm <446970656e64656e746520303030353531382043415354454c425546464f204c45414e445241> Tj 0 Tc ET
+BT /H 7.5 Tf 0 Tc 1 0 0 1 306 793.88 Tm <4353544c445238335434365839323647> Tj 0 Tc ET
+BT /H 9 Tf 0 Tc 1 0 0 1 511.48 793.88 Tm <4d61727a6f2032303236> Tj 0 Tc ET
+BT /B 6.6 Tf 0 Tc 1 0 0 1 40 775.88 Tm <47696f726e6f> Tj 0 Tc ET
+BT /B 6.6 Tf 0 Tc 1 0 0 1 90 775.88 Tm <456e7472617461> Tj 0 Tc ET
+BT /B 6.6 Tf 0 Tc 1 0 0 1 140 775.88 Tm <557363697461> Tj 0 Tc ET
+BT /B 6.6 Tf 0 Tc 1 0 0 1 190 775.88 Tm <456e7472617461> Tj 0 Tc ET
+BT /B 6.6 Tf 0 Tc 1 0 0 1 240 775.88 Tm <557363697461> Tj 0 Tc ET
+BT /B 6.6 Tf 0 Tc 1 0 0 1 310 775.88 Tm <4f7265206f72642e> Tj 0 Tc ET
+BT /B 6.6 Tf 0 Tc 1 0 0 1 370 775.88 Tm <537472616f72642e> Tj 0 Tc ET
+BT /B 6.6 Tf 0 Tc 1 0 0 1 430 775.88 Tm <476975737469666963617469766f> Tj 0 Tc ET
+0.2 w 36 754.88 m 559 754.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 759.88 Tm <44203031> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 430 759.88 Tm <5269706f736f> Tj 0 Tc ET
+0.2 w 36 738.88 m 559 738.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 743.88 Tm <4c203032> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 90 743.88 Tm <30383a3332> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 140 743.88 Tm <31323a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 190 743.88 Tm <31333a3332> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 240 743.88 Tm <31373a3432> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 325.21 743.88 Tm <382c3030> Tj 0 Tc ET
+0.2 w 36 722.88 m 559 722.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 727.88 Tm <4d203033> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 90 727.88 Tm <30383a3333> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 140 727.88 Tm <31323a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 190 727.88 Tm <31333a3333> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 240 727.88 Tm <31373a3433> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 325.21 727.88 Tm <382c3030> Tj 0 Tc ET
+0.2 w 36 706.88 m 559 706.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 711.88 Tm <4d203034> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 90 711.88 Tm <30383a3334> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 140 711.88 Tm <31323a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 190 711.88 Tm <31333a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 240 711.88 Tm <31373a3434> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 325.21 711.88 Tm <382c3030> Tj 0 Tc ET
+0.2 w 36 690.88 m 559 690.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 695.88 Tm <47203035> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 90 695.88 Tm <30383a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 140 695.88 Tm <31323a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 190 695.88 Tm <31333a3331> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 240 695.88 Tm <31373a3435> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 325.21 695.88 Tm <382c3030> Tj 0 Tc ET
+0.2 w 36 674.88 m 559 674.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 679.88 Tm <56203036> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 90 679.88 Tm <30383a3331> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 140 679.88 Tm <31323a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 190 679.88 Tm <31333a3332> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 240 679.88 Tm <31373a3430> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 325.21 679.88 Tm <382c3030> Tj 0 Tc ET
+0.2 w 36 658.88 m 559 658.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 663.88 Tm <53203037> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 430 663.88 Tm <5269706f736f> Tj 0 Tc ET
+0.2 w 36 642.88 m 559 642.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 647.88 Tm <44203038> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 430 647.88 Tm <5269706f736f> Tj 0 Tc ET
+0.2 w 36 626.88 m 559 626.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 631.88 Tm <4c203039> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 90 631.88 Tm <30383a3334> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 140 631.88 Tm <31323a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 190 631.88 Tm <31333a3331> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 240 631.88 Tm <31373a3433> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 325.21 631.88 Tm <382c3030> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 380.21 631.88 Tm <312c3030> Tj 0 Tc ET
+0.2 w 36 610.88 m 559 610.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 615.88 Tm <4d203130> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 90 615.88 Tm <30383a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 140 615.88 Tm <31323a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 190 615.88 Tm <31333a3332> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 240 615.88 Tm <31373a3434> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 325.21 615.88 Tm <382c3030> Tj 0 Tc ET
+0.2 w 36 594.88 m 559 594.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 599.88 Tm <4d203131> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 90 599.88 Tm <30383a3331> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 140 599.88 Tm <31323a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 190 599.88 Tm <31333a3333> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 240 599.88 Tm <31373a3435> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 325.21 599.88 Tm <382c3030> Tj 0 Tc ET
+0.2 w 36 578.88 m 559 578.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 583.88 Tm <47203132> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 430 583.88 Tm <466572696520382c3030> Tj 0 Tc ET
+0.2 w 36 562.88 m 559 562.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 567.88 Tm <56203133> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 430 567.88 Tm <466572696520382c3030> Tj 0 Tc ET
+0.2 w 36 546.88 m 559 546.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 551.88 Tm <53203134> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 430 551.88 Tm <5269706f736f> Tj 0 Tc ET
+0.2 w 36 530.88 m 559 530.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 535.88 Tm <44203135> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 430 535.88 Tm <5269706f736f> Tj 0 Tc ET
+0.2 w 36 514.88 m 559 514.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 519.88 Tm <4c203136> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 90 519.88 Tm <30383a3331> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 140 519.88 Tm <31323a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 190 519.88 Tm <31333a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 240 519.88 Tm <31373a3434> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 325.21 519.88 Tm <382c3030> Tj 0 Tc ET
+0.2 w 36 498.88 m 559 498.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 503.88 Tm <4d203137> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 90 503.88 Tm <30383a3332> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 140 503.88 Tm <31323a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 190 503.88 Tm <31333a3331> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 240 503.88 Tm <31373a3435> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 325.21 503.88 Tm <382c3030> Tj 0 Tc ET
+0.2 w 36 482.88 m 559 482.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 487.88 Tm <4d203138> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 90 487.88 Tm <30383a3333> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 140 487.88 Tm <31323a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 190 487.88 Tm <31333a3332> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 240 487.88 Tm <31373a3430> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 325.21 487.88 Tm <382c3030> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 380.21 487.88 Tm <312c3030> Tj 0 Tc ET
+0.2 w 36 466.88 m 559 466.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 471.88 Tm <47203139> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 90 471.88 Tm <30383a3334> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 140 471.88 Tm <31323a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 190 471.88 Tm <31333a3333> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 240 471.88 Tm <31373a3431> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 325.21 471.88 Tm <382c3030> Tj 0 Tc ET
+0.2 w 36 450.88 m 559 450.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 455.88 Tm <56203230> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 90 455.88 Tm <30383a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 140 455.88 Tm <31323a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 190 455.88 Tm <31333a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 240 455.88 Tm <31373a3432> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 325.21 455.88 Tm <382c3030> Tj 0 Tc ET
+0.2 w 36 434.88 m 559 434.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 439.88 Tm <53203231> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 430 439.88 Tm <5269706f736f> Tj 0 Tc ET
+0.2 w 36 418.88 m 559 418.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 423.88 Tm <44203232> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 430 423.88 Tm <5269706f736f> Tj 0 Tc ET
+0.2 w 36 402.88 m 559 402.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 407.88 Tm <4c203233> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 90 407.88 Tm <30383a3333> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 140 407.88 Tm <31323a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 190 407.88 Tm <31333a3333> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 240 407.88 Tm <31373a3435> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 325.21 407.88 Tm <382c3030> Tj 0 Tc ET
+0.2 w 36 386.88 m 559 386.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 391.88 Tm <4d203234> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 90 391.88 Tm <30383a3334> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 140 391.88 Tm <31323a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 190 391.88 Tm <31333a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 240 391.88 Tm <31373a3430> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 325.21 391.88 Tm <382c3030> Tj 0 Tc ET
+0.2 w 36 370.88 m 559 370.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 375.88 Tm <4d203235> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 90 375.88 Tm <30383a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 140 375.88 Tm <31323a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 190 375.88 Tm <31333a3331> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 240 375.88 Tm <31373a3431> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 325.21 375.88 Tm <382c3030> Tj 0 Tc ET
+0.2 w 36 354.88 m 559 354.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 359.88 Tm <47203236> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 90 359.88 Tm <30383a3331> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 140 359.88 Tm <31323a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 190 359.88 Tm <31333a3332> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 240 359.88 Tm <31373a3432> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 325.21 359.88 Tm <382c3030> Tj 0 Tc ET
+0.2 w 36 338.88 m 559 338.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 343.88 Tm <56203237> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 90 343.88 Tm <30383a3332> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 140 343.88 Tm <31323a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 190 343.88 Tm <31333a3333> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 240 343.88 Tm <31373a3433> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 325.21 343.88 Tm <382c3030> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 380.21 343.88 Tm <312c3030> Tj 0 Tc ET
+0.2 w 36 322.88 m 559 322.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 327.88 Tm <53203238> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 430 327.88 Tm <5269706f736f> Tj 0 Tc ET
+0.2 w 36 306.88 m 559 306.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 311.88 Tm <44203239> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 430 311.88 Tm <5269706f736f> Tj 0 Tc ET
+0.2 w 36 290.88 m 559 290.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 295.88 Tm <4c203330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 90 295.88 Tm <30383a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 140 295.88 Tm <31323a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 190 295.88 Tm <31333a3332> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 240 295.88 Tm <31373a3430> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 325.21 295.88 Tm <382c3030> Tj 0 Tc ET
+0.2 w 36 274.88 m 559 274.88 l S
+BT /H 7.6 Tf 0 Tc 1 0 0 1 40 279.88 Tm <4d203331> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 90 279.88 Tm <30383a3331> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 140 279.88 Tm <31323a3330> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 190 279.88 Tm <31333a3333> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 240 279.88 Tm <31373a3431> Tj 0 Tc ET
+BT /H 7.6 Tf 0 Tc 1 0 0 1 325.21 279.88 Tm <382c3030> Tj 0 Tc ET
+BT /B 8 Tf 0 Tc 1 0 0 1 40 257.88 Tm <544f54414c45204f5245> Tj 0 Tc ET
+BT /B 8 Tf 0 Tc 1 0 0 1 315.54 257.88 Tm <3136302c3030> Tj 0 Tc ET
+BT /H 7.5 Tf 0 Tc 1 0 0 1 40 243.88 Tm <53616c646f2066657269652034362c3030206f72652020202053616c646f20524f4c2031322c3530206f7265> Tj 0 Tc ET
+BT /H 7 Tf 0 Tc 1 0 0 1 431.77 219.88 Tm <4669726d612064656c20726573706f6e736162696c65205f5f5f5f5f5f5f5f5f5f5f5f5f5f> Tj 0 Tc ET
+endstream
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000122 00000 n 
+0000000219 00000 n 
+0000000321 00000 n 
+0000000416 00000 n 
+0000001593 00000 n 
+0000004159 00000 n 
+0000004220 00000 n 
+0000004311 00000 n 
+0000004423 00000 n 
+trailer
+<< /Size 12 /Root 1 0 R /Info 8 0 R >>
+startxref
+16165
+%%EOF

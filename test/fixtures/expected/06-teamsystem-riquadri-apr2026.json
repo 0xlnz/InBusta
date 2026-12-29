@@ -1,0 +1,154 @@
+{
+ "id": "06-teamsystem-riquadri-apr2026",
+ "family": "TeamSystem 3a, riquadri, calendario a destra, assenze negative",
+ "source": "pdf/06-teamsystem-riquadri-apr2026.pdf",
+ "rejected": null,
+ "docs": [
+  {
+   "period": {
+    "month": 4,
+    "year": 2026,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "MOZZARIBALDI ERMETE",
+    "cf": "MZZRMT85B18X921C",
+    "matricola": 233
+   },
+   "company": {
+    "nome": "MAGAZZINI PETTIROSSO SRL"
+   },
+   "software": "teamsystem",
+   "fields": {
+    "totals.competenze": 1931.2,
+    "totals.trattenute": 320.2,
+    "totals.netto": 1611,
+    "totals.arrPrec": 0.29,
+    "totals.arrAtt": 0.29,
+    "bases.inps": 1838,
+    "bases.fiscale": 1663.84,
+    "bases.irpefLorda": 382.68,
+    "bases.detrazioni": 292.59,
+    "bases.irpefNetta": 90.09,
+    "tfr.quota": 126.98,
+    "tfr.utile": 1838.26
+   },
+   "absent": [
+    "tfr.fondo"
+   ],
+   "buckets": {
+    "comp": {
+     "base": 1751.2,
+     "assenze": 0,
+     "trasferte": 92.94,
+     "straordinari": 87.06
+    },
+    "tratt": {
+     "contributi": 174.42,
+     "imposte": 128.18,
+     "trattenute": 17.6
+    },
+    "irpef": 90.09,
+    "addizionali": 38.09,
+    "sostitutiva": 0,
+    "inps": 174.42,
+    "straordinariOre": 7,
+    "straordinariEuro": 87.06,
+    "trasferteEsenti": 92.94,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "ore",
+     "prev": 52,
+     "accrued": 57.68,
+     "used": 16,
+     "balance": 93.68
+    },
+    {
+     "kind": "permessi",
+     "unit": "ore",
+     "prev": 4,
+     "accrued": 10.67,
+     "used": 0,
+     "balance": 14.67
+    },
+    {
+     "kind": "rol",
+     "unit": "ore",
+     "prev": 0,
+     "accrued": 12,
+     "used": 9,
+     "balance": 3
+    }
+   ],
+   "items": [
+    {
+     "desc": "Lavoro ordinario ore",
+     "amount": 1751.2,
+     "side": "comp"
+    },
+    {
+     "desc": "Assenze (ore)",
+     "amount": -159.2,
+     "side": "comp"
+    },
+    {
+     "desc": "Ferie godute",
+     "amount": 159.2,
+     "side": "comp"
+    },
+    {
+     "desc": "Trasferta Italia",
+     "amount": 92.94,
+     "side": "comp"
+    },
+    {
+     "desc": "Lavoro straordinario 25%",
+     "amount": 87.06,
+     "side": "comp"
+    }
+   ],
+   "boxItems": [
+    {
+     "desc": "IVS",
+     "amount": 168.91,
+     "side": "tratt"
+    },
+    {
+     "desc": "CIGS",
+     "amount": 5.51,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 90.09,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale regionale a.p.",
+     "amount": 22.49,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale comunale a.p.",
+     "amount": 10.24,
+     "side": "tratt"
+    },
+    {
+     "desc": "Acconto addiz. comunale",
+     "amount": 5.36,
+     "side": "tratt"
+    },
+    {
+     "desc": "Sindacato",
+     "amount": 17.6,
+     "side": "tratt"
+    }
+   ]
+  }
+ ]
+}

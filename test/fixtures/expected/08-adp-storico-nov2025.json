@@ -1,0 +1,157 @@
+{
+ "id": "08-adp-storico-nov2025",
+ "family": "ADP storico, due pagine, etichette spaziate",
+ "source": "pdf/08-adp-storico-nov2025.pdf",
+ "rejected": null,
+ "docs": [
+  {
+   "period": {
+    "month": 11,
+    "year": 2025,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "CASTELBUFFO LEANDRA",
+    "cf": "CSTLDR83T46X926G",
+    "matricola": 5518
+   },
+   "company": {
+    "nome": "LABORATORI PIRITE SPA"
+   },
+   "software": "adp",
+   "fields": {
+    "totals.competenze": 2812.6,
+    "totals.trattenute": 944.05,
+    "totals.netto": 1869,
+    "totals.arrAtt": 0.45,
+    "bases.inps": 2813,
+    "bases.fiscale": 2545.65,
+    "bases.irpefLorda": 610.98,
+    "bases.detrazioni": 182.9,
+    "bases.irpefNetta": 428.08,
+    "tfr.quota": 194.27,
+    "tfr.utile": 2812.6,
+    "tfr.fondo": 41203.18,
+    "tfr.quotaAnno": 1957.67
+   },
+   "absent": [],
+   "buckets": {
+    "comp": {
+     "base": 2552.94,
+     "straordinari": 259.66
+    },
+    "tratt": {
+     "contributi": 266.95,
+     "imposte": 501.13,
+     "trattenute": [
+      175.53,
+      175.97
+     ]
+    },
+    "irpef": 428.08,
+    "addizionali": 73.05,
+    "sostitutiva": 0,
+    "inps": 266.95,
+    "straordinariOre": 9,
+    "straordinariEuro": 259.66,
+    "trasferteEsenti": 0,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "giorni",
+     "prev": 5,
+     "accrued": [
+      23.83,
+      26
+     ],
+     "used": 21,
+     "balance": [
+      7.83,
+      10
+     ]
+    },
+    {
+     "kind": "rol",
+     "unit": "ore",
+     "prev": 0,
+     "accrued": [
+      36.67,
+      40
+     ],
+     "used": 24,
+     "balance": [
+      12.67,
+      16
+     ]
+    }
+   ],
+   "items": [
+    {
+     "desc": "Retribuzione base",
+     "amount": 2552.94,
+     "side": "comp"
+    },
+    {
+     "desc": "Straordinario feriale 30%",
+     "amount": 172.66,
+     "side": "comp"
+    },
+    {
+     "desc": "Indennita' turno",
+     "amount": 87,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributo IVS",
+     "amount": 258.51,
+     "side": "tratt"
+    },
+    {
+     "desc": "Fondo solidarieta'",
+     "amount": 8.44,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 428.08,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale regionale a.p.",
+     "amount": 47.43,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale comunale a.p.",
+     "amount": 16.81,
+     "side": "tratt"
+    },
+    {
+     "desc": "Acconto addiz. comunale",
+     "amount": 8.81,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contrib. sindacale",
+     "amount": 25.53,
+     "side": "tratt"
+    },
+    {
+     "desc": "Rata prestito aziendale",
+     "amount": 150,
+     "side": "tratt"
+    },
+    {
+     "desc": "Arrotondamento mese prec.",
+     "amount": 0.44,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  }
+ ]
+}

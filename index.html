@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>In busta</title>
+<meta name="claude:search" content="In busta legge una busta paga italiana, in PDF o in foto, e la spiega voce per voce. Mostra dove finisce ogni euro tra netto, contributi INPS, imposte e fondo pensione, con straordinari, trasferte, ferie e TFR. Confronta più mesi e stima l'effetto di un aumento sul netto. Tutto avviene nel browser: il file non viene inviato a nessuno.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; connect-src 'self' blob: data:; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; font-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="color-scheme" content="light dark">
+<meta name="referrer" content="no-referrer">
+<link rel="preload" href="vendor/fonts/schibsted-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="src/ui/base.css">
+<link rel="stylesheet" href="src/ui/start.css">
+<link rel="stylesheet" href="src/ui/report.css">
+<link rel="stylesheet" href="src/ui/charts.css">
+<link rel="stylesheet" href="src/ui/print.css" media="print">
+<script type="module" src="src/ui/app.js"></script>
+</head>
+<body data-view="inizio">
+<a class="skip" href="#contenuto">Vai al contenuto</a>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#inizio" aria-label="In busta, pagina iniziale">
+      <svg viewBox="0 0 34 26" width="34" height="26" aria-hidden="true"><path d="M2 9 17 1.5 32 9v14.5a1.5 1.5 0 0 1-1.5 1.5h-27A1.5 1.5 0 0 1 2 23.500Z" class="b-back"/><path d="M7 5.5h20V17H7z" class="b-paper"/><path d="M10 9.5h9M10 13h14" class="b-ink"/><path d="M2 9l15 9.500L32 9v14.500a1.5 1.5 0 0 1-1.5 1.5h-27A1.5 1.5 0 0 1 2 23.500Z" class="b-front"/></svg>
+      <span>In busta</span>
+    </a>
+    <nav class="views" aria-label="Principale">
+      <a href="#busta" data-nav="busta" class="needs-doc">Report</a>
+      <a href="#anno" data-nav="anno" class="needs-many">Anno</a>
+      <a href="#confronto" data-nav="confronto" class="needs-many">Confronto</a>
+      <a href="#simulatore" data-nav="simulatore" class="needs-doc">E se…?</a>
+      <a href="#dizionario" data-nav="dizionario">Dizionario</a>
+    </nav>
+    <button type="button" id="discreta" class="toggle needs-doc" aria-pressed="false"><span class="box" aria-hidden="true"></span>Nascondi importi</button>
+  </div>
+</header>
+
+<div id="avvisi" class="alerts" role="alert" hidden></div>
+
+<main id="contenuto">
+  <section id="vista-inizio" aria-labelledby="titolo">
+    <div class="start-band">
+      <div class="wrap">
+        <div class="start-copy">
+          <h1 id="titolo">Leggi la tua busta paga, voce per voce</h1>
+          <p class="lead">Trascina qui il cedolino, in PDF o in foto. Vedi dove vanno i soldi tra lordo e netto e che cosa significa ogni riga.</p>
+          <div class="start-actions">
+            <input type="file" id="file" multiple accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg" hidden>
+            <button type="button" id="scegli" class="btn big">Scegli il file</button>
+            <button type="button" id="esempio" class="btn big ghost">Prova con un esempio</button>
+          </div>
+          <div id="lavoro" class="work" role="status" hidden><p id="lavoro-testo"></p><progress id="lavoro-barra" max="1" aria-label="Avanzamento della lettura"></progress></div>
+          <p class="privacy"><strong>Il file resta su questo dispositivo:</strong> nessun invio, nessun server. Se ricarichi la pagina, i dati spariscono.</p>
+        </div>
+        <svg id="busta-disegno" class="envelope" viewBox="0 0 640 560" aria-hidden="true" focusable="false">
+          <g class="env-flap"><path d="M52 252 304-4q16-14 32 0l252 256Z" class="e-in"/><path d="M52 252 304-4q16-14 32 0l252 256" class="e-line"/></g>
+          <path d="M52 250h536v290H52Z" class="e-in"/>
+          <g class="env-paper">
+            <path d="M116 44q0-6 6-6h396q6 0 6 6v480H116Z" class="e-paper"/>
+            <g class="e-text">
+              <text x="144" y="82" class="e-big">Marzo</text><text x="496" y="82" text-anchor="end">Cedolino</text>
+              <path d="M144 100h352" class="e-rule"/>
+              <text x="144" y="134">Paga ordinaria</text><text x="496" y="134" text-anchor="end">2.180,00</text>
+              <text x="144" y="168">Straordinari</text><text x="496" y="168" text-anchor="end">214,60</text>
+              <path d="M410 184h94v26h-94z" class="e-mark"/>
+              <text x="144" y="202">Trasferta</text><text x="496" y="202" text-anchor="end">139,44</text>
+              <path d="M144 220h352" class="e-rule"/>
+              <text x="144" y="250">Contributi INPS</text><text x="496" y="250" text-anchor="end">−227,25</text>
+              <text x="144" y="284">Imposte</text><text x="496" y="284" text-anchor="end">−371,79</text>
+            </g>
+            <g class="e-bar"><path d="M144 306h242v22H144z" class="c-netto"/><path d="M388 306h40v22h-40z" class="c-contributi"/><path d="M430 306h66v22h-66z" class="c-imposte"/></g>
+          </g>
+          <path d="M52 250 306 418q14 9 28 0L588 250v290q0 20-20 20H72q-20 0-20-20Z" class="e-front"/>
+          <path d="M52 250 306 418q14 9 28 0L588 250" class="e-line"/>
+          <path d="M60 554 262 390M580 554 378 390" class="e-fold"/>
+        </svg>
+      </div>
+    </div>
+    <div id="errori" class="alerts" role="alert" hidden></div>
+    <div class="wrap start-more">
+      <section aria-labelledby="t-cosa">
+        <h2 id="t-cosa">Che cosa trovi nel report</h2>
+        <dl class="gets">
+          <div><dt>Dove finisce ogni euro</dt><dd>Netto, contributi, imposte, fondo pensione: in un grafico e su 100 euro.</dd></div>
+          <div><dt>Da che cosa è fatto il lordo</dt><dd>Paga, straordinari, trasferte e premi separati, con ore, giorni e tariffe.</dd></div>
+          <div><dt>Ferie, permessi e TFR</dt><dd>Quanto hai maturato, quanto hai usato e come può crescere la liquidazione.</dd></div>
+          <div><dt>Il punto esatto sul cedolino</dt><dd>Tocca un numero e si apre la pagina originale, con la cifra evidenziata.</dd></div>
+          <div><dt>Più mesi insieme</dt><dd>Apri più file per vedere l'anno e capire perché un netto è diverso da un altro.</dd></div>
+        </dl>
+      </section>
+      <section aria-labelledby="t-limiti" class="limits">
+        <h2 id="t-limiti">Che cosa non fa</h2>
+        <p>I programmi che stampano cedolini sono tanti e ognuno ha il suo modello. Se un valore non si legge, il report scrive «non trovato» e puoi inserirlo a mano.</p>
+        <p>Le foto si leggono peggio dei PDF: servono dritte, nitide e con tutta la pagina visibile.</p>
+        <p>Il risultato aiuta a capire, ma non sostituisce il consulente del lavoro, il patronato o il CAF.</p>
+      </section>
+    </div>
+  </section>
+  <section id="vista-busta" aria-label="Report del cedolino" hidden></section>
+  <section id="vista-anno" aria-label="Anno" hidden></section>
+  <section id="vista-confronto" aria-label="Confronto tra mesi" hidden></section>
+  <section id="vista-simulatore" aria-label="Simulatore" hidden></section>
+  <section id="vista-dizionario" aria-label="Dizionario" hidden></section>
+  <section id="vista-correggi" aria-label="Correzione dei dati" hidden></section>
+</main>
+
+<footer class="foot"><div class="wrap">
+  <p>Il cedolino resta su questo dispositivo e non viene salvato: se ricarichi o chiudi la pagina, i dati spariscono.</p>
+  <p>I risultati sono informativi. Per decisioni o contestazioni rivolgiti al consulente del lavoro, al patronato o al CAF.</p>
+</div></footer>
+
+<dialog id="dlg-password" class="box" aria-labelledby="t-password">
+  <form method="dialog">
+    <h2 id="t-password">Il PDF è protetto</h2>
+    <p>Scrivi la password di <strong id="password-file"></strong>. Spesso è il codice fiscale o quella ricevuta con il cedolino. Resta su questo dispositivo.</p>
+    <label for="password">Password</label>
+    <input type="password" id="password" autocomplete="off" required aria-describedby="password-err">
+    <p class="err" id="password-err" role="alert"></p>
+    <div class="row"><button type="button" class="btn ghost" data-close>Salta il file</button><button type="submit" class="btn">Apri</button></div>
+  </form>
+</dialog>
+
+<dialog id="foglio" class="sheet" aria-labelledby="foglio-titolo">
+  <div class="sheet-head"><h2 id="foglio-titolo"></h2><button type="button" class="btn ghost" data-close>Chiudi</button></div>
+  <div class="sheet-body"></div>
+</dialog>
+
+<dialog id="dlg-esporta" class="box wide" aria-labelledby="t-esporta">
+  <h2 id="t-esporta">Esporta i dati</h2>
+  <fieldset class="radios"><legend class="sr">Formato</legend>
+    <label><input type="radio" name="formato" value="csv" checked> CSV, per Excel o altri fogli di calcolo</label>
+    <label><input type="radio" name="formato" value="json"> JSON, per altri programmi</label>
+    <label id="riga-solo"><input type="checkbox" id="solo-questo"> Solo il mese aperto</label>
+  </fieldset>
+  <label for="esporta-testo">Contenuto</label>
+  <textarea id="esporta-testo" class="sens" readonly rows="8" spellcheck="false"></textarea>
+  <p id="esporta-msg" role="status"></p>
+  <div class="row"><button type="button" class="btn ghost" data-close>Chiudi</button><button type="button" class="btn ghost" id="copia">Copia</button><button type="button" class="btn" id="scarica">Scarica</button></div>
+</dialog>
+<div id="annunci" class="sr" role="status"></div>
+<noscript><p style="padding:20px">Per leggere il cedolino serve JavaScript: il lavoro avviene tutto nel browser.</p></noscript>
+</body>
+</html>

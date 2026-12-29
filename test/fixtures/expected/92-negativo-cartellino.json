@@ -1,0 +1,9 @@
+{
+ "id": "92-negativo-cartellino",
+ "family": "Cartellino presenze",
+ "source": "pdf/92-negativo-cartellino.pdf",
+ "rejected": {
+  "kind": "presenze"
+ },
+ "docs": []
+}

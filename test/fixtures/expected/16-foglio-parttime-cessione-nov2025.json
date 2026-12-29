@@ -1,0 +1,138 @@
+{
+ "id": "16-foglio-parttime-cessione-nov2025",
+ "family": "Foglio retribuzione, part-time con cessione del quinto",
+ "source": "pdf/16-foglio-parttime-cessione-nov2025.pdf",
+ "rejected": null,
+ "docs": [
+  {
+   "period": {
+    "month": 11,
+    "year": 2025,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "PENNACCHIOTTI ROSALBA",
+    "cf": "PNNRLB71A63X964T",
+    "matricola": 72
+   },
+   "company": {
+    "nome": "STUDIO ASSOCIATO CERBERO E FURIE"
+   },
+   "software": null,
+   "fields": {
+    "totals.competenze": 1479.72,
+    "totals.trattenute": 470.34,
+    "totals.netto": 1010,
+    "totals.arrAtt": 0.62,
+    "bases.inps": 1305,
+    "bases.fiscale": 1297.51,
+    "bases.irpefLorda": 298.43,
+    "bases.detrazioni": 248.02,
+    "bases.irpefNetta": 50.41,
+    "tfr.quota": 98.47,
+    "tfr.utile": 1417.44,
+    "tfr.fondo": 13350.71
+   },
+   "absent": [],
+   "buckets": {
+    "comp": {
+     "base": 1198.12,
+     "straordinari": 106.56,
+     "assenze": 112.76,
+     "crediti": 62.28
+    },
+    "tratt": {
+     "contributi": 119.93,
+     "imposte": 75.41,
+     "trattenute": 275
+    },
+    "irpef": 50.41,
+    "addizionali": 25,
+    "sostitutiva": 0,
+    "inps": 119.93,
+    "straordinariOre": 7,
+    "straordinariEuro": 106.56,
+    "trasferteEsenti": 0,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "ore",
+     "prev": 6.5,
+     "accrued": 99.17,
+     "used": 75,
+     "balance": 30.67
+    },
+    {
+     "kind": "permessi",
+     "unit": "ore",
+     "prev": 0,
+     "accrued": 22.92,
+     "used": 20,
+     "balance": 2.92
+    }
+   ],
+   "items": [
+    {
+     "desc": "Retribuzione ordinaria",
+     "amount": 1198.12,
+     "side": "comp"
+    },
+    {
+     "desc": "Lavoro supplementare 35%",
+     "amount": 106.56,
+     "side": "comp"
+    },
+    {
+     "desc": "Permesso L.104/92 INPS",
+     "amount": 112.76,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributo INPS",
+     "amount": 119.93,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 50.41,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale regionale a.p.",
+     "amount": 17.44,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale comunale a.p.",
+     "amount": 4.96,
+     "side": "tratt"
+    },
+    {
+     "desc": "Acconto addiz. comunale",
+     "amount": 2.6,
+     "side": "tratt"
+    },
+    {
+     "desc": "Somma art.1 c.4 L.207/24",
+     "amount": 62.28,
+     "side": "comp"
+    },
+    {
+     "desc": "Cessione del quinto dello stipendio",
+     "amount": 215,
+     "side": "tratt"
+    },
+    {
+     "desc": "Pignoramento presso terzi",
+     "amount": 60,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  }
+ ]
+}

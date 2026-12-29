@@ -1,0 +1,140 @@
+{
+ "id": "02-zucchetti-esse-glifi-ott2025",
+ "family": "Zucchetti, \"s\" al posto degli spazi e codici a glifi",
+ "source": "pdf/02-zucchetti-esse-glifi-ott2025.pdf",
+ "rejected": null,
+ "docs": [
+  {
+   "period": {
+    "month": 10,
+    "year": 2025,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "DELL'ORSETTO GIANVITO",
+    "cf": "DLLGVT95S03X976M",
+    "matricola": 318
+   },
+   "company": {
+    "nome": "EMPORIO LUNA STORTA SNC"
+   },
+   "software": "zucchetti",
+   "fields": {
+    "totals.competenze": 1687.04,
+    "totals.trattenute": 255.82,
+    "totals.netto": 1432,
+    "totals.arrAtt": 0.78,
+    "bases.inps": 1687,
+    "bases.fiscale": 1527.5,
+    "bases.irpefLorda": 351.33,
+    "bases.detrazioni": 293.02,
+    "bases.irpefNetta": 58.31,
+    "tfr.quota": 116.53,
+    "tfr.utile": 1687.04,
+    "tfr.fondo": 4870.02,
+    "tfr.quotaAnno": 1110.22
+   },
+   "absent": [],
+   "buckets": {
+    "comp": {
+     "base": 1598.55,
+     "straordinari": 88.49
+    },
+    "tratt": {
+     "contributi": 159.54,
+     "imposte": 94.1,
+     "trattenute": [
+      2,
+      2.18
+     ]
+    },
+    "irpef": 58.31,
+    "addizionali": 35.79,
+    "sostitutiva": 0,
+    "inps": 159.54,
+    "straordinariOre": 6,
+    "straordinariEuro": 88.49,
+    "trasferteEsenti": 0,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "ore",
+     "prev": 22.66667,
+     "accrued": 144.44444,
+     "used": 120,
+     "balance": 47.11111
+    },
+    {
+     "kind": "exfest",
+     "unit": "ore",
+     "prev": 0,
+     "accrued": 26.66667,
+     "used": 24,
+     "balance": 2.66667
+    }
+   ],
+   "items": [
+    {
+     "desc": "Retribuzione",
+     "amount": 1598.55,
+     "side": "comp"
+    },
+    {
+     "desc": "Straordinario 15%",
+     "amount": 65.65,
+     "side": "comp"
+    },
+    {
+     "desc": "Domeniche lavorate magg.30%",
+     "amount": 22.84,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributo IVS",
+     "amount": 155.04,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo FIS",
+     "amount": 4.5,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 58.31,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale regionale a.p.",
+     "amount": 23.54,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale comunale a.p.",
+     "amount": 8.04,
+     "side": "tratt"
+    },
+    {
+     "desc": "Acconto addiz. comunale",
+     "amount": 4.21,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo Fondo EST",
+     "amount": 2,
+     "side": "tratt"
+    },
+    {
+     "desc": "Arrotondamento mese prec.",
+     "amount": 0.18,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  }
+ ]
+}

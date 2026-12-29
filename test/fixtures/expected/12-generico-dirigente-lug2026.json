@@ -1,0 +1,129 @@
+{
+ "id": "12-generico-dirigente-lug2026",
+ "family": "Fornitore ignoto, COMPETENZE per prima colonna, pagina ruotata, dirigente",
+ "source": "pdf/12-generico-dirigente-lug2026.pdf",
+ "rejected": null,
+ "docs": [
+  {
+   "period": {
+    "month": 7,
+    "year": 2026,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "VALDINFERNO ATTILIO MARIA",
+    "cf": "VLDTLM68R11X931M",
+    "matricola": 3
+   },
+   "company": {
+    "nome": "ACCIAIERIE ATLANTIDE SPA"
+   },
+   "software": null,
+   "fields": {
+    "totals.competenze": 7690.37,
+    "totals.trattenute": 3980.4,
+    "totals.netto": 3710,
+    "totals.arrAtt": 0.03,
+    "bases.inps": 7690,
+    "bases.fiscale": 6657.49,
+    "bases.irpefLorda": 2212.72,
+    "bases.irpefNetta": 2212.72,
+    "tfr.quota": 509.92,
+    "tfr.utile": 7402.96,
+    "tfr.fondo": 118420.55,
+    "tfr.quotaAnno": 3578.02
+   },
+   "absent": [],
+   "buckets": {
+    "comp": {
+     "base": 7402.96,
+     "benefit": 287.41
+    },
+    "tratt": {
+     "contributi": 736.76,
+     "previdenza": 296.12,
+     "imposte": 2560.11,
+     "trattenute": 387.41
+    },
+    "irpef": 2212.72,
+    "addizionali": 347.39,
+    "sostitutiva": 0,
+    "inps": 736.76,
+    "straordinariOre": null,
+    "straordinariEuro": 0,
+    "trasferteEsenti": 0,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "giorni",
+     "prev": 14,
+     "accrued": 17.5,
+     "used": 9,
+     "balance": 22.5
+    }
+   ],
+   "items": [
+    {
+     "desc": "Stipendio mensile",
+     "amount": 7402.96,
+     "side": "comp"
+    },
+    {
+     "desc": "Fringe benefit auto uso promiscuo",
+     "amount": 287.41,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributo IVS",
+     "amount": 706.71,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo aggiuntivo 1%",
+     "amount": 30.05,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo Previndai 4%",
+     "amount": 296.12,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 2212.72,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale regionale a.p.",
+     "amount": 267.8,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale comunale a.p.",
+     "amount": 52.23,
+     "side": "tratt"
+    },
+    {
+     "desc": "Acconto addiz. comunale",
+     "amount": 27.36,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo FASI dirigente",
+     "amount": 100,
+     "side": "tratt"
+    },
+    {
+     "desc": "Storno fringe benefit auto",
+     "amount": 287.41,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  }
+ ]
+}

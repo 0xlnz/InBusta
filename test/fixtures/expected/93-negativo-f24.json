@@ -1,0 +1,9 @@
+{
+ "id": "93-negativo-f24",
+ "family": "Modello F24",
+ "source": "pdf/93-negativo-f24.pdf",
+ "rejected": {
+  "kind": "f24"
+ },
+ "docs": []
+}

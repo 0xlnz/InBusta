@@ -1,0 +1,140 @@
+{
+ "id": "04-sistemi-job-feb2026",
+ "family": "Sistemi JOB, INPS e IRPEF solo nei riquadri",
+ "source": "pdf/04-sistemi-job-feb2026.pdf",
+ "rejected": null,
+ "docs": [
+  {
+   "period": {
+    "month": 2,
+    "year": 2026,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "PAVONCELLO SELENE",
+    "cf": "PVNSLN92A49X994I",
+    "matricola": 12
+   },
+   "company": {
+    "nome": "FALEGNAMERIA IL TARLO DI P. INVENTATI"
+   },
+   "software": "sistemi",
+   "fields": {
+    "totals.competenze": 1808.91,
+    "totals.trattenute": 331.19,
+    "totals.netto": 1478,
+    "totals.arrPrec": 0.27,
+    "totals.arrAtt": 0.55,
+    "bases.inps": [
+     1809,
+     1808.91
+    ],
+    "bases.fiscale": 1639.95,
+    "bases.irpefLorda": 377.19,
+    "bases.detrazioni": 266.07,
+    "bases.irpefNetta": 111.12,
+    "tfr.utile": 1808.91
+   },
+   "absent": [
+    "tfr.fondo"
+   ],
+   "buckets": {
+    "comp": {
+     "base": 1691.98,
+     "straordinari": 61.13,
+     "indennita": 55.8
+    },
+    "tratt": {
+     "contributi": 168.96,
+     "imposte": 146.31,
+     "trattenute": 15.92
+    },
+    "irpef": 111.12,
+    "addizionali": 35.19,
+    "sostitutiva": 0,
+    "inps": 168.96,
+    "straordinariOre": 5,
+    "straordinariEuro": 61.13,
+    "trasferteEsenti": 0,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "ore",
+     "prev": 34.5,
+     "accrued": 26.667,
+     "used": 16,
+     "balance": 45.167
+    },
+    {
+     "kind": "rol",
+     "unit": "ore",
+     "prev": 7.25,
+     "accrued": 2.667,
+     "used": 0,
+     "balance": 9.917
+    },
+    {
+     "kind": "exfest",
+     "unit": "ore",
+     "prev": 0,
+     "accrued": 5.333,
+     "used": 0,
+     "balance": 5.333
+    }
+   ],
+   "items": [
+    {
+     "desc": "Retribuzione ordinaria",
+     "amount": 1691.98,
+     "side": "comp"
+    },
+    {
+     "desc": "Lavoro straordinario 25%",
+     "amount": 61.13,
+     "side": "comp"
+    },
+    {
+     "desc": "Indennita' di mensa",
+     "amount": 55.8,
+     "side": "comp"
+    },
+    {
+     "desc": "Addizionale regionale a.p.",
+     "amount": 26.07,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale comunale a.p.",
+     "amount": 9.12,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo sindacale",
+     "amount": 15.92,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": [
+    {
+     "desc": "INPS",
+     "amount": 166.25,
+     "side": "tratt"
+    },
+    {
+     "desc": "FSBA",
+     "amount": 2.71,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 111.12,
+     "side": "tratt"
+    }
+   ]
+  }
+ ]
+}

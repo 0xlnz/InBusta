@@ -1,0 +1,373 @@
+{
+ "id": "17-zucchetti-tre-mesi-2026",
+ "family": "Zucchetti, un PDF con tre mesi",
+ "source": "pdf/17-zucchetti-tre-mesi-2026.pdf",
+ "rejected": null,
+ "docs": [
+  {
+   "period": {
+    "month": 1,
+    "year": 2026,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "ABBONDANTIERI LUDOVICO",
+    "cf": "BBNLVC93E19X998P",
+    "matricola": 154
+   },
+   "company": {
+    "nome": "TIPOGRAFIA REFUSO SRL"
+   },
+   "software": "zucchetti",
+   "fields": {
+    "totals.competenze": 1909.72,
+    "totals.trattenute": 339.75,
+    "totals.netto": 1570,
+    "totals.arrAtt": 0.03,
+    "bases.inps": 1910,
+    "bases.fiscale": 1729.1,
+    "bases.irpefLorda": 397.69,
+    "bases.detrazioni": 279.02,
+    "bases.irpefNetta": 118.67,
+    "tfr.quota": 131.91,
+    "tfr.utile": 1909.72,
+    "tfr.fondo": 6218.4,
+    "tfr.quotaAnno": 131.91
+   },
+   "absent": [],
+   "buckets": {
+    "comp": {
+     "base": 1909.72
+    },
+    "tratt": {
+     "contributi": 180.62,
+     "imposte": 156.77,
+     "trattenute": [
+      2,
+      2.36
+     ]
+    },
+    "irpef": 118.67,
+    "addizionali": 38.1,
+    "sostitutiva": 0,
+    "inps": 180.62,
+    "straordinariOre": null,
+    "straordinariEuro": 0,
+    "trasferteEsenti": 0,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "ore",
+     "prev": 30,
+     "accrued": 14.44444,
+     "used": 0,
+     "balance": 44.44444
+    },
+    {
+     "kind": "rol",
+     "unit": "ore",
+     "prev": 4,
+     "accrued": 4.66667,
+     "used": 0,
+     "balance": 8.66667
+    }
+   ],
+   "items": [
+    {
+     "desc": "Retribuzione",
+     "amount": 1909.72,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributo IVS",
+     "amount": 175.53,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo FIS",
+     "amount": 5.09,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 118.67,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale regionale a.p.",
+     "amount": 26.18,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale comunale a.p.",
+     "amount": 11.92,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo Fondo EST",
+     "amount": 2,
+     "side": "tratt"
+    },
+    {
+     "desc": "Arrotondamento mese prec.",
+     "amount": 0.36,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  },
+  {
+   "period": {
+    "month": 2,
+    "year": 2026,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "ABBONDANTIERI LUDOVICO",
+    "cf": "BBNLVC93E19X998P",
+    "matricola": 154
+   },
+   "company": {
+    "nome": "TIPOGRAFIA REFUSO SRL"
+   },
+   "software": "zucchetti",
+   "fields": {
+    "totals.competenze": 2053.52,
+    "totals.trattenute": 409.98,
+    "totals.netto": 1644,
+    "totals.arrAtt": 0.46,
+    "bases.inps": 2054,
+    "bases.fiscale": 1859.28,
+    "bases.irpefLorda": 427.63,
+    "bases.detrazioni": 252.02,
+    "bases.irpefNetta": 175.61,
+    "tfr.quota": 141.84,
+    "tfr.utile": 2053.52,
+    "tfr.fondo": 6218.4,
+    "tfr.quotaAnno": 273.75
+   },
+   "absent": [],
+   "buckets": {
+    "comp": {
+     "base": 1909.72,
+     "straordinari": 143.8
+    },
+    "tratt": {
+     "contributi": 194.24,
+     "imposte": 213.71,
+     "trattenute": [
+      2,
+      2.03
+     ]
+    },
+    "irpef": 175.61,
+    "addizionali": 38.1,
+    "sostitutiva": 0,
+    "inps": 194.24,
+    "straordinariOre": 11,
+    "straordinariEuro": 143.8,
+    "trasferteEsenti": 0,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "ore",
+     "prev": 30,
+     "accrued": 28.88888,
+     "used": 0,
+     "balance": 58.88888
+    },
+    {
+     "kind": "rol",
+     "unit": "ore",
+     "prev": 4,
+     "accrued": 9.33334,
+     "used": 0,
+     "balance": 13.33334
+    }
+   ],
+   "items": [
+    {
+     "desc": "Retribuzione",
+     "amount": 1909.72,
+     "side": "comp"
+    },
+    {
+     "desc": "Straordinario 15%",
+     "amount": 143.8,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributo IVS",
+     "amount": 188.76,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo FIS",
+     "amount": 5.48,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 175.61,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale regionale a.p.",
+     "amount": 26.18,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale comunale a.p.",
+     "amount": 11.92,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo Fondo EST",
+     "amount": 2,
+     "side": "tratt"
+    },
+    {
+     "desc": "Arrotondamento mese prec.",
+     "amount": 0.03,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  },
+  {
+   "period": {
+    "month": 3,
+    "year": 2026,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "ABBONDANTIERI LUDOVICO",
+    "cf": "BBNLVC93E19X998P",
+    "matricola": 154
+   },
+   "company": {
+    "nome": "TIPOGRAFIA REFUSO SRL"
+   },
+   "software": "zucchetti",
+   "fields": {
+    "totals.competenze": 2002.68,
+    "totals.trattenute": 346.09,
+    "totals.netto": 1657,
+    "totals.arrAtt": 0.41,
+    "bases.inps": 1910,
+    "bases.fiscale": 1729.1,
+    "bases.irpefLorda": 397.69,
+    "bases.detrazioni": 279.02,
+    "bases.irpefNetta": 118.67,
+    "tfr.quota": 131.91,
+    "tfr.utile": 1909.72,
+    "tfr.fondo": 6218.4,
+    "tfr.quotaAnno": 405.66
+   },
+   "absent": [],
+   "buckets": {
+    "comp": {
+     "base": 1909.72,
+     "trasferte": 92.96
+    },
+    "tratt": {
+     "contributi": 180.62,
+     "imposte": 163.01,
+     "trattenute": [
+      2,
+      2.46
+     ]
+    },
+    "irpef": 118.67,
+    "addizionali": 44.34,
+    "sostitutiva": 0,
+    "inps": 180.62,
+    "straordinariOre": null,
+    "straordinariEuro": 0,
+    "trasferteEsenti": 92.96,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "ore",
+     "prev": 30,
+     "accrued": 43.33332,
+     "used": 8,
+     "balance": 65.33332
+    },
+    {
+     "kind": "rol",
+     "unit": "ore",
+     "prev": 4,
+     "accrued": 14.00001,
+     "used": 0,
+     "balance": 18.00001
+    }
+   ],
+   "items": [
+    {
+     "desc": "Retribuzione",
+     "amount": 1909.72,
+     "side": "comp"
+    },
+    {
+     "desc": "Trasferta Italia esente",
+     "amount": 92.96,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributo IVS",
+     "amount": 175.53,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo FIS",
+     "amount": 5.09,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 118.67,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale regionale a.p.",
+     "amount": 26.18,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale comunale a.p.",
+     "amount": 11.92,
+     "side": "tratt"
+    },
+    {
+     "desc": "Acconto addiz. comunale",
+     "amount": 6.24,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo Fondo EST",
+     "amount": 2,
+     "side": "tratt"
+    },
+    {
+     "desc": "Arrotondamento mese prec.",
+     "amount": 0.46,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  }
+ ]
+}

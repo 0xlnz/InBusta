@@ -1,0 +1,9 @@
+{
+ "id": "90-negativo-cu2026",
+ "family": "Certificazione Unica",
+ "source": "pdf/90-negativo-cu2026.pdf",
+ "rejected": {
+  "kind": "cu"
+ },
+ "docs": []
+}

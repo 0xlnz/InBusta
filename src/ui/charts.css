@@ -1,0 +1,20 @@
+.c-netto, .c-base { --c: var(--netto); } .c-contributi { --c: var(--inps); } .c-previdenza, .c-trasferte { --c: var(--prev); } .c-imposte { --c: var(--tax); } .c-straordinari { --c: var(--strao); } .c-premi { --c: var(--premi); }
+.c-altro { --c: var(--altro); } .c-lordo { --c: var(--lordo); } .c-up { --c: var(--netto); } .c-down { --c: var(--inps); } .c-day { --c: var(--day); }
+i.c-day { box-shadow: inset 0 0 0 1px var(--muted); }
+.chart { min-width: 0; width: 100%; } .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--ink); font-size: 15px; font-weight: 520; }
+.chart .t-label { font-size: 15px; } .chart .t-strong { font-weight: 720; } .chart .t-value { font-size: 16px; font-weight: 720; } .chart .t-small { font-size: 14px; } .chart .t-num, .chart .t-tick { font-variant-numeric: tabular-nums; }
+.chart .t-tick { font-size: 13px; fill: var(--muted); } .chart .t-sub { fill: var(--muted); font-size: 15px; }
+.chart .t-centre { font-size: 34px; font-weight: 750; letter-spacing: -.03em; }
+.mark { fill: var(--c); } .ring { stroke: var(--ground); stroke-width: 2.5; stroke-linejoin: round; } .hit { fill: transparent; }
+.hot { transition: opacity .15s; cursor: default; } .hot:hover .mark, .hot.mark:hover { filter: brightness(1.1); } .hot:focus { outline: none; } .hot:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+.donut svg:has(.hot:hover) .hot:not(:hover) { opacity: .45; }
+.grid { stroke: var(--rule); } line.grid, .axis, .link, .cross { stroke-width: 1; } .axis { stroke: var(--muted); } .link { stroke: var(--muted); opacity: .6; } .leader { fill: none; stroke: var(--muted); stroke-width: 1; }
+.line { fill: none; stroke: var(--c); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; } .wash { fill: var(--c); opacity: .12; } .dot { fill: var(--c); stroke: var(--ground); stroke-width: 2; }
+.cross { stroke: var(--ink); opacity: 0; } .cross.on { opacity: .7; }
+.b0 { fill: var(--b0); } .b1 { fill: var(--b1); } .b2 { fill: var(--b2); } .b3 { fill: var(--b3); } .chart .t-in { font-weight: 700; font-size: 15px; pointer-events: none; } .chart .in0 { fill: var(--in0); } .chart .in1 { fill: var(--in1); } .chart .in2 { fill: var(--in2); } .chart .in3 { fill: var(--in3); }
+.needle { stroke: var(--ink); stroke-width: 2.5; pointer-events: none; } .needle-dot { fill: var(--ink); }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 14px; font-size: 15px; } .legend li { display: flex; align-items: center; } .cal .legend { margin-top: 12px; }
+.tip { position: fixed; z-index: 60; pointer-events: none; background: var(--ink); color: var(--ground); border-radius: 7px; padding: 9px 13px; font-size: 14px; line-height: 1.45; opacity: 0; left: 0; top: 0; max-width: 280px; transition: opacity .1s; } .tip.on { opacity: 1; }
+.tip-row { display: flex; align-items: center; gap: 8px; } .tip strong { font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; } .key { width: 14px; height: 3px; border-radius: 2px; background: var(--c); flex: none; }
+@media (forced-colors: active) { .mark, .fill, .sw, .day { forced-color-adjust: none; } }

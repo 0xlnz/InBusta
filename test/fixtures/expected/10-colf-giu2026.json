@@ -1,0 +1,87 @@
+{
+ "id": "10-colf-giu2026",
+ "family": "Lavoro domestico",
+ "source": "pdf/10-colf-giu2026.pdf",
+ "rejected": null,
+ "docs": [
+  {
+   "period": {
+    "month": 6,
+    "year": 2026,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "TARANTASIO MIRELA",
+    "cf": "TRNMRL74E65X917L",
+    "matricola": 1
+   },
+   "company": {
+    "nome": "PERBELLINI IMMAGINARI ADALGISA"
+   },
+   "software": null,
+   "fields": {
+    "totals.competenze": 770.7,
+    "totals.netto": 730,
+    "totals.arrAtt": 0.25,
+    "tfr.quota": 53.23,
+    "totals.trattenute": 40.95
+   },
+   "absent": [
+    "bases.irpefLorda",
+    "bases.irpefNetta",
+    "bases.fiscale"
+   ],
+   "buckets": {
+    "comp": {
+     "base": 739.2,
+     "straordinari": 31.5
+    },
+    "tratt": {
+     "contributi": 40.95
+    },
+    "irpef": 0,
+    "addizionali": 0,
+    "sostitutiva": 0,
+    "inps": [
+     40.95,
+     39.13
+    ],
+    "straordinariOre": 3,
+    "straordinariEuro": 31.5,
+    "trasferteEsenti": 0,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [],
+   "items": [
+    {
+     "desc": "Ore ordinarie",
+     "amount": 705.6,
+     "side": "comp"
+    },
+    {
+     "desc": "Straordinario 25%",
+     "amount": 31.5,
+     "side": "comp"
+    },
+    {
+     "desc": "Festività 2 giugno",
+     "amount": 33.6,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributi INPS a carico lavoratore",
+     "amount": 39.13,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo CAS.SA.COLF",
+     "amount": 1.82,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  }
+ ]
+}

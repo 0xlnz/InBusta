@@ -1,0 +1,154 @@
+{
+ "id": "18-lul-neutra-sostitutive-mag2026",
+ "family": "LUL a colonna neutra, imposte sostitutive 2026 del 5% e 15%",
+ "source": "pdf/18-lul-neutra-sostitutive-mag2026.pdf",
+ "rejected": null,
+ "docs": [
+  {
+   "period": {
+    "month": 5,
+    "year": 2026,
+    "kind": "mensile"
+   },
+   "person": {
+    "nome": "CROCEFIESCHI NIVES",
+    "cf": "CRCNVS89B68X963W",
+    "matricola": 509
+   },
+   "company": {
+    "nome": "STAMPAGGI MERAVIGLIA SPA"
+   },
+   "software": null,
+   "fields": {
+    "totals.competenze": 2564.18,
+    "totals.trattenute": 532.78,
+    "totals.netto": 2032,
+    "totals.arrAtt": 0.6,
+    "bases.inps": 2564,
+    "bases.fiscale": 1968.23,
+    "bases.irpefLorda": 452.69,
+    "bases.detrazioni": 261.22,
+    "bases.irpefNetta": 191.47,
+    "tfr.quota": 177.12,
+    "tfr.utile": 2564.18,
+    "tfr.fondo": 19870.04
+   },
+   "absent": [],
+   "buckets": {
+    "comp": {
+     "base": 2209.9,
+     "straordinari": 354.28
+    },
+    "tratt": {
+     "contributi": 243.32,
+     "imposte": 289.15,
+     "trattenute": [
+      0,
+      0.31
+     ]
+    },
+    "irpef": 191.47,
+    "addizionali": 53.51,
+    "sostitutiva": 44.17,
+    "inps": 243.32,
+    "straordinariOre": 10,
+    "straordinariEuro": 354.28,
+    "trasferteEsenti": 0,
+    "trasferteImponibili": 0,
+    "unexplainedComp": 0,
+    "unexplainedTratt": 0
+   },
+   "leave": [
+    {
+     "kind": "ferie",
+     "unit": "ore",
+     "prev": 24,
+     "accrued": 66.67,
+     "used": 8,
+     "balance": 82.67
+    },
+    {
+     "kind": "rol",
+     "unit": "ore",
+     "prev": 0,
+     "accrued": 21.67,
+     "used": 0,
+     "balance": 21.67
+    }
+   ],
+   "items": [
+    {
+     "desc": "Retribuzione mensile",
+     "amount": 2113.5,
+     "side": "comp"
+    },
+    {
+     "desc": "Incremento rinnovo CCNL 2025",
+     "amount": 96.4,
+     "side": "comp"
+    },
+    {
+     "desc": "Magg. lavoro notturno a turni 30%",
+     "amount": 175.92,
+     "side": "comp"
+    },
+    {
+     "desc": "Straordinario festivo 60%",
+     "amount": 117.28,
+     "side": "comp"
+    },
+    {
+     "desc": "Straordinario diurno 25%",
+     "amount": 61.08,
+     "side": "comp"
+    },
+    {
+     "desc": "Contributo INPS",
+     "amount": 235.63,
+     "side": "tratt"
+    },
+    {
+     "desc": "Contributo CIGS",
+     "amount": 7.69,
+     "side": "tratt"
+    },
+    {
+     "desc": "Ritenute IRPEF",
+     "amount": 191.47,
+     "side": "tratt"
+    },
+    {
+     "desc": "Imp. sost. 5% rinnovi L.199/25",
+     "amount": 4.36,
+     "side": "tratt"
+    },
+    {
+     "desc": "Imp. sost. 15% nott./fest. L.199/25",
+     "amount": 39.81,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale regionale a.p.",
+     "amount": 33.24,
+     "side": "tratt"
+    },
+    {
+     "desc": "Addizionale comunale a.p.",
+     "amount": 13.3,
+     "side": "tratt"
+    },
+    {
+     "desc": "Acconto addiz. comunale",
+     "amount": 6.97,
+     "side": "tratt"
+    },
+    {
+     "desc": "Arrotondamento mese prec.",
+     "amount": 0.31,
+     "side": "tratt"
+    }
+   ],
+   "boxItems": []
+  }
+ ]
+}
