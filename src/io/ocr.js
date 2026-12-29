@@ -3,15 +3,19 @@ const V = new URL('../../vendor/tesseract/', import.meta.url).href;
 const STALL = 90_000;
 let worker = null, report = () => {};
 
-async function start() {
+async function start(cancelled) {
   if (worker) return worker;
   const { default: T } = await import(V + 'tesseract.esm.min.js');
-  worker = await T.createWorker('ita', T.OEM.LSTM_ONLY, {
+  const w = await T.createWorker('ita', T.OEM.LSTM_ONLY, {
     workerPath: V + 'worker.min.js', corePath: V + 'core', langPath: V + 'lang', workerBlobURL: false, gzip: true, cacheMethod: 'none',
     logger: m => { if (m.status === 'recognizing text') report(m.progress); },
   });
-  await worker.setParameters({ tessedit_pageseg_mode: '11', preserve_interword_spaces: '1', user_defined_dpi: '300' });
-  return worker;
+  // annullato mentre il motore si caricava: non lasciarlo acceso
+  if (cancelled()) { await w.terminate(); throw new Error('annullato'); }
+  worker = w;
+  await w.setParameters({ tessedit_pageseg_mode: '11', preserve_interword_spaces: '1', user_defined_dpi: '300' });
+  if (cancelled()) throw new Error('annullato');
+  return w;
 }
 
 /** @returns {Promise<Token[]>} parole in punti pagina */
@@ -25,11 +29,11 @@ export async function recognize(canvas, scale, onProgress = () => {}, signal) {
   abort = () => fail(signal.reason);
   signal?.addEventListener('abort', abort, { once: true });
   beat();
-  let data;
+  let data, done = false;
   try {
     signal?.throwIfAborted();
-    ({ data } = await Promise.race([start().then(w => { beat(); return w.recognize(canvas, { rotateAuto: true }, { blocks: true }); }), stuck]));
-  } finally { clearTimeout(timer); signal?.removeEventListener('abort', abort); report = () => {}; }
+    ({ data } = await Promise.race([start(() => done).then(w => { beat(); return w.recognize(canvas, { rotateAuto: true }, { blocks: true }); }), stuck]));
+  } finally { done = true; clearTimeout(timer); signal?.removeEventListener('abort', abort); report = () => {}; }
   const words = (data.blocks ?? []).flatMap(b => b.paragraphs.flatMap(p => p.lines.flatMap(l => l.words.map(x => ({ x, base: l.baseline })))));
   const out = [];
   for (const { x, base } of words) {
