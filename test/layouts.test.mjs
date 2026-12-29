@@ -237,3 +237,55 @@ test('IRPEF divisa fra riga del mese e conguaglio', () => {
   const [d] = docs(foot(p, '2.100,00', '493,00', '1.607,00').gap(10).row(...box('IRPEF LORDA', '500,00')).row(...box('DETRAZIONI', '200,00')).row(...box('IRPEF NETTA', '300,00')));
   assert.deepEqual([d.bases.irpefLorda.v, d.bases.detrazioni.v, d.bases.irpefNetta.v], [500, 200, 300]);
 });
+
+// ——— Terza revisione ———
+test('un acconto fra il netto e il netto a pagare si toglie sempre', () => {
+  for (const l of ['ACCONTO', 'ACCONTO CONTANTI', 'ACCONTO BONIFICO', 'ACCONTO GIA EROGATO', 'TRATT. ACCONTO']) assert.deepEqual(nums(docs(std('NETTO').row([250, l], [420, '500,00', R], [450, 'NETTO A PAGARE'], [560, '1.107,00', R]))[0]), [2100, 993, 1107], l);
+  const p = std('NETTO').row([250, 'ACCONTO'], [420, '300,00', R]).row([250, 'CESSIONE QUINTO'], [420, '200,00', R], [450, 'NETTO A PAGARE'], [560, '1.107,00', R]);
+  assert.deepEqual(nums(docs(p)[0]), [2100, 993, 1107]);
+});
+test('intestazioni di due parole', () => {
+  for (const [a, b] of [['IMPORTO AVERE', 'IMPORTO DARE'], ['COMPENSI LORDI', 'RITENUTE'], ['ASSEGNI E INDENNITA', 'RITENUTE']]) {
+    const p = top().row([30, 'COD'], [80, 'DESCRIZIONE'], [300, 'ORE/GG'], [360, 'BASE'], [480, a, R], [560, b, R]).row([80, 'RETRIBUZIONE ORDINARIA'], [480, '2.100,00', R]);
+    for (const [d, x] of [['TRATTENUTA INPS', '193,00'], ['IRPEF', '300,00'], ['MENSA', '40,00'], ['CRAL', '10,00']]) p.row([80, d], [560, x, R]);
+    const [d] = docs(foot(p, '2.100,00', '543,00', '1.557,00'));
+    assert.deepEqual([d.items.filter(i => i.side === 'tratt').length, d.confidence], [4, 1], a);
+  }
+});
+test('un solo importo sopra mille, scritto con lo spazio', () => {
+  const p = head(top());
+  for (const [d, x, c] of [['RETRIBUZIONE ORDINARIA', '800,00', 1], ['LAVORO SUPPLEMENTARE', '300,00', 1], ['CONTRIBUTO IVS', '101,00'], ['IRPEF', '99,00']]) p.row([80, d], [c ? 480 : 560, x, R]);
+  assert.deepEqual(nums(docs(foot(p, '1 100,00', '200,00', '900,00'))[0]), [1100, 200, 900]);
+});
+test('TFR progressivo in un mese di malattia: non è quello del mese', () => {
+  const sick = () => foot(head(top()).row([80, 'RETRIBUZIONE ORDINARIA'], [480, '1.600,00', R]).row([80, 'INDENNITA MALATTIA INPS'], [480, '500,00', R]).row([80, 'CONTRIBUTO IVS'], [560, '193,00', R]).row([80, 'IRPEF'], [560, '300,00', R]), '2.100,00', '493,00', '1.607,00').gap(10);
+  const [a] = docs(sick().row([30, 'PROGRESSIVI'], [300, 'DATI DEL MESE']).row(...box('RETRIBUZIONE UTILE TFR', '17.163,00'), ...box('RETRIBUZIONE UTILE TFR', '2.100,00', 300)).row(...box('QUOTA TFR', '1.260,83'), ...box('QUOTA TFR', '145,06', 300)));
+  assert.deepEqual([a.tfr.utile.v, a.tfr.quota.v], [2100, 145.06]);
+  const [b] = docs(sick().row([30, 'DATI FISCALI PROGRESSIVI']).row(...box('IMPONIBILE INPS', '17.163,00')).row(...box('RETRIBUZIONE UTILE TFR', '17.163,00')).row(...box('QUOTA TFR', '1.271,33')));
+  assert.deepEqual([b.tfr.utile, b.tfr.quota, b.bases.inps], [undefined, undefined, undefined]);
+});
+test('riga o titolo PROGRESSIVI: valgono per tutto il riquadro', () => {
+  const rows = [['IMP. INPS', '4.200,00'], ['IMP. FISCALE', '3.814,00'], ['IRPEF LORDA', '877,22'], ['IRPEF NETTA', '600,00']];
+  const line = [[30, 'PROGRESSIVI']]; rows.forEach(([l, v], i) => line.push([130 + i * 105, l], [215 + i * 110, v, R]));
+  const wide = std().gap(10).row([30, 'SITUAZIONE PROGRESSIVA']).row(...rows.map(([l], i) => [30 + i * 120, l])).row(...rows.map(([, v], i) => [80 + i * 120, v, R]));
+  const tall = std().gap(10).row([30, 'PROGRESSIVI']); for (const r of rows) tall.row(...box(...r));
+  for (const p of [std().gap(10).row(...line), wide, tall]) assert.deepEqual(Object.entries(docs(p)[0].bases).map(([k, x]) => [k, x.v]), [['irpefNetta', 300]]);
+});
+test('ANNO / MESE con un altro riquadro a destra', () => {
+  const p = std().gap().row([30, 'DATI FISCALI'], [200, 'ANNO'], [300, 'MESE']);
+  p.row([30, 'IMPONIBILE FISCALE'], [216, '3.814,00', R], [316, '1.907,00', R], [380, 'FERIE RESIDUE'], [520, '12,00', R]).row([30, 'QUOTA TFR'], [216, '290,12', R], [316, '145,06', R], [380, 'ROL RESIDUI'], [520, '20,00', R]);
+  const [d] = docs(p);
+  assert.deepEqual([d.bases.fiscale.v, d.tfr.quota.v], [1907, 145.06]);
+});
+test('mese di paga scritto solo come intervallo di date', () => {
+  const range = [[330, 'PERIODO DAL 01/03/2026 AL 31/03/2026']];
+  const p = head(intro(range)).row([80, 'RETRIBUZIONE ORDINARIA'], [480, '2.000,00', R]).row([80, 'STRAORDINARIO MESE DI FEBBRAIO 2026'], [480, '100,00', R]).row([80, 'CONTRIBUTO IVS'], [560, '193,00', R]).row([80, 'IRPEF'], [560, '300,00', R]);
+  assert.equal(docs(foot(p, '2.100,00', '493,00', '1.607,00'))[0].period.month, 3);
+  for (const s of ['RETRIBUZIONE PAGATA IL 10 APRILE 2026', 'CEDOLINO DEL 10 APRILE 2026']) assert.equal(docs(std2(intro(range, [[330, s]])))[0].period.month, 3, s);
+  for (const s of ['CEDOLINO EMESSO IL 10 APRILE 2026', 'BUSTA PAGA CONSEGNATA IL 10 APRILE 2026']) assert.equal(docs(std2(intro([[330, 'MARZO 2026']], [[330, s]])))[0].period.month, 3, s);
+  assert.equal(docs(std2(intro([[330, 'CEDOLINO 13A'], [430, 'DICEMBRE 2025']])))[0].period.kind, 'tredicesima');
+});
+test('due cedolini con «PAG. 1/2» e senza totali restano due', () => {
+  const one = (n, a, i, t) => head(top(n)).row([80, 'RETRIBUZIONE'], [480, a, R]).row([80, 'IRPEF'], [560, i, R]).gap().row([450, 'NETTO A PAGARE'], [560, t, R]).row([500, 'PAG. 1/2']);
+  assert.deepEqual(docs(one(1, '2.100,00', '493,00', '1.607,00'), one(2, '1.000,00', '200,00', '800,00')).map(d => d.totals.netto.v), [1607, 800]);
+});

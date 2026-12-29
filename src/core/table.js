@@ -18,6 +18,9 @@ const HEAD = [
 ];
 // parole che nel testo corrente capitano spesso: valgono solo se occupano da sole la cella
 const GENERIC = /^(?:COMPENSI|EMOLUMENTI|RETRIBUZIONI|ASSEGNI|AVERE|DARE|ACREDITO|AFAVORE|ADEBITO)$/;
+// ...oppure in un titolo breve fatto solo di parole da intestazione: IMPORTO AVERE, COMPENSI LORDI
+const QUALIFIER = /^(?:IMPORT[OI]|EURO?|LORD[IOE]|FISS[IE]|VARI|COMPETENZE|TRATTENUTE|RITENUTE|E|ED|INDENNITA|COLONNA|OREGG|ORE|GG|GIORNI|QUANTITA|QTA|BASE|TARIFFA|DATO|UNITARI[OA]|COD|CODICE|DESCRIZIONE|VOCE|VOCI)$/;
+const short = c => c.words.every((w, i) => { const k = c.key.slice(w.at, c.words[i + 1]?.at ?? c.key.length); return GENERIC.test(k) || QUALIFIER.test(k); });
 const roleOf = key => HEAD.find(([, re]) => new RegExp(`^(?:${re.source})$`).test(key))?.[0] ?? null;
 
 /** Riga di intestazione: almeno COMPETENZE e TRATTENUTE, oppure descrizione + colonna unica. */
@@ -36,7 +39,7 @@ function headerAt(pg, i) {
       while (k < c.words.length) {
         let done = false;
         for (let e = Math.min(c.words.length, k + 4); e > k; e--) {
-          const key = c.key.slice(c.words[k].at, c.words[e]?.at ?? c.key.length), role = GENERIC.test(key) ? null : roleOf(key);
+          const key = c.key.slice(c.words[k].at, c.words[e]?.at ?? c.key.length), role = GENERIC.test(key) && !short(c) ? null : roleOf(key);
           if (role) { add(role, key, c.words[k].x0, c.words[e - 1].x1); k = e; done = true; break; }
         }
         if (!done) { add('other', c.key.slice(c.words[k].at, c.words[k + 1]?.at ?? c.key.length), c.words[k].x0, c.words[k].x1); k++; }
@@ -237,7 +240,7 @@ function guessSide(desc, v) {
   if (v < 0) return 'tratt';
   const cat = classify(desc), s = CATEGORIES[cat]?.side;
   // rimborso d'imposta o di contributi: soldi in entrata. Il rimborso di un prestito invece è una trattenuta.
-  if (/^(?:imposte|contributi)\./.test(cat) && s === 'tratt' && /^(?:RIMB\w*|CREDITO|RESTIT\w* (?:IRPEF|RIT\w*|CONTR\w*|IMPOST\w*))\b|A CREDITO/.test(normalize(desc)) && !/DEBITO/.test(normalize(desc))) return 'comp';
+  if (/^(?:imposte|contributi|previdenza_complementare)\.|^trattenute\.sindacato/.test(cat) && s === 'tratt' && /^(?:RIMB\w*|CREDITO|RESTIT\w* (?:IRPEF|RIT\w*|TRATT\w*|CONTR\w*|IMPOST\w*|ADDIZ\w*|QUOT\w*|CONGUAGL\w*))\b|A CREDITO/.test(normalize(desc)) && !/DEBITO/.test(normalize(desc))) return 'comp';
   return s === 'tratt' ? 'tratt' : s === 'info' ? 'info' : 'comp';
 }
 function item(l, side, amount, qty, base, pct) {

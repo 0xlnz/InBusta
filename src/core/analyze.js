@@ -19,27 +19,31 @@ const REJECT = [
   ['contratto', /CONTRATTO (?:INDIVIDUALE )?DI LAVORO\b.*PERIODO DI PROVA/i, 'Questo sembra un contratto di lavoro, non una busta paga.'],
 ];
 
+const sideSum = (l, side) => sum(l.filter(i => i.side === side), i => i.amount);
 export function analyze(rawPages) {
   const readable = rawPages.filter(p => p.tokens.length <= MAX_TOKENS), dense = rawPages.length - readable.length;
   if (dense && !readable.length) return { docs: [], rejected: { kind: 'fitto', message: 'Questo documento è troppo fitto di testo per essere una busta paga.' } };
   const pages = readable.map(buildPage);
   if (!pages.some(p => p.cells.length > 5)) return { docs: [], rejected: { kind: 'vuoto', message: 'In questo file non c’è testo leggibile.' } };
   const heads = pages.map(pg => {
-    const period = readPeriod([pg]), t = readTotals([pg]), own = t.netto?.v > 0 && readTables(pg).length > 0, text = pg.rows.map(r => r.cells.map(c => c.text).join(' ')).join('\n').toUpperCase(), who = readPeople([pg]).person;
+    const period = readPeriod([pg]), t = readTotals([pg]), tabs = readTables(pg), own = t.netto?.v > 0 && tabs.length > 0, text = pg.rows.map(r => r.cells.map(c => c.text).join(' ')).join('\n').toUpperCase(), who = readPeople([pg]).person;
     return { pg, period: period.month && period.score >= 4 ? period : null, closes: t.closes, netto: t.netto?.v, comp: t.competenze?.v, own, who,
-      carry: /\bRIPORT[OI]\b|A RIPORTARE|\bSEGUE\b|\bPAG(?:INA|\.)?\s*\d+\s*(?:DI|\/)\s*[2-9]\b/.test(text), months: [...new Set(text.match(/(?:GENNAIO|FEBBRAIO|MARZO|APRILE|MAGGIO|GIUGNO|LUGLIO|AGOSTO|SETTEMBRE|OTTOBRE|NOVEMBRE|DICEMBRE)\s+20\d\d|\b(?:0[1-9]|1[0-2])[/.-]20\d\d/g))].sort().join() };
+      // le righe della pagina danno da sole il suo netto: è un cedolino intero
+      full: own && ['zone', 'right', 'center'].some(s => { const l = toItems(tabs, s), a = sideSum(l, 'comp'), b = sideSum(l, 'tratt'); return a > 0 && b !== 0 && near(a - b, t.netto.v); }),
+      carry: /\bRIPORT[OI]\b|A RIPORTARE|(?<!COME )\bSEGUE\b|\bPAG(?:INA|\.)?\s*\d+\s*(?:DI|\/)\s*[2-9]\b/.test(text), months: [...new Set(text.match(/(?:GENNAIO|FEBBRAIO|MARZO|APRILE|MAGGIO|GIUGNO|LUGLIO|AGOSTO|SETTEMBRE|OTTOBRE|NOVEMBRE|DICEMBRE)\s+20\d\d|\b(?:0[1-9]|1[0-2])[/.-]20\d\d/g))] };
   });
+  const within = (a, b) => a.every(m => b.includes(m));
   const groups = [];
   for (const h of heads) {
     const g = groups.at(-1);
     const differs = g?.period && h.period && (g.period.month !== h.period.month || g.period.year !== h.period.year || g.period.kind !== h.period.kind);
     // stessa pagina stampata due volte: vale una volta sola
     const amounts = pg => pg.cells.filter(c => c.num?.dec === 2).map(c => c.text).join(' ');
-    if (g?.closes && h.closes && !differs && g.months === h.months && amounts(g.pages.at(-1)) === amounts(h.pg)) continue;
+    if (g?.closes && h.closes && !differs && (within(g.months, h.months) || within(h.months, g.months)) && amounts(g.pages.at(-1)) === amounts(h.pg)) continue;
     // due pagine con tabella e netto propri sono due cedolini, anche se il mese è lo stesso
     const others = g?.who.cf && h.who.cf ? g.who.cf.v !== h.who.cf.v : !!(g?.who.nome && h.who.nome && g.who.nome.v !== h.who.nome.v);
-    const again = ((g?.closes && h.closes) || (g?.own && h.own && (others || !(g.carry || h.carry)))) && (g.netto !== h.netto || g.comp !== h.comp);
-    if (!g || differs || again) groups.push({ pages: [h.pg], period: h.period, closes: h.closes, own: h.own, netto: h.netto, comp: h.comp, who: h.who, carry: h.carry, months: h.months });
+    const again = ((g?.closes && h.closes) || (g?.full && h.full) || (g?.own && h.own && (others || !(g.carry || h.carry)))) && (g.netto !== h.netto || g.comp !== h.comp);
+    if (!g || differs || again) groups.push({ pages: [h.pg], period: h.period, closes: h.closes, own: h.own, full: h.full, netto: h.netto, comp: h.comp, who: h.who, carry: h.carry, months: h.months });
     else { g.pages.push(h.pg); g.period ??= h.period; if (h.closes || (h.own && !g.closes)) Object.assign(g, { closes: h.closes, own: h.own, netto: h.netto, comp: h.comp }); }
   }
   const docs = [];
@@ -61,7 +65,7 @@ export function analyze(rawPages) {
 
 function readOne(pages, text, index) {
   let tables = pages.flatMap(pg => readTables(pg)), extraDed = [];
-  const S = (l, side) => sum(l.filter(i => i.side === side), i => i.amount);
+  const S = sideSum;
   const addUp = () => (tables.length ? ['zone', 'right', 'center'].map(s => toItems(tables, s)).map(l => ({ comp: S(l, 'comp'), tratt: S(l, 'tratt') })) : []);
   let sums = addUp(), totals = readTotals(pages, [], sums);
   // pagine senza intestazione che continuano la tabella: servono solo se le righe già lette non bastano
@@ -123,7 +127,7 @@ function readOne(pages, text, index) {
 function postNet(t, items) {
   const f = t.postNetto, diff = round2(f.v - t.netto.v), P = f.parts;
   // netto diviso fra due conti: la somma dei versamenti è il netto, non c'è niente da togliere
-  const pay = P.filter(p => /BANCA|IBAN|BONIFIC|CONTO|CONTANT|ACCREDIT|ASSEGNOCIRC|ASSEGNOBANC|^CC/.test(keyOf(p.label)));
+  const pay = P.filter(p => !/ACCONT|ANTICIP|TRATT|RECUP|RIMB|PRESTIT|CESSION|PIGN|RITENUT/.test(keyOf(p.label)) && /BANCA|IBAN|BONIFIC|CONTO|CONTANT|ACCREDIT|ASSEGNOCIRC|ASSEGNOBANC|^CC/.test(keyOf(p.label)));
   if (diff < 0 && pay.length && near(sum(pay, p => Math.abs(p.v)) + f.v, t.netto.v)) return [];
   if (Math.abs(diff) < 1) { t.arr = round2((t.arr || 0) + diff); t.netto = { v: f.v, how: 'letto', ref: f.ref, ok: true }; return []; }
   // segni possibili di ogni riga: certi se l'etichetta dice trattenuta o rimborso, altrimenti nessuno
@@ -132,7 +136,7 @@ function postNet(t, items) {
     if (pay.includes(p)) return [];
     if (/^ARR/.test(n)) return [1, -1];
     if (/^ANTICIP/.test(n)) return [-1, 1];
-    if (/TRATT(?!AMENTO|INTEGR)|RECUP|RITENUT|ACCONT|CESSION|PIGNOR|PRESTIT|SINDACA|DEBITO|QUINTO|FINANZIAM/.test(n)) return [-1];
+    if (/TRATT(?!AMENTO|INTEGR)|RECUP|RITENUT|ACCONT|CESSION|PIGNOR|PRESTIT|SINDACA|DEBITO|QUINTO|FINANZIAM|CRAL|GIA(?:CORRISP|EROGAT|PAGAT|VERSAT)/.test(n)) return [-1];
     if (/RIMB|CREDITO|INTEGRAT|INTEGRAZ|BONUS|PREMIO|730/.test(n) || CATEGORIES[c]?.side === 'comp') return [1];
     return /^(?:trattenute|imposte|contributi|previdenza)/.test(c) && c !== 'trattenute.varie' ? [-1] : [];
   };
@@ -270,6 +274,12 @@ function chooseItems(pages, tables, totals, boxes) {
   if (tables.length) for (const s of ['zone', 'right', 'center']) tries.push(toItems(tables, s));
   // segno meno nella colonna trattenute: si prova anche l'altra lettura, decide il totale stampato
   if (tables.length && T !== undefined) for (const flip of [false, true]) for (const s of ['zone', 'right', 'center']) { const l = toItems(tables, s, flip); if (l.length) tries.push(l); }
+  // senza totale trattenute decide il netto, ma solo se il segno cambiato lo spiega e quello letto no
+  if (tables.length && T === undefined && C !== undefined && totals.netto) {
+    const fits = l => Math.abs(sideSum(l, 'tratt') - (C - totals.netto.v)) < 1;
+    const turned = ['zone', 'right', 'center'].map(s => toItems(tables, s, true)).filter(l => l.length && fits(l));
+    if (turned.length && !tries.some(fits)) tries.splice(0, tries.length, ...turned);
+  }
   if (!tables.length || tries.every(t => t.length < 2)) tries.push(looseItems(pages.flatMap(pg => readLoose(pg))));
   let best = null;
   for (const [k, items] of tries.entries()) {

@@ -33,7 +33,10 @@ function joinThousands(toks) {
     else if (/^(?:€|EURO?)$|:$|TOTAL|COMPETENZ|TRATTENUT|NETTO|PAGARE|BUSTA|LORD/i.test(before)) hits.push({ i, sure: false });
   }
   // una coppia sola può essere un codice o una quantità accanto all'importo
-  if (hits.filter(h => h.sure).length < 2) return toks;
+  // a meno che non sia il valore di un totale: "TOTALE COMPETENZE 1 100,00"
+  const total = i => { const a = s[i - 1]; return s.some(t => /^(?:TOTAL[EI]|NETTO|PAGARE)$/i.test(t.text) && (Math.abs(t.base - a.base) <= 0.36 * a.fs ? t.x < a.x && !s.some(n => /,\d{2}-?$/.test(n.text) && Math.abs(n.base - a.base) <= 0.36 * a.fs && n.x > t.x && n.x < a.x) : t.base < a.base && a.base - t.base < 2.4 * a.fs && t.x < s[i].x + s[i].w && t.x + t.w > a.x - 60)); };
+  const sure = hits.filter(h => h.sure);
+  if (!sure.length || (hits.length < 2 && !total(sure[0].i))) return toks;
   const gone = new Set();
   for (const { i } of hits) { const a = s[i - 1], b = s[i]; s[i] = { ...b, text: a.text + '.' + b.text, x: a.x, w: b.x + b.w - a.x }; gone.add(i - 1); }
   return s.filter((_, i) => !gone.has(i));
@@ -95,8 +98,10 @@ export function buildPage(page) {
     if (!month || !Y.length || r.cells.some(c => c.num || /20\d\d|GENNAIO|FEBBRAIO|MARZO|APRILE|MAGGIO|GIUGNO|LUGLIO|AGOSTO|SETTEMBRE|OTTOBRE|NOVEMBRE|DICEMBRE/.test(c.key || c.text))) continue;
     let base = r.base;
     const mid = c => (c.x0 + c.x1) / 2, heads = r.cells.filter(isLabel);
+    // un altro riquadro alla destra della tabella non ne fa parte
+    const cols = r.cells.filter(c => Y.includes(c) || /^(?:MESE|MENSILE|MENSILI|DELMESE|MESECORRENTE)$/.test(c.key)), end = Math.max(...cols.map(c => c.x1));
     for (let j = i + 1; j < rows.length && rows[j].base - base < 3.6 * r.fs; j++) {
-      const vals = rows[j].cells.filter(c => c.num), labels = rows[j].cells.filter(isLabel).length;
+      const vals = rows[j].cells.filter(c => c.num && c.x0 < end + 25), labels = rows[j].cells.filter(c => isLabel(c) && c.x0 < end).length;
       // la tabella finisce dove una riga porta più etichette, ognuna col suo importo
       if (labels > Y.length) break;
       if (!vals.length) continue;
@@ -133,6 +138,16 @@ export function findLabels(pg, re, { stacked = true } = {}) {
 }
 
 /** Valori numerici plausibili per un'etichetta: a destra sulla stessa riga, oppure sotto nella sua casella. */
+/** L'etichetta sopra è più vicina di quella sotto? A parità di distanza decide la prima riga del blocco: se è un valore, le etichette stanno sotto. */
+function closer(pg, above, below, up) {
+  if (Math.abs(above - below) > 1) return above < below;
+  let base = up.base;
+  for (;;) {
+    const prev = pg.rows.filter(r => r.base < base - 2).at(-1);
+    if (!prev || base - prev.base > above + 1.5) return !pg.rows.find(r => r.base === base)?.cells.some(c => c.num);
+    base = prev.base;
+  }
+}
 export function valuesFor(pg, L, { minDec = 2, maxDec = 5, reach = 0.85, down, year = false } = {}) {
   const skip = c => !year && pg.year?.has(c);
   const ok = c => c.num && !skip(c) && c.num.dec >= minDec && c.num.dec <= maxDec;
@@ -151,7 +166,7 @@ export function valuesFor(pg, L, { minDec = 2, maxDec = 5, reach = 0.85, down, y
     if (!out.length) {
       const up = pg.cells.filter(c => c.base < L.base - 0.45 * L.fs && c.base >= L.base - 2.4 * L.fs && ok(c) && c.x1 > L.x0 + 1 && c.x0 < Math.max(L.x1, (side[0]?.x0 ?? pg.width) - 4)).sort((a, b) => b.base - a.base || a.x0 - b.x0)[0];
       // un valore appartiene all'etichetta più vicina: se ne ha una altrettanto vicina sopra, il riquadro è normale
-      const own = pg.captions !== 'strict' || !up || !pg.cells.some(c => isLabel(c) && c.base < up.base - 0.45 * up.fs && up.base - c.base <= L.base - up.base + 1 && c.x0 < up.x1 + 2 && c.x1 > up.x0 - 60);
+      const own = pg.captions !== 'strict' || !up || !pg.cells.some(c => isLabel(c) && c.base < up.base - 0.45 * up.fs && closer(pg, up.base - c.base, L.base - up.base, up) && c.x0 < up.x1 + 2 && c.x1 > up.x0 - 60);
       if (up && own) out.push({ cell: up, how: 'above', d: L.base - up.base });
     }
     return out;
