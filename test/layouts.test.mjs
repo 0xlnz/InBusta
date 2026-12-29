@@ -289,3 +289,56 @@ test('due cedolini con «PAG. 1/2» e senza totali restano due', () => {
   const one = (n, a, i, t) => head(top(n)).row([80, 'RETRIBUZIONE'], [480, a, R]).row([80, 'IRPEF'], [560, i, R]).gap().row([450, 'NETTO A PAGARE'], [560, t, R]).row([500, 'PAG. 1/2']);
   assert.deepEqual(docs(one(1, '2.100,00', '493,00', '1.607,00'), one(2, '1.000,00', '200,00', '800,00')).map(d => d.totals.netto.v), [1607, 800]);
 });
+
+// ——— Quarta revisione ———
+test('una somma già pagata non è un netto diviso su due conti', () => {
+  for (const l of ['GIA CORRISPOSTO CON BONIFICO', 'CONTANTI GIA CORRISPOSTI', 'BONIFICO GIA EFFETTUATO', 'IMPORTO GIA ACCREDITATO']) assert.deepEqual(nums(docs(std('NETTO').row([250, l], [420, '500,00', R], [450, 'NETTO A PAGARE'], [560, '1.107,00', R]))[0]), [2100, 993, 1107], l);
+  for (const l of ['RIMBORSO QUOTA CRAL', 'RIMBORSO RITENUTE 730']) assert.deepEqual(nums(docs(std('NETTO').row([250, l], [420, '500,00', R], [450, 'NETTO A PAGARE'], [560, '2.107,00', R]))[0]), [2600, 493, 2107], l);
+});
+test('riporto dei totali in seconda pagina: resta un cedolino', () => {
+  const p = body(top()).gap().row([450, 'NETTO A PAGARE'], [560, '1.607,00', R]).row([500, 'PAG. 1/2']);
+  const q = head(top(2)).row([80, 'RIPORTO COMPETENZE'], [480, '2.100,00', R]).row([80, 'RIPORTO TRATTENUTE'], [560, '493,00', R]).row([80, 'PREMIO PRESENZA'], [480, '100,00', R]).row([80, 'TRATT. SINDACALE'], [560, '10,00', R]);
+  assert.deepEqual(docs(p, foot(q, '2.200,00', '503,00', '1.697,00')).map(nums), [[2200, 503, 1697]]);
+});
+test('colonne intestate «AVERE EURO» e «DARE EURO»', () => {
+  const p = top().row([30, 'COD'], [80, 'DESCRIZIONE'], [300, 'ORE/GG'], [360, 'BASE'], [480, 'AVERE EURO', R], [560, 'DARE EURO', R]).row([80, 'RETRIBUZIONE ORDINARIA'], [480, '2.100,00', R]).row([80, 'CONTRIBUTO IVS'], [560, '193,00', R]).row([80, 'IRPEF'], [560, '300,00', R]);
+  const [d] = docs(foot(p, '2.100,00', '493,00', '1.607,00'));
+  assert.deepEqual([d.items.filter(i => i.side === 'tratt').length, d.confidence], [2, 1]);
+});
+test('MESE / ANNO a colonne larghe: la cella vuota del mese non prende il valore dell’anno', () => {
+  const p = std().gap().row([30, 'DATI FISCALI'], [200, 'MESE'], [285, 'ANNO']);
+  for (const [l, m, a] of [['IRPEF LORDA', '438,61', '877,22'], ['DETRAZIONI', '', '138,61'], ['IRPEF NETTA', '300,00', '738,61'], ['QUOTA TFR', '', '290,12']]) p.row([30, l], ...(m ? [[270, m, R]] : []), [355, a, R]);
+  const [d] = docs(p);
+  assert.deepEqual([d.bases.irpefNetta.v, d.bases.detrazioni, d.tfr.quota], [300, undefined, undefined]);
+});
+test('un riquadro del mese sotto quello dei progressivi', () => {
+  for (const h of ['T.F.R. DEL MESE', 'DATI DEL MESE', 'DATI FISCALI']) {
+    const p = std().gap(10).row([30, 'PROGRESSIVI']).row(...box('IMPONIBILE INPS', '17.163,00')).row(...box('IMPONIBILE FISCALE', '15.600,00')).row([30, h]).row(...box('RETRIBUZIONE UTILE TFR', '2.100,00')).row(...box('QUOTA TFR', '145,06'));
+    const [d] = docs(p);
+    assert.deepEqual([d.tfr.utile?.v, d.tfr.quota?.v, d.bases.inps], [2100, 145.06, undefined], h);
+  }
+});
+test('«GIORNI PROGRESSIVI 90» è un campo, non un titolo', () => {
+  const p = std().gap(10).row([30, 'GIORNI PROGRESSIVI'], [200, '90', R]).row(...box('IMPONIBILE INPS', '2.100,00')).row(...box('IMPONIBILE FISCALE', '1.907,00')).row(...box('QUOTA TFR', '145,06'));
+  const [d] = docs(p);
+  assert.deepEqual([d.bases.inps?.v, d.bases.fiscale?.v, d.tfr.quota?.v], [2100, 1907, 145.06]);
+});
+test('mese in testata accanto a parole ambigue', () => {
+  for (const s of ['LIBRO UNICO DEL LAVORO - PRESENZE E RETRIBUZIONI MARZO 2026', 'RETRIBUZIONE PAGATA MARZO 2026', 'PERIODO DI RETRIBUZIONE 1-31 MARZO 2026', 'PERIODO DI COMPETENZA: 01-31 MARZO 2026']) assert.equal(docs(std2(intro([[250, s]])).gap(20).row([30, 'DA APRILE 2026 NUOVI MINIMI CONTRATTUALI']))[0].period.month, 3, s);
+});
+test('maternità: la coppia stampata di TFR non si spezza', () => {
+  const p = head(top()).row([80, 'INDENNITA MATERNITA INPS'], [480, '280,00', R]).row([80, 'IRPEF'], [560, '28,00', R]);
+  const [d] = docs(foot(p, '280,00', '28,00', '252,00').gap(10).row(...box('RETRIBUZIONE UTILE TFR', '1.400,00')).row(...box('QUOTA TFR', '96,74')));
+  assert.deepEqual([d.tfr.utile.v, d.tfr.quota.v, d.tfr.quota.how], [1400, 96.74, 'letto']);
+});
+test('MESE / ANNO intestati a sinistra e importi a destra: il mese si legge', () => {
+  const p = std().gap().row([30, 'DATI FISCALI'], [200, 'MESE'], [280, 'ANNO']);
+  for (const [l, m, a] of [['IMPONIBILE FISCALE', '1.907,00', '3.814,00'], ['IRPEF LORDA', '438,61', '877,22'], ['DETRAZIONI', '138,61', '277,22'], ['IRPEF NETTA', '300,00', '600,00'], ['QUOTA TFR', '', '290,12']]) p.row([30, l], ...(m ? [[275, m, R]] : []), [355, a, R]);
+  const [d] = docs(p);
+  assert.deepEqual([d.bases.fiscale?.v, d.bases.irpefLorda?.v, d.bases.detrazioni?.v, d.bases.irpefNetta?.v, d.tfr.quota], [1907, 438.61, 138.61, 300, undefined]);
+});
+test('due copie della stessa pagina, i totali su una sola', () => {
+  const p = body(top()).gap().row([450, 'NETTO A PAGARE'], [560, '1.607,00', R]);
+  const l = docs(p, std('NETTO A PAGARE', 2));
+  assert.deepEqual([l.length, l[0].items.length, l[0].confidence], [1, 3, 1]);
+});

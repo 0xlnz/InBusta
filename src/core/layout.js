@@ -99,14 +99,22 @@ export function buildPage(page) {
     let base = r.base;
     const mid = c => (c.x0 + c.x1) / 2, heads = r.cells.filter(isLabel);
     // un altro riquadro alla destra della tabella non ne fa parte
-    const cols = r.cells.filter(c => Y.includes(c) || /^(?:MESE|MENSILE|MENSILI|DELMESE|MESECORRENTE)$/.test(c.key)), end = Math.max(...cols.map(c => c.x1));
+    const cols = r.cells.filter(c => Y.includes(c) || /^(?:MESE|MENSILE|MENSILI|DELMESE|MESECORRENTE)$/.test(c.key)), end = Math.max(...cols.map(c => c.x1)), from = Math.max(...cols.map(c => c.x0));
+    const lines = [];
     for (let j = i + 1; j < rows.length && rows[j].base - base < 3.6 * r.fs; j++) {
-      const vals = rows[j].cells.filter(c => c.num && c.x0 < end + 25), labels = rows[j].cells.filter(c => isLabel(c) && c.x0 < end).length;
+      const vals = rows[j].cells.filter(c => c.num && !rows[j].cells.some(o => isLabel(o) && o.x0 >= from && o.x0 < c.x0)), labels = rows[j].cells.filter(c => isLabel(c) && c.x0 < end).length;
       // la tabella finisce dove una riga porta più etichette, ognuna col suo importo
       if (labels > Y.length) break;
       if (!vals.length) continue;
-      base = rows[j].base;
-      for (const c of vals) if (Y.includes(heads.reduce((b, h) => Math.min(Math.abs(mid(h) - mid(c)), Math.abs(h.x1 - c.x1)) < Math.min(Math.abs(mid(b) - mid(c)), Math.abs(b.x1 - c.x1)) ? h : b))) year.add(c);
+      base = rows[j].base; lines.push(vals);
+    }
+    // dove cade il bordo destro di ogni colonna lo dicono le righe complete; senza, si va per vicinanza all'intestazione
+    const order = [...cols].sort((a, b) => a.x0 - b.x0), whole = lines.filter(v => v.length === order.length && v.every((c, k) => !k || c.x0 > v[k - 1].x1));
+    const edge = whole.length ? order.map((h, k) => ({ h, x: whole.map(v => v[k].x1).sort((a, b) => a - b)[whole.length >> 1] })) : null;
+    const close = (h, c) => Math.min(Math.abs(mid(h) - mid(c)), Math.abs(h.x1 - c.x1));
+    for (const c of lines.flat()) {
+      const h = edge ? edge.reduce((b, e) => Math.abs(e.x - c.x1) < Math.abs(b.x - c.x1) ? e : b).h : heads.reduce((b, h) => close(h, c) < close(b, c) ? h : b);
+      if (Y.includes(h)) year.add(c);
     }
   }
   return { loose, year, n: page.n, width: page.width, height: page.height, source: page.source, rows, cells, stacked };
@@ -144,7 +152,7 @@ function closer(pg, above, below, up) {
   let base = up.base;
   for (;;) {
     const prev = pg.rows.filter(r => r.base < base - 2).at(-1);
-    if (!prev || base - prev.base > above + 1.5) return !pg.rows.find(r => r.base === base)?.cells.some(c => c.num);
+    if (!prev || base - prev.base > above + 1.5) return !pg.rows.find(r => r.base === base)?.cells.every(c => !isLabel(c));
     base = prev.base;
   }
 }

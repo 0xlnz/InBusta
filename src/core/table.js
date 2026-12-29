@@ -42,7 +42,9 @@ function headerAt(pg, i) {
           const key = c.key.slice(c.words[k].at, c.words[e]?.at ?? c.key.length), role = GENERIC.test(key) && !short(c) ? null : roleOf(key);
           if (role) { add(role, key, c.words[k].x0, c.words[e - 1].x1); k = e; done = true; break; }
         }
-        if (!done) { add('other', c.key.slice(c.words[k].at, c.words[k + 1]?.at ?? c.key.length), c.words[k].x0, c.words[k].x1); k++; }
+        const unit = !done && k && cols.at(-1).role !== 'other' && /^(?:EURO?|LORD[OIE])$/.test(c.key.slice(c.words[k].at, c.words[k + 1]?.at ?? c.key.length));
+        if (unit) cols.at(-1).x1 = c.words[k++].x1; // "DARE EURO": una colonna sola
+        else if (!done) { add('other', c.key.slice(c.words[k].at, c.words[k + 1]?.at ?? c.key.length), c.words[k].x0, c.words[k].x1); k++; }
       }
     }
   };

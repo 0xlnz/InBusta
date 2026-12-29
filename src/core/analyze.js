@@ -29,7 +29,7 @@ export function analyze(rawPages) {
     const period = readPeriod([pg]), t = readTotals([pg]), tabs = readTables(pg), own = t.netto?.v > 0 && tabs.length > 0, text = pg.rows.map(r => r.cells.map(c => c.text).join(' ')).join('\n').toUpperCase(), who = readPeople([pg]).person;
     return { pg, period: period.month && period.score >= 4 ? period : null, closes: t.closes, netto: t.netto?.v, comp: t.competenze?.v, own, who,
       // le righe della pagina danno da sole il suo netto: è un cedolino intero
-      full: own && ['zone', 'right', 'center'].some(s => { const l = toItems(tabs, s), a = sideSum(l, 'comp'), b = sideSum(l, 'tratt'); return a > 0 && b !== 0 && near(a - b, t.netto.v); }),
+      full: own && !/\bRIPORTO\b/.test(text) && ['zone', 'right', 'center'].some(s => { const l = toItems(tabs, s), a = sideSum(l, 'comp'), b = sideSum(l, 'tratt'); return a > 0 && b !== 0 && near(a - b, t.netto.v); }),
       carry: /\bRIPORT[OI]\b|A RIPORTARE|(?<!COME )\bSEGUE\b|\bPAG(?:INA|\.)?\s*\d+\s*(?:DI|\/)\s*[2-9]\b/.test(text), months: [...new Set(text.match(/(?:GENNAIO|FEBBRAIO|MARZO|APRILE|MAGGIO|GIUGNO|LUGLIO|AGOSTO|SETTEMBRE|OTTOBRE|NOVEMBRE|DICEMBRE)\s+20\d\d|\b(?:0[1-9]|1[0-2])[/.-]20\d\d/g))] };
   });
   const within = (a, b) => a.every(m => b.includes(m));
@@ -40,9 +40,11 @@ export function analyze(rawPages) {
     // stessa pagina stampata due volte: vale una volta sola
     const amounts = pg => pg.cells.filter(c => c.num?.dec === 2).map(c => c.text).join(' ');
     if (g?.closes && h.closes && !differs && (within(g.months, h.months) || within(h.months, g.months)) && amounts(g.pages.at(-1)) === amounts(h.pg)) continue;
-    // due pagine con tabella e netto propri sono due cedolini, anche se il mese è lo stesso
     const others = g?.who.cf && h.who.cf ? g.who.cf.v !== h.who.cf.v : !!(g?.who.nome && h.who.nome && g.who.nome.v !== h.who.nome.v);
-    const again = ((g?.closes && h.closes) || (g?.full && h.full) || (g?.own && h.own && (others || !(g.carry || h.carry)))) && (g.netto !== h.netto || g.comp !== h.comp);
+    // stessa tabella e stesso netto, ma i totali sono stampati su una sola delle due copie: si tiene quella
+    if (g?.full && h.full && g.pages.length === 1 && !differs && !others && g.netto === h.netto && g.closes !== h.closes) { if (h.closes) Object.assign(g, { ...h, pages: [h.pg], period: h.period ?? g.period }); continue; }
+    // due pagine con tabella e netto propri sono due cedolini, anche se il mese è lo stesso
+    const again = ((g?.closes && h.closes) || (g?.full && h.full) || (g?.own && h.own && (others || !(g.carry || h.carry)))) && (g.netto !== h.netto || (g.comp ?? h.comp) !== (h.comp ?? g.comp));
     if (!g || differs || again) groups.push({ pages: [h.pg], period: h.period, closes: h.closes, own: h.own, full: h.full, netto: h.netto, comp: h.comp, who: h.who, carry: h.carry, months: h.months });
     else { g.pages.push(h.pg); g.period ??= h.period; if (h.closes || (h.own && !g.closes)) Object.assign(g, { closes: h.closes, own: h.own, netto: h.netto, comp: h.comp }); }
   }
@@ -127,7 +129,7 @@ function readOne(pages, text, index) {
 function postNet(t, items) {
   const f = t.postNetto, diff = round2(f.v - t.netto.v), P = f.parts;
   // netto diviso fra due conti: la somma dei versamenti è il netto, non c'è niente da togliere
-  const pay = P.filter(p => !/ACCONT|ANTICIP|TRATT|RECUP|RIMB|PRESTIT|CESSION|PIGN|RITENUT/.test(keyOf(p.label)) && /BANCA|IBAN|BONIFIC|CONTO|CONTANT|ACCREDIT|ASSEGNOCIRC|ASSEGNOBANC|^CC/.test(keyOf(p.label)));
+  const pay = P.filter(p => !/GIA(?:CORRISP|EROGAT|PAGAT|VERSAT|ACCREDIT|LIQUIDAT|EFFETTUAT|CONSEGNAT)|ACCONT|ANTICIP|TRATT|RECUP|RIMB|PRESTIT|CESSION|PIGN|RITENUT/.test(keyOf(p.label)) && /BANCA|IBAN|BONIFIC|CONTO|CONTANT|ACCREDIT|ASSEGNOCIRC|ASSEGNOBANC|^CC/.test(keyOf(p.label)));
   if (diff < 0 && pay.length && near(sum(pay, p => Math.abs(p.v)) + f.v, t.netto.v)) return [];
   if (Math.abs(diff) < 1) { t.arr = round2((t.arr || 0) + diff); t.netto = { v: f.v, how: 'letto', ref: f.ref, ok: true }; return []; }
   // segni possibili di ogni riga: certi se l'etichetta dice trattenuta o rimborso, altrimenti nessuno
@@ -136,7 +138,8 @@ function postNet(t, items) {
     if (pay.includes(p)) return [];
     if (/^ARR/.test(n)) return [1, -1];
     if (/^ANTICIP/.test(n)) return [-1, 1];
-    if (/TRATT(?!AMENTO|INTEGR)|RECUP|RITENUT|ACCONT|CESSION|PIGNOR|PRESTIT|SINDACA|DEBITO|QUINTO|FINANZIAM|CRAL|GIA(?:CORRISP|EROGAT|PAGAT|VERSAT)/.test(n)) return [-1];
+    if (/^RIMB/.test(n) && !/PRESTIT|FINANZ|ANTICIP|ACCONT/.test(n)) return [1];
+    if (/TRATT(?!AMENTO|INTEGR)|RECUP|RITENUT|ACCONT|CESSION|PIGNOR|PRESTIT|SINDACA|DEBITO|QUINTO|FINANZIAM|CRAL|GIA(?:CORRISP|EROGAT|PAGAT|VERSAT|ACCREDIT|LIQUIDAT|EFFETTUAT|CONSEGNAT)/.test(n)) return [-1];
     if (/RIMB|CREDITO|INTEGRAT|INTEGRAZ|BONUS|PREMIO|730/.test(n) || CATEGORIES[c]?.side === 'comp') return [1];
     return /^(?:trattenute|imposte|contributi|previdenza)/.test(c) && c !== 'trattenute.varie' ? [-1] : [];
   };

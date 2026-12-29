@@ -101,20 +101,24 @@ function finalNet(best, N) {
 const PROGR = /PROG(?!ETT|RAMM)|ANNUAL|ANNUI|ANNUO|ANNO(?!TAZ)|DAINIZIO|\bAP\b|\bAC\b/;
 /** Il valore sta in una zona "progressivi"? Guarda la riga dell'etichetta e quella sopra. */
 const TITLE = /PROGRESSIV|^(?:DATI|VALORI|TOTALI|IMPORTI|IMPONIBILI|RIEPILOGO)*PROGR(?!AMM)|DAINIZIOANNO|^ANNOINCORSO$|^VALORIANNU|^DATIANNU/;
-const isTitle = c => isLabel(c) && TITLE.test(c.key) && !/IMP(?!ONIBILI|ORTI)|IRPEF|TFR|INPS|DETR/.test(c.key);
+/** Un campo con un valore suo (GIORNI PROGRESSIVI 90) non è un titolo; un anno o una data accanto non contano. */
+const ownValue = (pg, c) => { const n = pg.cells.filter(o => o.x0 >= c.x1 - 1 && Math.abs(o.base - c.base) < 0.6 * c.fs).sort((a, b) => a.x0 - b.x0)[0]; return !!n && !isLabel(n) && /\d/.test(n.text) && !/\/|^(?:19|20)\d\d$/.test(n.text); };
+const isTitle = (pg, c) => isLabel(c) && TITLE.test(c.key) && !/IMP(?!ONIBILI|ORTI)|IRPEF|TFR|INPS|DETR|PROGRESSIVO\d|^N(?:UMERO|R)?PROGRESSIV/.test(c.key) && !ownValue(pg, c);
+const OTHER = /(?:MESE|MENSIL[EI]|CORRENTE)$|^(?:TFR|DATI|SITUAZIONE|RIEPILOGO|TRATTAMENTOFINE)/;
 function inProgress(pg, L, deep = false) {
   if (PROGR.test(L.head + '|' + L.tail) || /^PR(?=IMP|IRPEF|DETR)/.test(L.cell.key)) return true;
   const same = (a, b) => Math.abs(a.base - b.base) < 0.6 * L.fs;
   // riga che comincia con PROGRESSIVI: vale fino in fondo, o fino al prossimo titolo
-  if (pg.cells.some(c => isTitle(c) && same(c, L) && c.x0 < L.x0 && !pg.cells.some(o => isLabel(o) && same(o, L) && o.x0 > c.x0 && o.x0 < L.x0 && /MESE$|MENSIL/.test(o.key)))) return true;
+  if (pg.cells.some(c => isTitle(pg, c) && same(c, L) && c.x0 < L.x0 && !pg.cells.some(o => isLabel(o) && same(o, L) && o.x0 > c.x0 && o.x0 < L.x0 && /MESE$|MENSIL/.test(o.key)))) return true;
   // titolo sopra: si risale il riquadro riga per riga, finché le etichette restano incolonnate
   const x = L.cell.x0;
   let base = L.base;
   for (let n = 0; n < (deep ? 14 : 1); n++) {
     const above = pg.cells.filter(c => c.base < base - 0.6 * L.fs && base - c.base < 2.4 * L.fs && isLabel(c));
-    if (above.some(c => isTitle(c) && c.x0 <= x + 2 && !above.some(o => o !== c && same(o, c) && o.x0 > c.x0 && o.x0 <= x + 2))) return true;
+    const stop = above.find(c => Math.abs(c.x0 - x) < 4 && OTHER.test(c.key) && !isTitle(pg, c) && !ownValue(pg, c));
+    if (above.some(c => isTitle(pg, c) && !(stop?.base > c.base) && c.x0 <= x + 2 && !above.some(o => o !== c && same(o, c) && o.x0 > c.x0 && o.x0 <= x + 2))) return true;
     const up = above.filter(c => Math.abs(c.x0 - x) < 4).sort((p, q) => q.base - p.base)[0];
-    if (!up) break;
+    if (!up || stop) break;
     base = up.base;
   }
   return false;
@@ -194,7 +198,8 @@ export function readTfr(pages, items, bases, comp) {
   const thin = comp < 800 || items.some(i => /maternita|malattia|infortunio|assenza|ammortizzatori/.test(i.cat));
   const month = l => l.filter(x => !x.prog), cap = (l, max) => month(l).filter(x => !(comp > 0 && x.v > max));
   let U = cap(utile, 1.5 * comp + 1000), Q = cap(quota, 0.12 * comp + 60);
-  if (thin && !U.length && !Q.length) for (const u of month(utile)) for (const q of month(quota)) if (!U.length && u.v < 6000 && q.v / u.v > 0.066 && q.v / u.v < 0.0755) { U = [u]; Q = [q]; }
+  let found = false;
+  if (thin && (!U.length || !Q.length)) for (const u of month(utile)) for (const q of month(quota)) if (!found && u.v < 6000 && q.v / u.v > 0.066 && q.v / u.v < 0.0755) { U = [u]; Q = [q]; found = true; }
   utile.splice(0, utile.length, ...U); quota.splice(0, quota.length, ...Q);
   if (utile[0]) out.utile = clean(utile[0]);
   const rate = q => utile.find(u => { const r = q.v / u.v; return r > 0.066 && r < 0.0755; });
@@ -335,7 +340,7 @@ export function readPeriod(pages) {
       const txt = c.text.toUpperCase();
       const near = pg.cells.filter(o => isLabel(o) && ((Math.abs(o.base - c.base) < 0.6 * c.fs && o.x1 <= c.x0 + 1 && c.x0 - o.x1 < 70) || (o.base < c.base && c.base - o.base < Math.max(24, 2.6 * c.fs) && o.x0 < c.x1 && o.x1 > c.x0 - 20)));
       const ctx = near.map(o => o.key).join('|');
-      const bad = /PAGAMENT|PAGAT[OAEI]|EMESS|CONSEGN|(?<!MESE|PERIODO)LIQUIDAT|PRESENZ|VARIABIL|STRAORD|BONIFIC|ACCREDIT|EMISSION|ASSUN|NASC|SCATT|SCAD|CESSAZ|VALUTA|STAMPA|ARRETR|CONGUAG|ANZIAN|FINERAPP|CONV/.test(ctx + '|' + c.key.replace(/^PERIODO|^MESE/, ''));
+      const bad = (/PRESENZ|VARIABIL|STRAORD/.test(ctx + c.key) && !/PAGA|RETRIBUZ|CEDOLIN|BUSTA|LIBROUNICO/.test(c.key)) || /PAGAMENT|PAGATO|BONIFIC|ACCREDIT|EMISSION|ASSUN|NASC|SCATT|SCAD|CESSAZ|VALUTA|STAMPA|ARRETR|CONGUAG|ANZIAN|FINERAPP|CONV/.test(ctx + '|' + c.key.replace(/^PERIODO|^MESE/, ''));
       const lab = labels.some(L => L.cell === c || near.includes(L.cell)), voce = c.base > pg.height * 0.2 && row.cells.some(o => o.num?.dec === 2 && o.x0 > c.x1);
       const push = (month, year, m, extra = 0) => {
         if (year !== null && (year < 1990 || year > 2099)) return;
@@ -347,7 +352,7 @@ export function readPeriod(pages) {
       for (const m of txt.matchAll(new RegExp(`(?<![A-Z])(${MRE})[A-Z]{0,0}\\.?\\s*[-/' ]?\\s*(\\d{4}|\\d{2})(?!\\d|[,.]\\d)`, 'g'))) {
         const idx = MONTHS.findIndex(x => x.startsWith(m[1].slice(0, 3)));
         // "13 aprile 2026" è una data, non un periodo (ma "dal 1 al 31 marzo 2026" lo è)
-        const pre = txt.slice(0, m.index), day = /(?<![\d.,/])\d{1,2}[°º]?\s*$/.test(pre) && !/\bAL\s*\d{1,2}\s*$|(?:\bN[RO]?\.?|N[°º]\.?|NUM\w*\.?|#)\s*\d{1,2}\s*$|^(?:CEDOLINO|BUSTA(?: PAGA)?|PERIODO|MESE)(?: PAGA| DI PAGA)?\s*:?\s*(?:\d{1,2}\s*[-–/]\s*)?\d{1,2}\s*$/.test(pre);
+        const pre = txt.slice(0, m.index), day = !/\b0?1\s*[-–/]\s*(?:28|29|30|31)\s*$/.test(pre) && /(?<![\d.,/])\d{1,2}[°º]?\s*$/.test(pre) && !/\bAL\s*\d{1,2}\s*$|(?:\bN[RO]?\.?|N[°º]\.?|NUM\w*\.?|#)\s*\d{1,2}\s*$|^(?:CEDOLINO|BUSTA(?: PAGA)?|PERIODO|MESE)(?: (?:DI )?(?:PAGA|RETRIBUZIONE|COMPETENZA|RIFERIMENTO))?\s*:?\s*(?:\d{1,2}\s*[-–/]\s*)?\d{1,2}\s*$/.test(pre);
         push(idx + 1, m[2].length === 2 ? 2000 + +m[2] : +m[2], m[0], (m[1].length > 4 || m[1] === 'MAGGIO' ? 2 : 0) - (day ? 9 : 0));
       }
       for (const m of txt.matchAll(/(?<![\d/.,-])(0?[1-9]|1[0-4])\s?[/.-]\s?((?:19|20)\d{2})(?![\d,])/g)) {
