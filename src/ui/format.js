@@ -33,9 +33,19 @@ export function parseNum(s) {
 }
 
 const KIND = { tredicesima: 'Tredicesima', quattordicesima: 'Quattordicesima', aggiuntivo: 'Cedolino aggiuntivo' };
-export const periodLabel = p => p?.period?.label || (p?.period?.month ? `${MESI[p.period.month - 1]} ${p.period.year ?? ''}`.trim() : 'Mese non trovato');
+// Un cedolino fatto solo di tredicesima (o quattordicesima) si chiama così anche se il gestionale non lo dichiara.
+export function kindOf(p) {
+  const k = p?.period?.kind;
+  if (k && k !== 'aggiuntivo') return k;
+  const comp = (p?.items ?? []).filter(i => i.side === 'comp' && i.amount > 0);
+  for (const m of ['tredicesima', 'quattordicesima']) if (k && comp.length && comp.every(i => i.cat === `mensilita.${m}`)) return m;
+  return k ?? 'mensile';
+}
+export const periodLabel = p => baseLabel(p, kindOf(p));
+const baseLabel = (p, kind) => (/^(tredic|quattordic)/.test(kind) ? `${KIND[kind]} ${p.period?.year ?? ''}`.trim() : kind === 'aggiuntivo' ? `${plainLabel(p)}, aggiuntivo` : plainLabel(p));
+const plainLabel = p => p?.period?.label || (p?.period?.month ? `${MESI[p.period.month - 1]} ${p.period.year ?? ''}`.trim() : 'Mese non trovato');
 export const periodShort = p => {
-  const { month, year, kind } = p?.period ?? {};
+  const { month, year } = p?.period ?? {}, kind = kindOf(p);
   if (KIND[kind]) return `${kind === 'aggiuntivo' ? 'Agg.' : kind === 'tredicesima' ? '13ª' : '14ª'} ${year ?? ''}`.trim();
   return month ? `${MESI[month - 1].slice(0, 3)} ${year ?? ''}`.trim() : '?';
 };

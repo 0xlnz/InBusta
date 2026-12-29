@@ -39,12 +39,13 @@
     "comp": {
      "base": 2856.4,
      "straordinari": 78.11,
-     "indennita": 92.5
+     "indennita": 92.5,
+     "altro": 0.13
     },
     "tratt": {
      "contributi": 295.33,
      "imposte": 605.78,
-     "trattenute": 21.4
+     "trattenute": 22.03
     },
     "irpef": 527.82,
     "addizionali": 77.96,

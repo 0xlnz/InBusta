@@ -10,7 +10,7 @@
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme=light]) {
   color-scheme: dark;
-  --band: #4d390c; --on-band: #fff5da; --band-soft: #e6d3a0; --band-line: #fff5da38;
+  --band: #63450a; --on-band: #fff5da; --band-soft: #e6d3a0; --band-line: #fff5da38;
   --ground: #14120d; --paper: #1d1b17; --ink: #f3efe4; --muted: #b5ae9d; --rule: #38342b; --soft: #211e18; --field: #2b2411;
   --link: #93a6ff; --alert: #ff8368; --btn: #f7c53b; --on-btn: #1a1814; --shade: 0 1px 2px #0006, 0 12px 34px #0007;
   --netto: #5f7cf5; --inps: #e76624; --prev: #00a888; --tax: #d28e05; --strao: #e24d8b; --premi: #0aac23; --altro: #857f70; --lordo: #c9c2b0; --day: #3a321c;
@@ -18,7 +18,7 @@
 } }
 :root[data-theme=dark] {
   color-scheme: dark;
-  --band: #4d390c; --on-band: #fff5da; --band-soft: #e6d3a0; --band-line: #fff5da38;
+  --band: #63450a; --on-band: #fff5da; --band-soft: #e6d3a0; --band-line: #fff5da38;
   --ground: #14120d; --paper: #1d1b17; --ink: #f3efe4; --muted: #b5ae9d; --rule: #38342b; --soft: #211e18; --field: #2b2411;
   --link: #93a6ff; --alert: #ff8368; --btn: #f7c53b; --on-btn: #1a1814; --shade: 0 1px 2px #0006, 0 12px 34px #0007;
   --netto: #5f7cf5; --inps: #e76624; --prev: #00a888; --tax: #d28e05; --strao: #e24d8b; --premi: #0aac23; --altro: #857f70; --lordo: #c9c2b0; --day: #3a321c;
@@ -120,14 +120,16 @@ button.part .tab { color: var(--link); text-decoration: underline dotted; text-u
 .tab { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .fix { border-top: 1px solid var(--rule); padding-top: 16px; } .fix label { font-weight: 600; } .fix-row { display: flex; gap: 10px; margin-top: 8px; } .fix-row input { max-width: 200px; }
 
-.discreta .sens, .discreta .sens-n { filter: blur(.42em); user-select: none; }
-.discreta input.sens:focus, .discreta textarea.sens:focus { filter: none; }
+.discreta .sens-n, .discreta svg .sens { filter: blur(8px); user-select: none; }
+.discreta :is(span, b, p, dd, td, input, textarea).sens { color: transparent; background: color-mix(in srgb, var(--ink) 20%, var(--paper)); border-radius: 5px; user-select: none; text-decoration: none !important; }
+.discreta :is(.start-band, .band) .sens { background: color-mix(in srgb, var(--on-band) 28%, var(--band)); } .discreta .band .window .sens { background: color-mix(in srgb, var(--ink) 20%, var(--paper)); }
+.discreta :is(input, textarea).sens:focus { color: var(--ink); background: var(--paper); }
 .discreta .mat { filter: blur(9px); }
 
 @media (max-width: 860px) {
   .top .wrap { flex-wrap: wrap; gap: 0 16px; padding-top: 6px; }
   .toggle { margin-left: auto; }
-  body.loaded .views { order: 3; width: 100%; margin: 0 -20px; width: calc(100% + 40px); padding-inline: 20px; overflow-x: auto; scrollbar-width: none; gap: 22px; }
+  body.loaded .views { order: 3; width: 100%; margin: 0; width: 100%; overflow-x: auto; scrollbar-width: none; gap: 22px; }
   .foot .wrap { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {

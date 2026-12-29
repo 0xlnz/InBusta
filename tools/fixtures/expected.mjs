@@ -8,9 +8,12 @@ export function expectedDoc(s, out) {
   const tratt = g('tratt'), arr = s.rows.find((r) => r.group === 'arr')?.amount;
   // L'arrotondamento del mese precedente e' una voce: il contratto non dice in quale gruppo cade.
   if (arr) tratt.trattenute = [tratt.trattenute ?? 0, sum([tratt.trattenute ?? 0, arr])];
+  // Arrotondamenti sommati dentro i totali (Hornet): il parser li mostra come voci, uno per colonna.
+  const comp = g('comp');
+  if (s.arr === 'dentro') { if (s.arrAtt) comp.altro = sum([comp.altro ?? 0, s.arrAtt]); if (s.arrPrec) tratt.trattenute = sum([tratt.trattenute ?? 0, s.arrPrec]); }
   const st = s.rows.filter((r) => r.group === 'straordinari');
   const buckets = {
-    comp: g('comp'), tratt, irpef: T((r) => ['irpef', 'cong'].includes(r.sec) && r.side === 'tratt'), addizionali: T((r) => r.sec === 'add'), sostitutiva: T((r) => r.sec === 'sost'), inps: T((r) => r.sec === 'inps'),
+    comp, tratt, irpef: T((r) => ['irpef', 'cong'].includes(r.sec) && r.side === 'tratt'), addizionali: T((r) => r.sec === 'add'), sostitutiva: T((r) => r.sec === 'sost'), inps: T((r) => r.sec === 'inps'),
     straordinariOre: sum(st.filter((r) => r.ore), (r) => r.qty) || null, straordinariEuro: T((r) => r.group === 'straordinari'),
     trasferteEsenti: T((r) => r.group === 'trasferte' && r.esente), trasferteImponibili: T((r) => r.group === 'trasferte' && !r.esente), unexplainedComp: 0, unexplainedTratt: 0,
   };

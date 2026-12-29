@@ -306,6 +306,9 @@ function nameMatches(words, cf) {
 const up = s => s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
 const DATE = /\b(\d{1,2}[/.-]\d{1,2}[/.-](?:\d{4}|\d{2}))\b/;
 
+// Un livello ha una cifra, è una sigla di 1-3 lettere (C, CS, DIR) o una parola nota: non l'etichetta della cella accanto.
+const looksLevel = t => { t = t.trim(); return !/^(?:NO|S[IÌ])$/i.test(t) && (/\d/.test(t) || /^[A-Z]{1,3}$/.test(t) || /^(?:DIRIG|QUADR|UNICO|[A-Z][ -]?SUPER)/i.test(t)); };
+const CELL_LABEL = /^(?:TIPO|DATA|SETTIMANE|GIORNI|ORE|DECORRENZA|SCADENZA|PAGA|CODICE|MATRICOLA)\b/i;
 export function readPeople(pages) {
   const person = {}, company = {};
   const cfs = [];
@@ -352,11 +355,11 @@ export function readPeople(pages) {
   if (!person.cf && cfs.length) { const c = cfs.at(-1); person.cf = { v: c.v, ref: refOf(c.c) }; }
   const set = (k, x) => { if (x) person[k] = strip(x); };
   const label = t => /^(?:LIVELLO|QUALIFICA|MATRICOLA|DATA|CODICE|CONTRATTO|REPARTO|CENTRO|SCATT)/i.test(t);
-  const lvl = text(/LIVELLO|LIV|INQUADRAMENTO|DESCRLIVELLO/, t => t.length <= 22 && !label(t) && !parseableAmount(t)); set('livello', lvl);
-  const q = text(/DESCRIZIONEQUALIFICA|QUALIFICA|MANSIONE/, t => /[A-Za-z]{4}/.test(t) && !label(t)); set('qualifica', q);
+  const lvl = text(/LIVELLO|LIV|INQUADRAMENTO|DESCRLIVELLO/, t => t.length <= 22 && !label(t) && !parseableAmount(t) && !DATE.test(t) && looksLevel(t)); set('livello', lvl);
+  const q = text(/DESCRIZIONEQUALIFICA|QUALIFICA|MANSIONE/, t => /[A-Za-z]{4}/.test(t) && !label(t) && !CELL_LABEL.test(t)); set('qualifica', q);
   if (!person.livello && person.qualifica) { const m = /^(.*?)\s+(\d+[°^]?\s*(?:LIV\w*|SUPER)|LIV\w*\.?\s*\w{1,3})$/i.exec(person.qualifica.v); if (m) { person.livello = { v: m[2], ref: person.qualifica.ref }; person.qualifica = { v: m[1], ref: person.qualifica.ref }; } }
   if (person.livello) person.livello.v = person.livello.v.replace(/\s*(?:LIVELLO|LIV\.?)\s*/i, '').trim() || person.livello.v;
-  set('ccnl', text(/CCNL(?:APPLICATO)?|CONTRATTO(?:DILAVORO|APPLICATO|COLLETTIVO)?/, t => /[A-Za-z]{4}/.test(t) && !label(t)));
+  set('ccnl', text(/CCNL(?:APPLICATO)?|CONTRATTO(?:DILAVORO|APPLICATO|COLLETTIVO)?/, t => /[A-Za-z]{4}/.test(t) && !label(t) && !CELL_LABEL.test(t)));
   set('matricola', text(/MATRICOLA|MATR|CODICEDIPENDENTE|CODDIP|CODDIPENDENTE/, t => /^\d{1,10}$|^[A-Z]{0,3}\d{2,10}$/.test(t)));
   for (const pg of pages) {
     if (person.assunzione) break;

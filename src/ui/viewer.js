@@ -45,8 +45,8 @@ export function openSheet(o, back) {
   }
   if (o.parts?.length) {
     body.append(h('ul.parts', null, o.parts.map(p => h('li', null, p.val?.ref
-      ? h('button.part', { type: 'button', onclick: () => openSheet({ ...p, src: o.src }, o) }, h('span', { text: p.label }), h('span.sens.tab', { text: fmt(p.val.v) }))
-      : h('div.part', null, h('span', { text: p.label }), h('span.sens.tab', { text: fmt(p.val.v) }))))));
+      ? h('button.part', { type: 'button', onclick: () => openSheet({ ...p, src: o.src }, o) }, h('span', { text: p.label }), h('span.sens.tab', { num: fmt(p.val.v) }))
+      : h('div.part', null, h('span', { text: p.label }), h('span.sens.tab', { num: fmt(p.val.v) }))))));
   }
   if (v?.ref) {
     const zoom = h('button.quiet', { type: 'button', onclick: () => { zoomed = !zoomed; zoom.textContent = zoomed ? 'Pagina intera' : 'Ingrandisci'; draw(stage, o.src, v.ref, zoomed); } }, 'Pagina intera');

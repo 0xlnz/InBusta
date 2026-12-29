@@ -100,14 +100,14 @@ export function waterfall({ rows, label, horizontal = false, format = eur0 }) {
     const lowest = Math.min(...vals), highest = Math.max(...vals);
     const zoom = rows.some(r => r.base !== undefined);
     const lo = zoom ? lowest : Math.min(0, lowest), hi = highest;
-    const rowTip = b => [{ label: b.label, value: b.kind === 'total' ? eur(b.value) : signed(b.value), color: b.color }];
+    const rowTip = b => [{ label: b.note ? `${b.label}, ${b.note}` : b.label, value: b.kind === 'total' ? eur(b.value) : signed(b.value), color: b.color }];
     if (!horizontal && w >= 640) {
       const H = 340, top = 30, bot = 54, n = bars.length, slot = w / n, bw = Math.min(64, slot * .56);
       const y = v => top + (hi - v) / (hi - lo || 1) * (H - top - bot);
       const root = svg(w, H, label, s('line', { x1: 0, x2: w, y1: y(Math.max(lo, 0)), y2: y(Math.max(lo, 0)), class: 'axis' }));
       bars.forEach((b, i) => {
         const x = i * slot + (slot - bw) / 2, y0 = y(Math.max(b.from, b.to)), hh = Math.max(2, Math.abs(y(b.from) - y(b.to)));
-        if (i < n - 1) root.append(s('line', { x1: x + bw + 2, x2: (i + 1) * slot + (slot - bw) / 2 - 2, y1: y(b.to), y2: y(b.to), class: 'link' }));
+        if (i < n - 1) root.append(s('line', { x1: x + bw + 2, x2: (i + 1) * slot + (slot - bw) / 2 - 2, y1: y(b.to), y2: y(b.to), class: 'joint' }));
         root.append(hot(bar(x, y0, bw, hh, b.to >= b.from ? 'up' : 'down', { class: 'mark ' + b.color }), `${b.label}: ${rowTip(b)[0].value}`, rowTip(b)));
         root.append(T(x + bw / 2, y0 - 9, b.kind === 'total' ? format(b.value) : (b.value > 0 ? '+' : '') + format(b.value), { class: 't-value sens', 'text-anchor': 'middle' }));
         const words = b.label.split(' '), lines = ['']; const max = Math.max(9, slot / 7.6);
@@ -116,15 +116,17 @@ export function waterfall({ rows, label, horizontal = false, format = eur0 }) {
       });
       return root;
     }
-    const wide = w >= 560, rowH = wide ? 40 : 56, H = bars.length * rowH + 4, lx = wide ? Math.min(230, w * .3) : 0, vx = 104;
+    const wide = w >= 560, rowH = wide ? (rows.some(r => r.note) ? 46 : 40) : 56, H = bars.length * rowH + 4, lx = wide ? Math.min(230, w * .3) : 0, vx = 104;
     const x = v => lx + (v - lo) / (hi - lo || 1) * (w - lx - vx);
     const root = svg(w, H, label);
     bars.forEach((b, i) => {
       const y0 = i * rowH, by = wide ? y0 + 10 : y0 + 26, x0 = x(Math.min(b.from, b.to)), bw = Math.max(2, x(Math.max(b.from, b.to)) - x0);
-      if (i < bars.length - 1) root.append(s('line', { x1: x(b.to), x2: x(b.to), y1: by + 22, y2: by + rowH - 2, class: 'link' }));
+      if (i < bars.length - 1) root.append(s('line', { x1: x(b.to), x2: x(b.to), y1: by + 22, y2: by + rowH - 2, class: 'joint' }));
       const hit = s('g', null, s('rect', { x: 0, y: y0, width: w, height: rowH, class: 'hit' }), bar(x0, by, bw, 20, b.to >= b.from ? 'right' : 'left', { class: 'mark ' + b.color }));
       root.append(hot(hit, `${b.label}: ${rowTip(b)[0].value}`, rowTip(b)));
-      root.append(T(0, wide ? by + 15 : y0 + 17, b.label, { class: b.kind === 'total' ? 't-label t-strong' : 't-label' }));
+      const cap = Math.floor((wide ? lx - 14 : w) / 7.4), name = b.label.length > cap ? b.label.slice(0, cap - 1).trimEnd() + '…' : b.label;
+      root.append(T(0, wide ? by + (b.note ? 8 : 15) : y0 + 17, name, { class: b.kind === 'total' ? 't-label t-strong' : 't-label' }));
+      if (b.note && wide) root.append(T(0, by + 25, b.note, { class: 't-tick' }));
       root.append(T(wide ? w : w, wide ? by + 15 : by + 15, b.kind === 'total' ? format(b.value) : (b.value > 0 ? '+' : '') + format(b.value), { class: 't-value t-num sens', 'text-anchor': 'end' }));
     });
     return root;
@@ -142,7 +144,7 @@ export function columns({ rows, series, label, format = eur0, unit = eur, height
     rows.forEach((r, i) => {
       const x = left + i * slot + (slot - bw) / 2; let acc = 0;
       const g = s('g', null, s('rect', { x: left + i * slot, y: 0, width: slot, height: H, class: 'hit' }));
-      const live = series.filter(k => (r[k.key] ?? 0) > 0);
+      const live = series.filter(k => (r[k.key] ?? 0) / hi * (H - top - bot) >= 1);
       live.forEach((k, j) => {
         const v = r[k.key], y1 = y(acc + v), hh = Math.max(1, y(acc) - y1 - (j ? 2 : 0));
         g.append(j === live.length - 1 ? bar(x, y1, bw, hh, 'up', { class: 'mark ' + k.color }) : s('rect', { x, y: y1, width: bw, height: hh, class: 'mark ' + k.color }));
@@ -161,14 +163,14 @@ export function columns({ rows, series, label, format = eur0, unit = eur, height
 export function lines({ rows, series, label, format = eur0, unit = eur, height = 260, zero = false, names = true }) {
   return chart('lines', w => {
     const wideNames = names && series.length > 1 && w >= 420;
-    const top = 28, bot = 28, left = 58, right = wideNames ? 92 : 30, H = height;
+    const top = 28, bot = 28, left = 58, right = wideNames ? 104 : 30, H = height;
     const all = rows.flatMap(r => series.map(k => r[k.key])).filter(isNum), mx = Math.max(...all), mn = zero ? 0 : Math.min(...all);
     const st = step(mx - (zero ? 0 : mn * .8) || 1, 3), lo = zero ? 0 : Math.max(0, Math.floor(mn * .92 / st) * st), hi = Math.ceil(mx * 1.02 / st) * st;
     const X = i => left + (rows.length < 2 ? .5 : i / (rows.length - 1)) * (w - left - right), Y = v => top + (hi - v) / (hi - lo || 1) * (H - top - bot);
     const root = svg(w, H, label);
     for (let v = lo; v <= hi + 1e-6; v += st) root.append(s('line', { x1: left, x2: w - right + 8, y1: Y(v), y2: Y(v), class: v === lo ? 'axis' : 'grid' }), T(left - 10, Y(v) + 4, format(v).replace(/\s€/, ''), { class: 't-tick sens', 'text-anchor': 'end' }));
     const every = Math.max(1, Math.ceil(rows.length * 46 / (w - left - right)));
-    rows.forEach((r, i) => { if (i % every === 0 && (i === 0 || i === rows.length - 1 || rows.length - 1 - i >= every || rows.length <= 12)) root.append(T(X(i), H - 8, r.short, { class: 't-tick', 'text-anchor': 'middle' })); });
+    rows.forEach((r, i) => { if ((rows.length - 1 - i) % every === 0) root.append(T(X(i), H - 8, r.short, { class: 't-tick', 'text-anchor': 'middle' })); });
     for (const k of series) {
       const pts = rows.map((r, i) => (isNum(r[k.key]) ? [X(i), Y(r[k.key])] : null));
       let d = '', pen = false; for (const p of pts) { if (!p) { pen = false; continue; } d += (pen ? 'L' : 'M') + p.join(','); pen = true; }

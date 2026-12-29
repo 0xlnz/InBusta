@@ -315,7 +315,9 @@ export function recompute(doc) {
   const pick = (side, re) => sum(items.filter(i => i.side === side && re.test(i.cat)), i => i.amount);
   const { competenze: C, trattenute: T, netto: N } = doc.totals, arr = doc.totals.arrotondamento || 0;
   const straord = items.filter(i => i.side === 'comp' && i.group === 'straordinari');
-  const ore = straord.filter(i => i.unit !== 'giorni' && i.unit !== '%' && i.qty && (/^straordinari\.(straordinario|supplementare)$/.test(i.cat) || /STR(?:AORD|\b)/i.test(i.desc)));
+  // ore in più: straordinari e festivi lavorati, non le sole maggiorazioni su ore già pagate
+  const tariffa = items.find(i => i.cat === 'retribuzione.base' && i.unit === 'ore' && i.base)?.base ?? 0;
+  const ore = straord.filter(i => i.unit !== 'giorni' && i.unit !== '%' && i.qty && (/^straordinari\.(straordinario|supplementare)$/.test(i.cat) || /STR(?:AORD|\b)/i.test(i.desc) || (i.cat === 'straordinari.festivo' && !/MAGG/i.test(i.desc) && i.base && i.base > 0.8 * tariffa)));
   const sc = sum(Object.values(comp)), st = sum(Object.values(tratt));
   const buckets = {
     comp, tratt,

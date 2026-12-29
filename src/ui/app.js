@@ -135,7 +135,7 @@ function first(list, demo, last, added) {
 }
 async function openFiles(files, demo) {
   if (busy) return; busy = true;
-  await ready; clear(errBox); errBox.hidden = true; env.classList.add('working'); document.body.classList.add('busy');
+  await ready; clear(errBox); errBox.hidden = true; clear($('#avvisi')); $('#avvisi').hidden = true; env.classList.add('working'); document.body.classList.add('busy');
   const errors = []; let added = 0;
   const jobs = demo ? [null] : [...files];
   for (const [i, file] of jobs.entries()) {

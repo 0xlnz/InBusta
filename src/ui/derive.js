@@ -101,6 +101,10 @@ export function timeValue(p) {
     out.grossHour = round2((gross - ex) / ore);
     out.formula = `(${num2(net)}${ex ? ` − ${num2(ex)} di rimborsi esenti` : ''}) ÷ ${qty(ore)} ore pagate = ${eur(out.perHour)}`;
   }
+  if (!out.ore) {
+    const gg = (p.items ?? []).filter(i => i.side === 'comp' && ['base', 'assenze'].includes(i.group) && i.unit === 'giorni' && isNum(i.qty)).reduce((a, i) => a + i.qty, 0);
+    if (gg >= 5 && gg <= 31) Object.assign(out, { giorni: gg, perDay: round2((net - ex) / gg), grossDay: round2((gross - ex) / gg), formula: `(${num2(net)}${ex ? ` − ${num2(ex)} di rimborsi esenti` : ''}) ÷ ${qty(gg)} giorni pagati = ${eur(round2((net - ex) / gg))}` });
+  }
   const { month, year, kind } = p.period ?? {};
   const inps = Math.max(0, b.tratt?.contributi ?? 0), tax = Math.max(0, b.tratt?.imposte ?? 0);
   if (month && year && kind === 'mensile' && inps + tax > 0 && gross - ex > 0) {
@@ -109,7 +113,7 @@ export function timeValue(p) {
     out.month.free = Math.min(n, Math.floor(out.month.inps + out.month.tax) + 1);
     out.month.formula = `(${num2(inps)} contributi + ${num2(tax)} imposte) ÷ ${num2(base)} di competenze${ex ? ' senza rimborsi esenti' : ''} = ${pct(out.month.share)} × ${n} giorni = ${qty(Math.round((out.month.inps + out.month.tax) * 10) / 10)} giorni`;
   }
-  return out.ore || out.month ? out : null;
+  return out.ore || out.giorni || out.month ? out : null;
 }
 
 const FALLBACK = { 2023: [[15000, .23], [28000, .25], [50000, .35], [Infinity, .43]], 2024: [[28000, .23], [50000, .35], [Infinity, .43]], 2025: [[28000, .23], [50000, .35], [Infinity, .43]], 2026: [[28000, .23], [50000, .33], [Infinity, .43]] };
