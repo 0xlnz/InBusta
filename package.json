@@ -1,0 +1,13 @@
+{
+  "name": "in-busta",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Legge la busta paga italiana nel browser e la spiega voce per voce.",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "test": "node --test test/*.test.mjs",
+    "fixtures": "node tools/fixtures/generate.mjs"
+  }
+}
