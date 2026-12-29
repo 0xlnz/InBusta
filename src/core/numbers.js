@@ -8,7 +8,8 @@ const DEC = new RegExp(`^[€*%]*\\(?([-+]?)[€*%]*(${BODY}|),(\\d{1,6})([-+]?)
 
 /** Numero con parte decimale. null se il testo non è un numero di questo tipo. */
 export function parseDec(text) {
-  const t = String(text).replace(/[−–]/g, '-').replace(/\s/g, '');
+  let t = String(text).replace(/[−–]/g, '-').replace(/\s/g, '');
+  if (/\d['’]\d{3}/.test(t)) t = t.replace(/(\d)['’](?=\d{3}(?:\D|$))/g, '$1.'); // 2'500,00
   const m = DEC.exec(t);
   if (!m) return null;
   const [, s1, int, dec, s2, s3, unit] = m;

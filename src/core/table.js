@@ -5,8 +5,8 @@ import { round2 } from './numbers.js';
 
 const HEAD = [
   ['both', /COMPETENZE(?:O|E)?(?:RITENUTE|TRATTENUTE)|(?:RITENUTE|TRATTENUTE)COMPETENZE/],
-  ['comp', /COMPETENZE|SPETTANZE|IMPORTICOMPETENZE/],
-  ['tratt', /TRATTENUTE|RITENUTE/],
+  ['comp', /COMPETENZE|SPETTANZE|IMPORTICOMPETENZE|COMPENSI|EMOLUMENTI|RETRIBUZIONI|ASSEGNI|AVERE|(?:IMPORT[OI]|VOCI)?A(?:CREDITO|FAVORE)/],
+  ['tratt', /TRATTENUTE|RITENUTE|DARE|(?:IMPORT[OI]|VOCI)?ADEBITO/],
   ['amount', /IMPORTO|IMPORTI|TOTALEVOCE/],
   ['fig', /IMPORTIFIGURATI|FIGURATIV[OIE]|FIGURATI|STATISTICHE|STAT|NEUTR[AEO]|DATISTATISTICI/],
   ['base', /IMPORTOBASE|DATOBASE|IMPORTOUNITARIO|VALOREUNITARIO|VALUNIT\w*|BASE|IMPONIBILE|IMPONIB|TARIFFA|UNITARIO|PAGAORARIA|VALOREBASE|VALORE/],
@@ -65,10 +65,11 @@ const END = /^(?:TOTAL[EI]|TOT(?=[A-Z])|NETTO|PROGRESSIV|PROGR|RATEI|DATISTATIST
 const SECTION = [[/^(?:COMPETENZE(?:FISSE|ACCESSORIE|LORDE)?|SPETTANZE|VOCICOMPETENZE|ASSEGNI)$/, 'comp'], [/^(?:TRATTENUTE|RITENUTE|RITENUTE\w{4,30}|TRATTENUTE\w{4,30}|ALTRERITENUTE)$/, 'tratt'], [/^VOCINEUTRE|^VOCIFIGURATIVE|^DATISTATISTICI/, 'info']];
 
 /** Estrae le righe grezze: { code, desc, nums:[{v,dec,x0,x1,role}], ref, marks } */
-export function readTables(pg) {
+export function readTables(pg, prev = null) {
   const tables = [];
-  for (let i = 0; i < pg.rows.length; i++) {
-    const h = headerAt(pg, i);
+  const start = prev ? continues(pg, prev) : -1;
+  for (let i = Math.max(0, start); i < pg.rows.length; i++) {
+    const h = i === start ? { row: i - 1, last: i - 1, cols: prev.header.cols, base: pg.rows[i].base - pg.rows[i].fs, fs: pg.rows[i].fs, inherited: true } : headerAt(pg, i);
     if (!h) continue;
     const moneyCols = h.cols.filter(c => ['comp', 'tratt', 'both', 'amount'].includes(c.role));
     const firstNum = Math.min(...h.cols.filter(c => ['qty', 'base', 'rate', 'unit', 'fig', 'comp', 'tratt', 'both', 'amount'].includes(c.role)).map(c => c.x0));
@@ -105,7 +106,7 @@ export function readTables(pg) {
       if (sec) { section = sec[1]; prevBase = r.base; continue; }
       if (!lead || !nums.length) { if (++blank > 25) break; continue; }
       blank = 0; prevBase = r.base;
-      lines.push(rawLine(pg, r, text, nums, { section, flagCols, xEnd }));
+      lines.push(rawLine(pg, r, text, nums, { section, flagCols, xEnd, firstNum }));
     }
     if (lines.length) tables.push({ page: pg.n, header: h, moneyCols, flagCols, lines, end: pg.rows[j]?.base ?? pg.height, start: h.base, left });
     i = Math.max(i, j - 1);
@@ -113,8 +114,25 @@ export function readTables(pg) {
   return tables;
 }
 
+/** Pagina senza intestazione che continua la tabella della precedente: stesse colonne, stessi allineamenti. */
+function continues(pg, prev) {
+  if (pg.rows.some((_, i) => headerAt(pg, i))) return -1;
+  const ends = [...prev.moneyCols.map(c => c.x1), ...prev.lines.flatMap(l => l.nums.filter(n => n.dec === 2).map(n => n.x1))], lefts = prev.lines.map(l => l.ref.x);
+  return pg.rows.findIndex(r => {
+    const lead = r.cells[0], n = r.cells.filter(c => c.num?.dec === 2).at(-1);
+    return lead && n && r.cells.some(c => isLabel(c)) && !r.cells.some(c => END.test(c.key)) && lefts.some(x => Math.abs(x - lead.x0) < 4) && ends.some(x => Math.abs(x - n.x1) < 3);
+  });
+}
+
 function rawLine(pg, r, text, nums, extra = {}) {
-  let words = text.flatMap(c => c.toks.map(t => t.text)).filter(t => t !== '*' || false);
+  // "STRAORDINARIO 25,00 %": i numeri attaccati al testo, prima delle colonne, fanno parte della descrizione
+  const inDesc = new Set();
+  if (extra.firstNum) for (const c of nums) {
+    const before = r.toks.filter(t => t.x < c.x0 && t !== c.toks[0]).at(-1);
+    if (before && c.x1 < extra.firstNum - 2 && /[A-Za-z]/.test(before.text) && c.x0 - before.x - before.w <= 0.95 * c.fs && text.some(l => l.toks.includes(before)) && nums.length > 1) inDesc.add(c);
+  }
+  nums = nums.filter(c => !inDesc.has(c));
+  let words = [...text, ...inDesc].sort((a, b) => a.x0 - b.x0).flatMap(c => c.toks.map(t => t.text)).filter(t => t !== '*' || false);
   const stars = r.toks.filter(t => /^\*$/.test(t.text));
   let code = '';
   const m = /^(\**)([A-Z]{0,4}\d[\dA-Z]{0,6}|\d{1,6})$/.exec(words[0] ?? '');
@@ -125,7 +143,7 @@ function rawLine(pg, r, text, nums, extra = {}) {
   const desc = words.join(' ').replace(/^\*+\s*/, '').replace(/^\W+(?=\w)/, '').trim();
   const flags = {};
   for (const f of extra.flagCols ?? []) flags[f.key] = stars.some(t => t.x + t.w > f.x0 - 4 && t.x < f.x1 + 4);
-  const unit = r.toks.map(t => t.text.toUpperCase()).find(t => /^(ORE|GG\.?|GIOR|GIORNI|GG|%|RATEI)$/.test(t)) ?? nums.find(c => c.num.unit)?.num.unit ?? null;
+  const unit = r.toks.filter(t => !(extra.firstNum && t.text === '%' && t.x + t.w < extra.firstNum - 2)).map(t => t.text.toUpperCase()).find(t => /^(ORE|GG\.?|GIOR|GIORNI|GG|%|RATEI)$/.test(t)) ?? nums.find(c => c.num.unit)?.num.unit ?? null;
   const xs = [...text, ...nums];
   const x0 = Math.min(...xs.map(c => c.x0)), x1 = Math.max(...xs.map(c => c.x1)), y = Math.min(...xs.map(c => c.y));
   return { code, desc, section: extra.section ?? null, flags: extra.flagCols?.length ? flags : null,
@@ -171,7 +189,12 @@ export function toItems(tables, strategy) {
       items.push(makeItem(l, got));
     }
   }
-  return items.flat().filter(Boolean);
+  const all = items.flat().filter(Boolean);
+  // trattenute stampate col segno meno nella loro colonna: è il modo di scriverle, non un rimborso
+  const T = all.filter(i => i.side === 'tratt' && i.own && i.amount), core = T.filter(i => /^(contributi\.|imposte\.irpef$)/.test(i.cat)), test = core.length ? core : T;
+  if (test.length && test.every(i => i.amount < 0)) for (const i of T) i.amount = -i.amount || 0;
+  for (const i of all) delete i.own;
+  return all;
 }
 
 const money = a => a?.filter(n => n.dec === 2).at(-1) ?? null;
@@ -194,18 +217,27 @@ function makeItem(l, got) {
     const info = money(got.fig) ?? rest.filter(x => x.dec === 2).at(-1) ?? null;
     return item(l, 'info', info?.v ?? 0, qty, base, pct);
   }
+  // la quantità giusta è quella che moltiplicata per la tariffa dà l'importo
+  if (side && !pct && l.unit !== '%' && rest.length > 1 && !(qty && base && Math.abs(qty * base - n.v) <= Math.max(0.03, Math.abs(n.v) * 5e-4))) {
+    for (const a of rest) for (const b of rest) if (a !== b && a.x0 < b.x0 && a.v > 0 && a.v <= 744 && Math.abs(a.v * b.v - n.v) <= Math.max(0.03, Math.abs(n.v) * 5e-4)) { qty = a.v; base = b.v; }
+  }
   let amount = n.v;
   if ((got.both || got.amount) && side === 'tratt') amount = Math.abs(amount);
   if (n.paren) side = 'info';
-  return item(l, side, amount, qty, base, pct);
+  const it = item(l, side, amount, qty, base, pct);
+  if (tratt) it.own = true;
+  return it;
 }
 function guessSide(desc, v) {
   if (v < 0) return 'tratt';
   const cat = classify(desc), s = CATEGORIES[cat]?.side;
+  if (s === 'tratt' && /^(?:RIMB|RESTIT|CREDITO)|A CREDITO/.test(normalize(desc)) && !/DEBITO/.test(normalize(desc))) return 'comp';
   return s === 'tratt' ? 'tratt' : s === 'info' ? 'info' : 'comp';
 }
 function item(l, side, amount, qty, base, pct) {
   const cat = classify(l.desc, side === 'info' ? undefined : side) || (side === 'tratt' ? 'trattenute.varie' : 'competenze.varie');
+  const rate = qty === null && /^(contributi|previdenza)/.test(cat) ? /(\d{1,2},\d{1,3})\s*%/.exec(l.desc) : null;
+  if (rate) { qty = Number(rate[1].replace(',', '.')); pct = true; }
   return { id: '', code: l.code, desc: l.desc, qty, unit: pct ? '%' : l.unit, base, amount: round2(amount), side, cat, group: '', ref: l.ref, flags: l.flags, printed: side };
 }
 

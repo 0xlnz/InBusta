@@ -23,8 +23,8 @@ export function analyze(rawPages) {
   const pages = rawPages.map(buildPage);
   if (!pages.some(p => p.cells.length > 5)) return { docs: [], rejected: { kind: 'vuoto', message: 'In questo file non c’è testo leggibile.' } };
   const heads = pages.map(pg => {
-    const period = readPeriod([pg]), t = readTotals([pg]);
-    return { pg, period: period.month && period.score >= 4 ? period : null, closes: t.closes, netto: t.netto?.v, comp: t.competenze?.v, has: !!(t.netto && (t.competenze || t.trattenute)) };
+    const period = readPeriod([pg]), t = readTotals([pg]), own = !!t.netto && readTables(pg).length > 0;
+    return { pg, period: period.month && period.score >= 4 ? period : null, closes: t.closes, netto: t.netto?.v, comp: t.competenze?.v, own };
   });
   const groups = [];
   for (const h of heads) {
@@ -33,9 +33,10 @@ export function analyze(rawPages) {
     // stessa pagina stampata due volte: vale una volta sola
     const amounts = pg => pg.cells.filter(c => c.num?.dec === 2).map(c => c.text).join(' ');
     if (g?.closes && h.closes && !differs && amounts(g.pages.at(-1)) === amounts(h.pg)) continue;
-    const again = g?.closes && h.closes && (g.netto !== h.netto || g.comp !== h.comp);
-    if (!g || differs || again) groups.push({ pages: [h.pg], period: h.period, closes: h.closes, netto: h.netto, comp: h.comp });
-    else { g.pages.push(h.pg); g.period ??= h.period; if (h.closes) Object.assign(g, { closes: true, netto: h.netto, comp: h.comp }); }
+    // due pagine con tabella e netto propri sono due cedolini, anche se il mese è lo stesso
+    const again = ((g?.closes && h.closes) || (g?.own && h.own)) && (g.netto !== h.netto || g.comp !== h.comp);
+    if (!g || differs || again) groups.push({ pages: [h.pg], period: h.period, closes: h.closes, own: h.own, netto: h.netto, comp: h.comp });
+    else { g.pages.push(h.pg); g.period ??= h.period; if (h.closes || (h.own && !g.closes)) Object.assign(g, { closes: h.closes, own: h.own, netto: h.netto, comp: h.comp }); }
   }
   const docs = [];
   let rejected = null;
@@ -54,19 +55,31 @@ export function analyze(rawPages) {
 }
 
 function readOne(pages, text, index) {
-  const tables = pages.flatMap(readTables);
+  const tables = [];
+  for (const pg of pages) {
+    const own = readTables(pg), last = tables.at(-1);
+    tables.push(...(own.length || !last || last.page === pg.n ? own : readTables(pg, last)));
+  }
   let extraDed = [];
-  let totals = readTotals(pages);
+  const S = (l, side) => sum(l.filter(i => i.side === side), i => i.amount);
+  const sums = tables.length ? ['zone', 'right', 'center'].map(s => toItems(tables, s)).map(l => ({ comp: S(l, 'comp'), tratt: S(l, 'tratt') })) : [];
+  let totals = readTotals(pages, [], sums);
+  if (!totals.closes) { // didascalie stampate sotto i valori invece che sopra
+    for (const pg of pages) pg.captions = true;
+    const t = readTotals(pages, [], sums);
+    if (t.closes) totals = t; else for (const pg of pages) pg.captions = false;
+  }
   const boxes = readBoxes(pages, tables);
   if (!totals.closes) { // stampe in cui il "totale trattenute" non comprende contributi e IRPEF
     extraDed = comboSums(boxes);
-    const t = readTotals(pages, extraDed);
+    const t = readTotals(pages, extraDed, sums);
     if (t.closes) totals = t;
   }
   if (!totals.competenze) noiPaTotals(pages, totals);
   let items = chooseItems(pages, tables, totals, boxes);
   completeTotals(totals, items);
-  const warnings = [];
+  const notes = totals.postNetto ? postNet(totals, items) : [];
+  const warnings = notes;
   if (pages.some(p => p.source === 'ocr')) warnings.push('Letto da un’immagine con il riconoscimento ottico: ricontrolla le cifre importanti.');
   if (totals.extra) totals.trattenute = { v: round2(totals.trattenute.v + totals.extra.v), how: 'calcolato', ref: totals.trattenute.ref, ok: true, formula: `trattenute stampate + ${totals.extra.parts.map(p => p.label.toLowerCase()).join(' + ')}` };
   // al posto del solo totale contributi, le sue righe (se tornano)
@@ -84,16 +97,37 @@ function readOne(pages, text, index) {
   const main = sum(items.filter(i => i.side === 'comp'), i => i.amount);
   const extraMonth = ['tredicesima', 'quattordicesima'].find(k => sum(items.filter(i => i.side === 'comp' && i.cat === `mensilita.${k}`), i => i.amount) > 0.6 * main && main > 0 && !items.some(i => i.side === 'comp' && i.cat === 'retribuzione.base'));
   if (extraMonth && ['mensile', 'aggiuntivo'].includes(period.kind)) { period.kind = extraMonth; period.label = `${extraMonth[0].toUpperCase()}${extraMonth.slice(1)}${period.year ? ' ' + period.year : ''}`; }
-  const bases = readBases(pages, items);
+  const bases = readBases(pages, items, totals.competenze?.v);
   const doc = {
     id: `c${index}-${period.year ?? 'x'}-${period.month ?? 'x'}-${period.kind}`, software: SOFTWARE.find(([, re]) => re.test(text))?.[0] ?? null,
     period, person, company,
     totals: { competenze: totals.competenze, trattenute: totals.trattenute, netto: totals.netto, arrPrec: totals.arrPrec, arrAtt: totals.arrAtt, arrotondamento: totals.arr || 0 },
-    bases, tfr: readTfr(pages, items, bases), leave: readLeave(pages), payElements: readPay(pages, tables),
+    bases, tfr: readTfr(pages, items, bases, totals.competenze?.v), leave: readLeave(pages), payElements: readPay(pages, tables),
     items, warnings, closes: totals.closes,
   };
   for (const k of Object.keys(doc.totals)) if (doc.totals[k] === undefined) delete doc.totals[k];
   return recompute(doc);
+}
+
+/** Righe stampate dopo un primo netto (acconti, cessione, rimborsi): entrano nel conto solo se spiegano la differenza al centesimo. */
+function postNet(t, items) {
+  const f = t.postNetto, diff = round2(f.v - t.netto.v), P = f.parts;
+  const sign = p => { const c = classify(p.label), n = keyOf(p.label); return p.v < 0 || /RIMB|ACCREDIT|ARRPREC|INTEGRAZ|BONUS|PREMIO/.test(n) ? 1 : CATEGORIES[c]?.side === 'comp' && !/TRATT|RECUP|ACCONT|ANTICIP/.test(n) ? 1 : -1; };
+  let best = null;
+  for (let m = 1; m < 1 << P.length; m++) {
+    const pick = P.filter((_, i) => m >> i & 1);
+    if (near(sum(pick, p => sign(p) * Math.abs(p.v)), diff) && (!best || pick.length < best.length)) best = pick;
+  }
+  if (!best) return [`Oltre al netto di ${eur(t.netto.v)} il cedolino riporta «${f.label}» ${eur(f.v)}: non riesco a spiegare la differenza, controlla quale importo hai ricevuto.`];
+  const add = (key, side, word) => {
+    const l = best.filter(p => (sign(p) > 0) === (side === 'comp'));
+    if (!l.length) return;
+    t[key] = { v: round2(t[key].v + sum(l, p => Math.abs(p.v))), how: 'calcolato', ref: t[key].ref, ok: true, formula: `${word} + ${l.map(p => p.label.toLowerCase()).join(' + ')}` };
+    for (const p of l) items.push({ ...fromBox({ v: Math.abs(p.v), cat: classify(p.label, side) || (side === 'comp' ? 'competenze.varie' : 'trattenute.varie'), label: p.label, ref: p.ref }), side });
+  };
+  add('trattenute', 'tratt', 'trattenute stampate'); add('competenze', 'comp', 'competenze stampate');
+  t.netto = { v: f.v, how: 'letto', ref: f.ref, ok: true };
+  return [];
 }
 
 /** NoiPA: competenze fisse + accessorie, ritenute, conguagli. */
@@ -116,7 +150,7 @@ function noiPaTotals(pages, totals) {
 function readBoxes(pages, tables) {
   const out = [];
   const inTable = (pg, c) => tables.some(t => t.page === pg.n && c.base >= t.start && c.base < t.end && c.x0 < Math.max(...t.moneyCols.map(m => m.x1)) + 20);
-  const re = /TOT(?:ALE)?(?:CONTRIBUTI|CONTRSOC|CONTRIBUTISOCIALI|CONTRINPS|TRATTPREV|TRATTENUTEPREVIDENZIALI|TRATTENUTESOCIALI|RITENUTEPREVIDENZIALI|RITENUTESOCIALI)|(?:TRATT|TRATTENUTE|RITENUTE)(?:PREVIDENZIALI|INPS|SOCIALI|FISCALI|FISCALINETTE)(?:ACARICO\w*)?|TOT(?:ALE)?(?:TRAT|TRATT|TRATTENUTE|RITENUTE)(?:IRPEF|FISCALI|PREVFISC)|(?:IRPEF|IMPOSTA|RIT|RITENUTA)(?:NETTA|TRATTENUTA)|IRPEFERARIO|RITENUTEIRPEF|IRPEFIMPSOST|CONGIRPEFIMPSOST|IRPEFCONGUAGLIO|CONGUAGLIOIRPEF|CONGUAGLIOFINEANNO|CONGUAGLIO|ADDIZ(?:IONALE)?(?:REG|REGIONALE|COM|COMUNALE|COMACC|COMUNALEACCONTO)(?:ACC(?:ONTO)?)?|ACCADDIZ(?:IONALE)?COM(?:UNALE)?|ACCONTO|ACCONTI|RATAPRESTITO|TRATTSINDAC(?:ALE|ALI)?|CASSACOLF|CASSACOLFLAVORATORE|CONTRIBUTIINPS|INPSCARICO\w*|IMPOSTASOSTITUTIVA|IMPSOST|CESSIONEQUINTO|PIGNORAMENTO|ALTRETRATTENUTE|TRATTVARIE|IRPEFTS|CONTRIBUTIINAIL/;
+  const re = /TOT(?:ALE)?(?:CONTRIBUTI|CONTRSOC|CONTRIBUTISOCIALI|CONTRINPS|TRATTPREV|TRATTENUTEPREVIDENZIALI|TRATTENUTESOCIALI|RITENUTEPREVIDENZIALI|RITENUTESOCIALI)|(?:TRATT|TRATTENUTE|RITENUTE)(?:PREVIDENZIALI|INPS|SOCIALI|FISCALI|FISCALINETTE)(?:ACARICO\w*)?|TOT(?:ALE)?(?:TRAT|TRATT|TRATTENUTE|RITENUTE)(?:IRPEF|FISCALI|PREVFISC)|(?:IRPEF|IMPOSTA|RIT|RITENUTA)(?:NETTA|TRATTENUTA)|IRPEFERARIO|RITENUTEIRPEF|IRPEFIMPSOST|CONGIRPEFIMPSOST|IRPEFCONGUAGLIO|CONGUAGLIOIRPEF|CONGUAGLIOFINEANNO|CONGUAGLIO|ADD(?:LE|IZ|IZIONALE)?(?:REG|REGIONALE|COM|COMUNALE|COMACC|COMUNALEACCONTO)(?:ACC(?:ONTO)?)?|ACC(?:ONTO)?ADD(?:LE|IZ|IZIONALE)?COM(?:UNALE)?|ACCONTO|ACCONTI|RATAPRESTITO|TRATTSINDAC(?:ALE|ALI)?|CASSACOLF|CASSACOLFLAVORATORE|CONTRIBUTIINPS|INPSCARICO\w*|IMPOSTASOSTITUTIVA|IMPSOST|CESSIONEQUINTO|PIGNORAMENTO|ALTRETRATTENUTE|TRATTVARIE|IRPEFTS|CONTRIBUTIINAIL/;
   for (const pg of pages) for (const L of findLabels(pg, re)) {
 if (inTable(pg, L.cell) || (L.cell.stacked && L.cell.key.length > 34)) continue;
     if (/PROGR|ANNO/.test(L.head + L.tail)) continue;
@@ -164,8 +198,8 @@ function boxCat(k) {
   if (/CONTR|PREV|SOCIALI|INPS/.test(k) && !/FISC/.test(k)) return 'contributi.ivs';
   if (/CONG/.test(k)) return 'imposte.conguaglio';
   if (/ACC.*COM|COM.*ACC/.test(k)) return 'imposte.addizionale_comunale_acconto';
-  if (/ADDIZ.*COM/.test(k)) return 'imposte.addizionale_comunale';
-  if (/ADDIZ.*REG/.test(k)) return 'imposte.addizionale_regionale';
+  if (/ADD.*COM/.test(k)) return 'imposte.addizionale_comunale';
+  if (/ADD.*REG/.test(k)) return 'imposte.addizionale_regionale';
   if (/IRPEFIMPSOST/.test(k)) return 'imposte.irpef';
   if (/SOST/.test(k)) return 'imposte.sostitutiva';
   if (/IRPEFTS/.test(k)) return 'imposte.tassazione_separata';
@@ -323,7 +357,10 @@ export function recompute(doc) {
     comp, tratt,
     irpef: round2(pick('tratt', /^imposte\.(irpef|conguaglio|mod730|tassazione_separata)$|^bonus_fiscali\.recupero/)), addizionali: pick('tratt', /^imposte\.addizional/), sostitutiva: pick('tratt', /^imposte\.sostitutiva/),
     inps: tratt.contributi ?? 0,
-    straordinariOre: ore.length ? sum(ore, i => i.qty) : null, straordinariEuro: comp.straordinari ?? 0,
+    straordinariOre: ore.length ? sum(ore, i => i.qty) : null,
+    // c'è anche una riga di straordinario di cui non si leggono le ore: il totale è un minimo
+    straordinariOreParziali: ore.length > 0 && straord.some(i => /^straordinari\.(straordinario|supplementare)$/.test(i.cat) && i.amount > 0 && !ore.includes(i)),
+    straordinariEuro: comp.straordinari ?? 0,
     // importo delle sole righe contate in ore: le maggiorazioni su ore ordinarie non entrano nella tariffa
     straordinariOreEuro: ore.length ? sum(ore, i => i.amount) : null,
     trasferteEsenti: pick('comp', /^trasferte\.(indennita|rimborso_km|rimborso_spese|trasfertisti)/), trasferteImponibili: pick('comp', /^trasferte\.(imponibile|trasferimento)/),
@@ -335,7 +372,7 @@ export function recompute(doc) {
   if (C && T && N) {
     const line = `${eur(C.v)} − ${eur(T.v)}${arr ? ` ${arr > 0 ? '+' : '−'} ${eur(Math.abs(arr))} di arrotondamento` : ''} = ${eur(round2(C.v - T.v + arr))}`;
     if (netOk && read === 3) add('netto', 'ok', 'Il netto torna al centesimo', line);
-    else if (netOk) add('netto', 'info', 'Il netto torna, ma un totale è calcolato', `${line}. Uno dei tre totali non è stampato e l’ho ricavato dagli altri.`);
+    else if (netOk) add('netto', 'info', 'Il netto torna, ma un totale è calcolato', C.formula?.includes('stampate +') || T.formula?.includes('stampate +') ? `${line}. Ai totali ho aggiunto le righe stampate a parte: ${[C, T].filter(x => x.formula?.includes('stampate +')).map(x => x.formula).join('; ')}.` : `${line}. Uno dei tre totali non è stampato e l’ho ricavato dagli altri.`);
     else add('netto', 'warn', 'Il netto non torna con i totali', `${line}, ma il netto letto è ${eur(N.v)}. Controlla i tre totali sul cedolino.`);
   } else add('netto', 'warn', 'Manca un totale', 'Non ho trovato tutti i totali: aggiungi a mano quello che manca.');
   const part = (id, name, V, s, gap) => {

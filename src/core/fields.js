@@ -7,8 +7,8 @@ const TOT = {
   netto: /NETTO(?:DEL|DELLA|DA|A|IN)?(?:MESE|BUSTA|PAGARE|INBUSTA|APAGARE|DAPAGARE|ACCREDITATO|ACCREDITO|EROGATO|CORRISPOSTO|DACORRISPONDERE|MENSILE|BUSTAPAGA)(?:EURO?)?|IMPORTONETTO(?:APAGARE)?|TOTALENETTO|RETRIBUZIONENETTA|NETTO(?:EURO)?|NETTOPAGATO/,
   competenze: /TOT(?:ALE)?(?:COMPETENZE(?:LORDE)?|LORDO(?:MENSILE|MESE)?|SPETTANZE|ASSEGNI|LORDECOMPETENZE|COMP)|COMPETENZELORDE|RETRIBUZIONELORDA(?:MENSILE)?|LORDOMENSILE|TOTALERETRIBUZIONELORDA/,
   trattenute: /TOT(?:ALE)?(?:TRATTENUTE|RITENUTE|TRATT|TRATTENUTEERITENUTE)/,
-  arrPrec: /ARR(?:OT|OTOND|OTONDAMENTO)?(?:MESE)?(?:PREC|PRECED|PRECEDENTE|MESEPREC|MESEPRECEDENTE)/,
-  arrAtt: /ARR(?:OT|OTOND|OTONDAMENTO)?(?:ATTUALE|ATT|CORRENTE|MESEATTUALE|MESE|DELMESE)?|ARROTONDAMENTO(?:NETTO)?/,
+  arrPrec: /ARR(?:TO|OT|OTOND|OTONDAMENT[OI])?(?:MESE)?(?:PREC|PRECED|PRECEDENTE|MESEPREC|MESEPRECEDENTE)/,
+  arrAtt: /ARR(?:TO|OT|OTOND|OTONDAMENT[OI])?(?:ATTUALE|ATT|CORRENTE|MESEATTUALE|MESE|DELMESE)?|ARROTONDAMENT[OI](?:NETTO)?/,
 };
 const NOT_TAIL = { trattenute: /^(?:IRPEF|SOC|FISC|PREV|TS|CORPO|INPS|CONTR)/, competenze: /^(?:FISSE|ACCESS|PREC)/, netto: /^(?:ARRET|IMPON|PREC)/, arrAtt: /^(?:IMPON|PREC)/ };
 const NOT_HEAD = { arrAtt: /IMPON/, netto: /(?:IMPON|TFR|IMPOSTA)$/ };
@@ -19,8 +19,9 @@ function candidates(pages, field, opts) {
     for (const L of findLabels(pg, TOT[field])) {
       if (NOT_TAIL[field]?.test(L.tail) || NOT_HEAD[field]?.test(L.head)) continue;
       if (/PROGR|ANNO/.test(L.head + L.tail)) continue;
+      const prog = inProgress(pg, L);
       for (const c of valuesFor(pg, L, { maxDec: 2, ...opts })) {
-        if (!out.some(o => o.cell === c.cell)) out.push({ ...c, L, pg, full: L.key === L.cell.key });
+        if (!out.some(o => o.cell === c.cell)) out.push({ ...c, L, pg, prog, full: L.key === L.cell.key });
       }
     }
   }
@@ -28,7 +29,7 @@ function candidates(pages, field, opts) {
 }
 
 /** Sceglie i totali per cui competenze − trattenute ± arrotondamenti = netto, al centesimo. */
-export function readTotals(pages, extraDeductions = []) {
+export function readTotals(pages, extraDeductions = [], sums = []) {
   const N = candidates(pages, 'netto'), C = candidates(pages, 'competenze'), T = candidates(pages, 'trattenute');
   const P = candidates(pages, 'arrPrec').filter(c => Math.abs(c.cell.num.v) < 51), A = candidates(pages, 'arrAtt').filter(c => Math.abs(c.cell.num.v) < 51);
   // riga "TOTALI" con due importi (ADP, TeamSystem)
@@ -49,9 +50,12 @@ export function readTotals(pages, extraDeductions = []) {
     if (n.cell === c.cell || c.cell === t.cell || (n.cell === t.cell)) continue;
     if (v(c) === 0 && v(n) === 0) continue;
     for (const [xv, x] of extras) for (const [a, p, d, cost] of arrs) {
-      if (!near(v(c) - Math.abs(v(t)) - xv + d, v(n))) continue;
-      const score = 100 - cost - (n.full ? 0 : 2) - (c.full ? 0 : 1) - (t.full ? 0 : 1) - (x ? 5 : 0) + (v(t) !== 0 ? 1 : 0) + n.pg.n * 0.01 + (d === 0 && (A.some(q => v(q)) || P.some(q => v(q))) ? -0.5 : 0);
-      if (!best || score > best.score) best = { n, c, t, a, p, d: round2(d), x, score };
+      // un totale trattenute negativo può essere una convenzione di stampa oppure un vero rimborso
+      const ded = near(v(c) - Math.abs(v(t)) - xv + d, v(n)) ? Math.abs(v(t)) : v(t) < 0 && near(v(c) - v(t) - xv + d, v(n)) ? v(t) : null;
+      if (ded === null) continue;
+      const rows = Math.max(0, ...sums.map(s => (near(s.comp, v(c), 0.02) ? 4 : 0) + (near(Math.abs(s.tratt), Math.abs(ded), 0.02) ? 4 : 0)));
+      const score = 100 - cost - (n.full ? 0 : 2) - (c.full ? 0 : 1) - (t.full ? 0 : 1) - (x ? 5 : 0) + (v(t) !== 0 ? 1 : 0) + n.pg.n * 0.01 + rows - (n.prog || c.prog || t.prog ? 12 : 0) + (d === 0 && (A.some(q => v(q)) || P.some(q => v(q))) ? -0.5 : 0);
+      if (!best || score > best.score) best = { n, c, t, a, p, d: round2(d), x, score, ded };
     }
   }
   const out = { closes: !!best, extra: best?.x ?? null, arr: best?.d ?? 0 };
@@ -60,10 +64,11 @@ export function readTotals(pages, extraDeductions = []) {
     if (!best.a && !best.p) { best.a = A.find(c => Math.abs(v(c)) < 1); best.p = P.find(c => Math.abs(v(c)) < 1 && c.cell !== best.a?.cell); }
     put('netto', best.n); put('competenze', best.c); put('trattenute', best.t); put('arrAtt', best.a); put('arrPrec', best.p);
     for (const k of ['netto', 'competenze', 'trattenute']) out[k].ok = true;
-    out.trattenute.v = Math.abs(out.trattenute.v);
+    out.trattenute.v = best.ded;
+    out.postNetto = finalNet(best, N);
     return out;
   }
-  const order = (a, b) => (b.full - a.full) || (b.pg.n - a.pg.n) || (a.how === b.how ? a.d - b.d : 0);
+  const order = (a, b) => (!!a.prog - !!b.prog) || (b.full - a.full) || (b.pg.n - a.pg.n) || (a.how === b.how ? a.d - b.d : 0);
   const pick = l => [...l].sort(order)[0];
   const nn = pick(N), cc = pick(C.filter(c => c.cell !== nn?.cell)), tt = pick(T.filter(c => c.cell !== nn?.cell && c.cell !== cc?.cell));
   put('netto', nn); put('competenze', cc); put('trattenute', tt);
@@ -72,11 +77,32 @@ export function readTotals(pages, extraDeductions = []) {
   return out;
 }
 
-const PROGR = /PROGR|ANNUAL|ANNUI|ANNO(?!TAZ)|\bAP\b/;
+/** Dopo il netto che torna con i totali può esserci un altro netto, quello davvero pagato (acconti, cessione, rimborsi). */
+function finalNet(best, N) {
+  const v = c => c.cell.num.v, me = best.n, key = l => `${l.page}/${l.base}/${l.x0}`;
+  const same = new Set(N.filter(c => near(v(c), v(me))).map(c => key(c.L)));
+  const later = N.filter(c => !c.prog && /PAGARE|BUSTA|CORRISPO|ACCREDIT|EROGATO|PAGATO/.test(c.L.key) && !same.has(key(c.L))
+    && ![best.c.cell, best.t.cell, best.a?.cell, best.p?.cell].includes(c.cell) && v(c) >= 0
+    && (c.pg.n > me.pg.n || (c.pg === me.pg && (c.cell.base > me.cell.base + 2 || (Math.abs(c.cell.base - me.cell.base) <= 2 && c.cell.x0 > me.cell.x0)))));
+  const f = later.at(-1);
+  if (!f) return null;
+  // cosa c'è stampato fra i due netti, con la sua etichetta
+  const parts = [];
+  const between = (pg, c) => (pg !== me.pg || c.base >= me.L.base - 2) && (pg !== f.pg || c.base <= f.cell.base + 2) && pg.n >= me.pg.n && pg.n <= f.pg.n;
+  for (const pg of new Set([me.pg, f.pg])) for (const c of pg.cells) {
+    if (c.num?.dec !== 2 || !c.num.v || pg.year?.has(c) || !between(pg, c) || [me.cell, f.cell, best.c.cell, best.t.cell].includes(c)) continue;
+    const lab = pg.cells.filter(l => isLabel(l) && ((Math.abs(l.base - c.base) < 0.55 * c.fs && l.x1 <= c.x0 + 1) || (l.base < c.base && c.base - l.base < 2.4 * c.fs && l.x0 < c.x1 && l.x1 > c.x0 - 20)))
+      .sort((a, b) => (Math.abs(a.base - c.base) - Math.abs(b.base - c.base)) || b.x1 - a.x1)[0];
+    if (lab && !/^(?:TOT|NETTO|IMPON|PROGR)/.test(lab.key)) parts.push({ v: c.num.v, label: lab.text.replace(/\s*:\s*$/, ''), ref: refOf(c) });
+  }
+  return { v: v(f), ref: refOf(f.cell), label: f.L.cell.text, parts: parts.slice(0, 10) };
+}
+
+const PROGR = /PROG(?!ETT)|ANNUAL|ANNUI|ANNUO|ANNO(?!TAZ)|DAINIZIO|\bAP\b|\bAC\b/;
 /** Il valore sta in una zona "progressivi"? Guarda la riga dell'etichetta e quella sopra. */
 function inProgress(pg, L) {
   if (PROGR.test(L.head + '|' + L.tail) || /^PR(?=IMP|IRPEF|DETR)/.test(L.cell.key)) return true;
-  return pg.cells.some(c => isLabel(c) && /^PROGR/.test(c.key) && ((Math.abs(c.base - L.base) < 0.6 * L.fs && c.x0 < L.x0) || (c.base < L.base && L.base - c.base < 2.4 * L.fs && c.x0 <= L.x0 + 2)));
+  return pg.cells.some(c => isLabel(c) && /PROGR|DAINIZIOANNO|^ANNOINCORSO$|^VALORIANNU|^DATIANNU/.test(c.key) && ((Math.abs(c.base - L.base) < 0.6 * L.fs && c.x0 < L.x0) || (c.base < L.base && L.base - c.base < 2.4 * L.fs && c.x0 <= L.x0 + 2)));
 }
 function pickAll(pages, re, o = {}) {
   const out = [], seen = [];
@@ -85,7 +111,7 @@ function pickAll(pages, re, o = {}) {
     let vs = valuesFor(pg, L, o);
     // Riquadro a colonne: se tra l'etichetta e il numero c'è già una riga di valori, la cella è vuota e il numero è di un'altra riga.
     if (o.firstRow && vs[0]?.how === 'below' && pg.cells.some(c => c.num && c.base > L.base + 0.45 * L.fs && c.base < vs[0].cell.base - 0.5 * L.fs && c.x1 > L.x0 - 220 && c.x0 < L.x1 + 220)) vs = [];
-    const row = { cell: vs[0]?.cell, L, pg, prog: inProgress(pg, L) };
+    const row = { cell: vs[0]?.cell, L, pg, prog: inProgress(pg, L) || /^TOT(?:ALE)?$/.test(L.head) && /^IMPON|^IMP/.test(L.key) };
     // stesse etichette ripetute più in basso nella pagina: la prima è il mese, la seconda l'anno
     if (!row.prog && seen.some(o => o.pg === pg && o.L.key === L.key && L.base - o.L.base > 2 * L.fs)) row.prog = true;
     seen.push(row);
@@ -94,7 +120,7 @@ function pickAll(pages, re, o = {}) {
   return out;
 }
 
-export function readBases(pages, items) {
+export function readBases(pages, items, comp) {
   const info = re => items.filter(i => i.side === 'info' && re.test(i.cat)).map(i => ({ v: i.amount || i.base, how: 'letto', ref: i.ref })).filter(x => x.v);
   const get = (re, o) => pickAll(pages, re, o).filter(c => !c.prog).map(c => val(c.cell));
   const out = {};
@@ -109,6 +135,10 @@ export function readBases(pages, items) {
   const subsets = [...detrTot.map(d => [d])];
   const few = detrOne.slice(0, 6);
   for (let m = 1; m < 1 << few.length; m++) subsets.push(few.filter((_, i) => m >> i & 1));
+  const rowNet = items.filter(i => i.cat === 'imposte.irpef' && i.side === 'tratt').reduce((s, i) => s + i.amount, 0);
+  const sane = n => !(rowNet > 0 && n.v > 2 * rowNet + 100); // un'IRPEF molto più alta di quella trattenuta è un progressivo
+  netta.splice(0, netta.length, ...netta.filter(sane).sort((a, b) => Math.abs(a.v - rowNet) - Math.abs(b.v - rowNet)));
+  if (!netta.length) lorda.length = 0;
   outer: for (const l of lorda) for (const n of netta) for (const s of subsets) {
     const d = s.reduce((a, b) => a + b.v, 0);
     if (near(Math.max(0, l.v - d), n.v, 0.02) && n.v < l.v) {
@@ -128,16 +158,21 @@ export function readBases(pages, items) {
   }
   const L = out.irpefLorda?.v;
   set('fiscale', (L ? fisc.find(f => L / f.v > 0.2 && L / f.v < 0.44) : null) ?? fisc[0]);
+  // imponibili ben oltre le competenze del mese: sono progressivi senza scritta, meglio non mostrarli
+  if (comp > 0 && !out.irpefLorda?.ok && out.irpefLorda?.v > 0.6 * comp) { delete out.irpefLorda; delete out.detrazioni; }
+  if (comp > 0) for (const k of ['inps', 'fiscale']) if (out[k]?.v > 1.5 * comp + 1000) delete out[k];
   return out;
 }
 
-export function readTfr(pages, items, bases, year) {
+export function readTfr(pages, items, bases, comp) {
   const out = {};
   const get = (re, o) => pickAll(pages, re, { minDec: 2, maxDec: 2, ...o }).map(c => ({ ...val(c.cell), prog: c.prog }));
   const clean = ({ prog, ...x }) => x;
   const info = re => items.filter(i => i.side === 'info' && re.test(i.cat) && i.amount).map(i => ({ v: i.amount, how: 'letto', ref: i.ref }));
   const utile = [...get(/(?:RETRIBUZIONE|RETRIB|RETR|IMP|IMPONIBILE)(?:UTILE)?(?:AIFINI|PER|IL|DEL)?(?:TFR|UTILETFR|UTILEAIFINITFR)|TFRIMPONIBILE|IMPUTILETFR|RETRIBUZIONEUTILE/), ...info(/^tfr\.retribuzione_utile$/)];
-  const quota = [...get(/QUOTA(?:DEL|DI)?(?:MESE)?TFR(?:MESE|DELMESE)?|TFR(?:DEL|MATURATO|MATURATONEL|ACC|NEL)?MESE|ACCTFRMESE|QUOTATFRMATURATA|ACCANTONAMENTOTFR|TFRMATURATO|RATEOTFR|ACCANTONAMENTO(?:DEL)?MESE/, { notTail: /^(?:FONDO|AFONDO)/ }), ...info(/^tfr\.quota$/)];
+  const quota = [...get(/QUOTA(?:DEL|DI)?(?:MESE)?TFR(?:MESE|DELMESE)?|TFR(?:DEL|MATURATO|MATURATONEL|ACC|NEL)?MESE|ACCTFRMESE|QUOTATFRMATURATA|ACCANTONAMENTOTFR(?:MESE)?|RATEOTFR|ACCANTONAMENTO(?:DEL)?MESE/, { notTail: /^(?:FONDO|AFONDO)/ }), ...info(/^tfr\.quota$/)];
+  const month = (l, max) => l.splice(0, l.length, ...l.filter(x => !x.prog && !(comp > 0 && x.v > max)));
+  month(utile, 1.5 * comp + 1000); month(quota, 0.12 * comp + 60);
   if (utile[0]) out.utile = clean(utile[0]);
   const rate = q => utile.find(u => { const r = q.v / u.v; return r > 0.066 && r < 0.0755; });
   const q = quota.find(rate);
@@ -147,16 +182,16 @@ export function readTfr(pages, items, bases, year) {
     out.quota = { v: round2(utile[0].v / 13.5 - (inps ? inps * 0.005 : 0)), how: 'calcolato', ref: utile[0].ref, formula: inps ? 'retribuzione utile ÷ 13,5 − 0,50% dell’imponibile INPS' : 'retribuzione utile ÷ 13,5' };
   }
   const set = (k, a) => { const x = a.find(y => y.v > 0); if (x) out[k] = clean(x); };
-  set('fondo', get(/(?:TFR)?(?:F|FDO|FONDO)(?:TFR)?(?:AL)?3112(?:AP|\d{2,4})?|TFR(?:AL)?3112(?:AP|\d{2,4})?|TFRANNIPREC(?:EDENTI)?|FONDOTFR(?:AL3112\w*)?|FDOTFR/));
-  set('quotaAnno', get(/QUOTAANNO|TFRANNO|TFRANNUO|QUOTATFRANNO|TFRANNOINCORSO|PROGRTFR/));
+  set('fondo', get(/(?:TFR)?(?:F|FDO|FONDO)(?:TFR)?(?:AL)?3112(?:AP|\d{2,4})?|TFR(?:AL)?3112(?:AP|\d{2,4})?|TFRANNIPREC(?:EDENTI)?|FONDOTFR(?:AL3112\w*)?|FDOTFR/, { year: true }));
+  set('quotaAnno', get(/QUOTAANNO|TFRANNO|TFRANNUO|QUOTATFRANNO|TFRANNOINCORSO|PROGRTFR/, { year: true }));
   set('rivalutazione', get(/RIVALUTAZ(?:IONE)?(?:TFR)?/, { firstRow: true }).filter(x => x.v !== out.utile?.v));
   set('aFondo', [...get(/TFRA(?:FONDI|FONDO)(?:PENSIONE)?|TFRVERSATOAFONDO|QUOTATFRAFONDO/, { firstRow: true }).filter(x => !x.prog), ...info(/^tfr\.a_fondo$/)]);
   return out;
 }
 
 const LEAVE_COL = [
-  ['prev', /RESIDUO(?:AP|ANNOPREC|ANNIPREC)|RES(?:AP|ANNIPREC|ANNOPREC)|RESIDUIANNIPREC|AP|ANNOPREC(?:EDENTE)?|ANNIPREC|ARRETRATIAP|(?:FERIE|PERM|PERMESSI|ROL|FEST|EXFEST)AP|RESIDUOPREC|SALDOPREC/],
-  ['accrued', /MATURAT[OIEA]|MAT|MATUR|SPETTANTI|SPETTANZA|MATURATIAC|ACCUMULATO/],
+  ['prev', /RES(?:IDU[OI])?(?:AP|(?:ANN[OI]|MESE)?PREC(?:EDENT[EI])?)|INIZIALE|RESIDUIANNIPREC|AP|ANNOPREC(?:EDENTE)?|ANNIPREC|ARRETRATIAP|(?:FERIE|PERM|PERMESSI|ROL|FEST|EXFEST)AP|RESIDUOPREC|SALDOPREC/],
+  ['accrued', /MATURAT[OIEA]|MAT|MATUR|SPETTANT[EI]|SPETTANZA|MATURATIAC|ACCUMULATO/],
   ['used', /GODUT[OIEA]|GOD|GODPAG|FRUIT[OI]|USUFRUITO|GODUTIAC/],
   ['balance', /SALDO|SALDOSP|SALDOMAT|SALDOMATURATO|RESIDU[OI](?:TOTALI|TOTALE|ATTUALE|AC)?|RES|RIMANENTI|RIMANENZA|DISPONIBILI/],
 ];
@@ -178,6 +213,8 @@ export function readLeave(pages) {
       const heads = [];
       for (const [role, re] of LEAVE_COL) for (const L of findLabels({ cells: row.cells, stacked: [] }, re)) if (!heads.some(h => h.x0 < L.x1 && h.x1 > L.x0)) heads.push({ role, ...L });
       heads.sort((a, b) => a.x0 - b.x0);
+      // due colonne di residuo: quella prima del maturato è il riporto
+      heads.forEach((h, i) => { const rest = heads.slice(i + 1).map(x => x.role); if (h.role === 'balance' && rest[0] === 'accrued' && rest[1] === 'used' && rest[2] === 'balance') h.role = 'prev'; });
       // ADP stampa anche spettanza annua e relativo saldo: contano maturato e saldo del maturato
       const hasK = re => heads.some(h => re.test(h.key));
       if (hasK(/MATUR|^MAT/) && hasK(/SPETT/)) for (const h of heads) { if (/SPETT/.test(h.key)) h.role = 'x'; if (/SALDOSP/.test(h.key)) h.role = 'x2'; }
@@ -258,25 +295,42 @@ export function readPeriod(pages) {
   const found = [];
   for (const pg of pages) {
     const labels = findLabels(pg, /(?:MESE|PERIODO)(?:DI|E|DELLA)?(?:RETRIBUZIONE|RETRIBUITO|PAGA|COMPETENZA|ANNO|RIFERIMENTO|EANNO)?|RATA(?:DIRIFERIMENTO)?|CEDOLINO(?:DI|DEL|DELMESE)?|BUSTAPAGA|MESEDICOMPETENZA|COMPETENZA|PERIODODIPAGA/);
+    // "dal 01/03/2026 al 31/03/2026"
+    for (const row of pg.rows) {
+      const line = row.cells.map(c => c.text).join(' ').toUpperCase();
+      const D = '(\\d{1,2})[/.-](\\d{1,2})[/.-](\\d{4}|\\d{2})';
+      for (const m of line.matchAll(new RegExp(`(?<!\\d)${D}\\s*(?:-|–|AL?|/)\\s*${D}(?!\\d)`, 'g'))) {
+        const [d1, m1, y1, d2, m2, y2] = m.slice(1).map(Number), y = y2 < 100 ? 2000 + y2 : y2;
+        if (m2 < 1 || m2 > 12 || y1 !== y2 || (m1 !== m2 && m2 - m1 !== 1) || (m1 === m2 && (d1 > 5 || d2 < 25)) || y < 1990 || y > 2099) continue;
+        const c = row.cells.find(c => c.text.includes(m[3])) ?? row.cells[0], bad = /MALATT|FERIE|INFORT|CONGEDO|CONTRATT|TERMINE|ASSUN/.test(line);
+        const lab = labels.some(L => Math.abs(L.base - row.base) < 0.6 * row.fs || (L.base < row.base && row.base - L.base < 24));
+        found.push({ month: m2, year: y, kind: 'mensile', ref: refOf(c), page: pg.n, score: 5 + (lab ? 4 : 0) - (bad ? 8 : 0) + (row.base < pg.height * 0.3 ? 2 : 0) - (pg.n - pages[0].n) * 0.5 });
+      }
+    }
     for (const row of pg.rows) for (const c of row.cells) {
       const txt = c.text.toUpperCase();
       const near = pg.cells.filter(o => isLabel(o) && ((Math.abs(o.base - c.base) < 0.6 * c.fs && o.x1 <= c.x0 + 1 && c.x0 - o.x1 < 70) || (o.base < c.base && c.base - o.base < Math.max(24, 2.6 * c.fs) && o.x0 < c.x1 && o.x1 > c.x0 - 20)));
       const ctx = near.map(o => o.key).join('|');
-      const bad = /ASSUN|NASC|SCATT|SCAD|CESSAZ|VALUTA|STAMPA|ARRETR|CONGUAG|ANZIAN|FINERAPP|CONV/.test(ctx + '|' + c.key.replace(/^PERIODO|^MESE/, ''));
+      const bad = /PAGAMENT|PAGATO|BONIFIC|ACCREDIT|EMISSION|ASSUN|NASC|SCATT|SCAD|CESSAZ|VALUTA|STAMPA|ARRETR|CONGUAG|ANZIAN|FINERAPP|CONV/.test(ctx + '|' + c.key.replace(/^PERIODO|^MESE/, ''));
       const lab = labels.some(L => L.cell === c || near.includes(L.cell));
       const push = (month, year, m, extra = 0) => {
         if (year !== null && (year < 1990 || year > 2099)) return;
-        const kind = /13\s?[\^°AªM]|XIII|TREDICES/.test(txt + ctx.replace(/\d{4}/g, '')) ? 'tredicesima' : /14\s?[\^°AªM]|XIV|QUATTORDIC/.test(txt + ctx.replace(/\d{4}/g, '')) ? 'quattordicesima' : /\bAGG\b|AGGIUNT/.test(txt) ? 'aggiuntivo' : 'mensile';
+        const ord = n => new RegExp(`(?<!\\d)${n}[\\s.]?(?:[\\^°ª]|(?:A|MA|ESIMA|M|MENS\\w*)(?![A-Z]))`).test(txt) || new RegExp(`(?<!\\d)${n}(?:A|MA|ESIMA)?(?:MENS|$|\\|)`).test(ctx.replace(/\d{4}/g, '').replace(new RegExp(`(^|\\|)${n}(?=\\||$)`, 'g'), ''));
+        const words = txt + ctx;
+        const kind = ord(13) || /XIII|TREDICES/.test(words) ? 'tredicesima' : ord(14) || /XIV|QUATTORDIC/.test(words) ? 'quattordicesima' : /\bAGG\b|AGGIUNT/.test(txt) ? 'aggiuntivo' : 'mensile';
         found.push({ month, year, kind, ref: refOf(c), page: pg.n, score: (lab ? 6 : 0) + (bad ? -8 : 0) + (c.base < pg.height * 0.3 ? 2 : 0) + (m.trim() === txt.trim() ? 2 : 0) + (c.fs > 9 ? 1 : 0) - (pg.n - pages[0].n) * 0.5 + extra });
       };
       for (const m of txt.matchAll(new RegExp(`(?<![A-Z])(${MRE})[A-Z]{0,0}\\.?\\s*[-/' ]?\\s*(\\d{4}|\\d{2})(?!\\d|[,.]\\d)`, 'g'))) {
         const idx = MONTHS.findIndex(x => x.startsWith(m[1].slice(0, 3)));
-        push(idx + 1, m[2].length === 2 ? 2000 + +m[2] : +m[2], m[0], m[1].length > 4 || m[1] === 'MAGGIO' ? 2 : 0);
+        // "13 aprile 2026" è una data, non un periodo (ma "dal 1 al 31 marzo 2026" lo è)
+        const pre = txt.slice(0, m.index), day = /(?<![\d.,/])\d{1,2}[°º]?\s*$/.test(pre) && !/\bAL\s*\d{1,2}\s*$/.test(pre);
+        push(idx + 1, m[2].length === 2 ? 2000 + +m[2] : +m[2], m[0], (m[1].length > 4 || m[1] === 'MAGGIO' ? 2 : 0) - (day ? 9 : 0));
       }
       for (const m of txt.matchAll(/(?<![\d/.,-])(0?[1-9]|1[0-4])\s?[/.-]\s?((?:19|20)\d{2})(?![\d,])/g)) {
         const mm = +m[1];
         if (mm > 12) { push(12, +m[2], m[0], -1); if (found.at(-1)) found.at(-1).kind = mm === 13 ? 'tredicesima' : 'quattordicesima'; } else push(mm, +m[2], m[0], lab ? 0 : -3);
       }
+      for (const m of txt.matchAll(/(?<![\d/.-])(20\d{2})\s?[/.-]\s?(0[1-9]|1[0-2])(?![\d/.,-])/g)) push(+m[2], +m[1], m[0], lab ? 0 : -3);
       const ma = /MESE\s*:?\s*(\d{1,2})\s+ANNO\s*:?\s*(\d{4})/.exec(txt);
       if (ma && +ma[1] <= 12) push(+ma[1], +ma[2], ma[0], 6);
       // mese e anno in celle separate

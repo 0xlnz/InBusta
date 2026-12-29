@@ -77,7 +77,7 @@ export function overtime(p) {
   if (!items.length && !(euro > 0)) return null;
   const ore = isNum(p.buckets?.straordinariOre) ? p.buckets.straordinariOre : null;
   const conOre = p.buckets?.straordinariOreEuro ?? euro;
-  return { items, euro, ore, rate: ore > 0 && conOre > 0 ? round2(conOre / ore) : null };
+  return { items, euro, ore, parziali: !!p.buckets?.straordinariOreParziali, rate: ore > 0 && conOre > 0 ? round2(conOre / ore) : null };
 }
 const KM = /\bkm\b|chilom/i;
 export function travel(p) {

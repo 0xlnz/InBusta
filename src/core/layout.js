@@ -16,8 +16,25 @@ function fixSpaces(tokens) {
   });
 }
 
+/** Migliaia separate da uno spazio: "2 500,00". Solo se nella pagina nessun numero usa un'altra scrittura. */
+function joinThousands(toks) {
+  if (toks.some(t => /\d[.'’]\d{3},\d{2}|(?<![\d.,])\d{4,},\d{2}/.test(t.text))) return toks;
+  const s = [...toks].sort((p, q) => Math.abs(p.base - q.base) > 0.36 * Math.min(p.fs, q.fs) ? p.base - q.base : p.x - q.x);
+  const tight = (a, b) => a && b && Math.abs(a.base - b.base) <= 0.36 * b.fs && b.x - a.x - a.w < 0.62 * b.fs && b.x - a.x - a.w > 0;
+  const hits = [];
+  for (let i = 1; i < s.length; i++) {
+    if (!/^\d{3}(?:,\d{2}-?)$/.test(s[i].text) || !/^-?[1-9]\d{0,2}$/.test(s[i - 1].text) || !tight(s[i - 1], s[i])) continue;
+    // "RATA 3 250,00": il primo numero può appartenere alla descrizione
+    hits.push({ i, sure: !tight(s[i - 2], s[i - 1]) || /^(?:€|EURO?)$/i.test(s[i - 2].text) });
+  }
+  if (!hits.some(h => h.sure)) return toks;
+  const gone = new Set();
+  for (const { i } of hits) { const a = s[i - 1], b = s[i]; s[i] = { ...b, text: a.text + '.' + b.text, x: a.x, w: b.x + b.w - a.x }; gone.add(i - 1); }
+  return s.filter((_, i) => !gone.has(i));
+}
+
 export function buildPage(page) {
-  const toks = fixSpaces(page.tokens).filter(t => t.text.trim());
+  const toks = joinThousands(fixSpaces(page.tokens).filter(t => t.text.trim()));
   const sorted = [...toks].sort((p, q) => p.base - q.base || p.x - q.x), rows = [];
   for (const t of sorted) {
     const r = rows.at(-1);
@@ -64,7 +81,20 @@ export function buildPage(page) {
   }
   // stampe con la "s" al posto dello spazio anche fra minuscole: si confronta ignorando tutte le S
   const loose = page.tokens.filter(t => /[A-Z]{3,}s(?:[A-Z]|$)/.test(t.text)).length >= 2;
-  return { loose, n: page.n, width: page.width, height: page.height, source: page.source, rows, cells, stacked };
+  // tabelle con le colonne ANNO e MESE: i valori sotto ANNO sono progressivi, non del mese
+  const year = new Set();
+  for (const [i, r] of rows.entries()) {
+    const month = r.cells.some(c => /^(?:MESE|MENSILE|MENSILI|DELMESE|MESECORRENTE)$/.test(c.key));
+    const Y = r.cells.filter(c => /^(?:ANNO|ANNUALE|ANNUALI|ANNOINCORSO|PROGR|PROGRESSIV[OI]|AP|AC)$/.test(c.key));
+    if (!month || !Y.length || r.cells.some(c => c.num)) continue;
+    const mid = c => (c.x0 + c.x1) / 2, heads = r.cells.filter(isLabel);
+    for (let j = i + 1; j < rows.length && rows[j].base - r.base < 190; j++) {
+      const vals = rows[j].cells.filter(c => c.num);
+      if (!vals.length) { if (rows[j].cells.filter(isLabel).length >= 3) break; continue; }
+      for (const c of vals) if (Y.includes(heads.reduce((b, h) => Math.min(Math.abs(mid(h) - mid(c)), Math.abs(h.x1 - c.x1)) < Math.min(Math.abs(mid(b) - mid(c)), Math.abs(b.x1 - c.x1)) ? h : b))) year.add(c);
+    }
+  }
+  return { loose, year, n: page.n, width: page.width, height: page.height, source: page.source, rows, cells, stacked };
 }
 
 export const refOf = c => ({ page: c.page, x: c.x0, y: c.y, w: c.x1 - c.x0, h: c.h });
@@ -93,8 +123,9 @@ export function findLabels(pg, re, { stacked = true } = {}) {
 }
 
 /** Valori numerici plausibili per un'etichetta: a destra sulla stessa riga, oppure sotto nella sua casella. */
-export function valuesFor(pg, L, { minDec = 2, maxDec = 5, reach = 0.85, down } = {}) {
-  const ok = c => c.num && c.num.dec >= minDec && c.num.dec <= maxDec;
+export function valuesFor(pg, L, { minDec = 2, maxDec = 5, reach = 0.85, down, year = false } = {}) {
+  const skip = c => !year && pg.year?.has(c);
+  const ok = c => c.num && !skip(c) && c.num.dec >= minDec && c.num.dec <= maxDec;
   const parts = L.cell.parts ?? [L.cell];
   const side = pg.cells.filter(c => !parts.includes(c) && c.x0 >= L.x1 - 1 && Math.abs(c.base - L.base) <= 0.55 * Math.max(L.fs, 5)).sort((a, b) => a.x0 - b.x0);
   const out = [];
@@ -102,8 +133,16 @@ export function valuesFor(pg, L, { minDec = 2, maxDec = 5, reach = 0.85, down } 
     for (const c of side) {
       if (c.x0 - L.x1 > reach * pg.width) break;
       if (isLabel(c) && !/^(EURO?|E|ORE|GG|DI|IMPORTO)$/.test(c.key)) break;
+      if (skip(c)) continue;
       if (ok(c)) { out.push({ cell: c, how: 'right', d: c.x0 - L.x1 }); break; }
     }
+  }
+  if (pg.captions) { // didascalie sotto i valori
+    if (!out.length) {
+      const up = pg.cells.filter(c => c.base < L.base - 0.45 * L.fs && c.base >= L.base - 2.4 * L.fs && ok(c) && c.x1 > L.x0 + 1 && c.x0 < Math.max(L.x1, (side[0]?.x0 ?? pg.width) - 4)).sort((a, b) => b.base - a.base || a.x0 - b.x0)[0];
+      if (up) out.push({ cell: up, how: 'above', d: L.base - up.base });
+    }
+    return out;
   }
   const inner = L.tail ? L.cell.words.find(w => w.x0 > L.x1 - 1) : null; // altra etichetta fusa nella stessa cella
   const next = side[0];

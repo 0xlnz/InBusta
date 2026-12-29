@@ -186,7 +186,7 @@ const REGOLE = [
     const mesi = new Set(c.stessoAnno.filter((p) => periodoDi(p).month).map((p) => p.period.month)).size;
     if (mesi < 2 && tot < 40) return null;
     const rule = 'D.Lgs. 66/2003, art. 5, c. 3: 250 ore l\'anno se il contratto collettivo non dice altro';
-    const nota = 'Il conteggio usa le ore stampate e può comprendere lavoro notturno o festivo che non è straordinario.';
+    const nota = `${con.some((p) => p.buckets.straordinariOreParziali) ? 'In qualche riga le ore non sono leggibili, quindi il totale può essere più alto. ' : ''}Il conteggio usa le ore stampate e può comprendere lavoro notturno o festivo che non è straordinario.`;
     if (tot > 250) return { tone: 'warn', title: `Nel ${c.anno} risultano ${nf(tot)} ore extra`, body: `Superano le 250 ore annue previste dalla legge quando il contratto collettivo non fissa un limite diverso. ${nota} Controlla il limite del tuo contratto.`, rule };
     return { tone: tot >= 200 ? 'warn' : 'info', title: `${nf(tot)} ore extra nel ${c.anno}, su ${mesi === 1 ? 'un mese caricato' : `${mesi} mesi caricati`}`, body: `Il limite di legge, se il contratto collettivo non dice altro, è 250 ore l'anno: ne mancano ${nf(250 - tot)}. ${nota}`, rule };
   } },
