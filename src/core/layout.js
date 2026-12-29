@@ -28,9 +28,12 @@ function joinThousands(toks) {
   for (let i = 1; i < s.length; i++) {
     if (!/^\d{3}(?:,\d{2}-?)$/.test(s[i].text) || !/^-?[1-9]\d{0,2}$/.test(s[i - 1].text) || !tight(s[i - 1], s[i])) continue;
     // "RATA 3 250,00": il primo numero può appartenere alla descrizione
-    hits.push({ i, sure: !tight(s[i - 2], s[i - 1]) || /^(?:€|EURO?)$/i.test(s[i - 2].text) });
+    const before = tight(s[i - 2], s[i - 1]) ? s[i - 2].text : null;
+    if (!before) hits.push({ i, sure: true });
+    else if (/^(?:€|EURO?)$|:$|TOTAL|COMPETENZ|TRATTENUT|NETTO|PAGARE|BUSTA|LORD/i.test(before)) hits.push({ i, sure: false });
   }
-  if (!hits.some(h => h.sure)) return toks;
+  // una coppia sola può essere un codice o una quantità accanto all'importo
+  if (hits.filter(h => h.sure).length < 2) return toks;
   const gone = new Set();
   for (const { i } of hits) { const a = s[i - 1], b = s[i]; s[i] = { ...b, text: a.text + '.' + b.text, x: a.x, w: b.x + b.w - a.x }; gone.add(i - 1); }
   return s.filter((_, i) => !gone.has(i));
@@ -89,11 +92,15 @@ export function buildPage(page) {
   for (const [i, r] of rows.entries()) {
     const month = r.cells.some(c => /^(?:MESE|MENSILE|MENSILI|DELMESE|MESECORRENTE)$/.test(c.key));
     const Y = r.cells.filter(c => /^(?:ANNO|ANNUALE|ANNUALI|ANNOINCORSO|PROGR|PROGRESSIV[OI]|AP|AC)$/.test(c.key));
-    if (!month || !Y.length || r.cells.some(c => c.num)) continue;
+    if (!month || !Y.length || r.cells.some(c => c.num || /20\d\d|GENNAIO|FEBBRAIO|MARZO|APRILE|MAGGIO|GIUGNO|LUGLIO|AGOSTO|SETTEMBRE|OTTOBRE|NOVEMBRE|DICEMBRE/.test(c.key || c.text))) continue;
+    let base = r.base;
     const mid = c => (c.x0 + c.x1) / 2, heads = r.cells.filter(isLabel);
-    for (let j = i + 1; j < rows.length && rows[j].base - r.base < 190; j++) {
-      const vals = rows[j].cells.filter(c => c.num);
-      if (!vals.length) { if (rows[j].cells.filter(isLabel).length >= 3) break; continue; }
+    for (let j = i + 1; j < rows.length && rows[j].base - base < 3.6 * r.fs; j++) {
+      const vals = rows[j].cells.filter(c => c.num), labels = rows[j].cells.filter(isLabel).length;
+      // la tabella finisce dove una riga porta più etichette, ognuna col suo importo
+      if (labels > Y.length) break;
+      if (!vals.length) continue;
+      base = rows[j].base;
       for (const c of vals) if (Y.includes(heads.reduce((b, h) => Math.min(Math.abs(mid(h) - mid(c)), Math.abs(h.x1 - c.x1)) < Math.min(Math.abs(mid(b) - mid(c)), Math.abs(b.x1 - c.x1)) ? h : b))) year.add(c);
     }
   }
@@ -143,7 +150,9 @@ export function valuesFor(pg, L, { minDec = 2, maxDec = 5, reach = 0.85, down, y
   if (pg.captions) { // didascalie sotto i valori
     if (!out.length) {
       const up = pg.cells.filter(c => c.base < L.base - 0.45 * L.fs && c.base >= L.base - 2.4 * L.fs && ok(c) && c.x1 > L.x0 + 1 && c.x0 < Math.max(L.x1, (side[0]?.x0 ?? pg.width) - 4)).sort((a, b) => b.base - a.base || a.x0 - b.x0)[0];
-      if (up) out.push({ cell: up, how: 'above', d: L.base - up.base });
+      // un valore appartiene all'etichetta più vicina: se ne ha una altrettanto vicina sopra, il riquadro è normale
+      const own = pg.captions !== 'strict' || !up || !pg.cells.some(c => isLabel(c) && c.base < up.base - 0.45 * up.fs && up.base - c.base <= L.base - up.base + 1 && c.x0 < up.x1 + 2 && c.x1 > up.x0 - 60);
+      if (up && own) out.push({ cell: up, how: 'above', d: L.base - up.base });
     }
     return out;
   }

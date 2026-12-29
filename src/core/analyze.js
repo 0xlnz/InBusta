@@ -25,8 +25,9 @@ export function analyze(rawPages) {
   const pages = readable.map(buildPage);
   if (!pages.some(p => p.cells.length > 5)) return { docs: [], rejected: { kind: 'vuoto', message: 'In questo file non c’è testo leggibile.' } };
   const heads = pages.map(pg => {
-    const period = readPeriod([pg]), t = readTotals([pg]), own = !!t.netto && readTables(pg).length > 0;
-    return { pg, period: period.month && period.score >= 4 ? period : null, closes: t.closes, netto: t.netto?.v, comp: t.competenze?.v, own };
+    const period = readPeriod([pg]), t = readTotals([pg]), own = t.netto?.v > 0 && readTables(pg).length > 0, text = pg.rows.map(r => r.cells.map(c => c.text).join(' ')).join('\n').toUpperCase(), who = readPeople([pg]).person;
+    return { pg, period: period.month && period.score >= 4 ? period : null, closes: t.closes, netto: t.netto?.v, comp: t.competenze?.v, own, who,
+      carry: /\bRIPORT[OI]\b|A RIPORTARE|\bSEGUE\b|\bPAG(?:INA|\.)?\s*\d+\s*(?:DI|\/)\s*[2-9]\b/.test(text), months: [...new Set(text.match(/(?:GENNAIO|FEBBRAIO|MARZO|APRILE|MAGGIO|GIUGNO|LUGLIO|AGOSTO|SETTEMBRE|OTTOBRE|NOVEMBRE|DICEMBRE)\s+20\d\d|\b(?:0[1-9]|1[0-2])[/.-]20\d\d/g))].sort().join() };
   });
   const groups = [];
   for (const h of heads) {
@@ -34,10 +35,11 @@ export function analyze(rawPages) {
     const differs = g?.period && h.period && (g.period.month !== h.period.month || g.period.year !== h.period.year || g.period.kind !== h.period.kind);
     // stessa pagina stampata due volte: vale una volta sola
     const amounts = pg => pg.cells.filter(c => c.num?.dec === 2).map(c => c.text).join(' ');
-    if (g?.closes && h.closes && !differs && amounts(g.pages.at(-1)) === amounts(h.pg)) continue;
+    if (g?.closes && h.closes && !differs && g.months === h.months && amounts(g.pages.at(-1)) === amounts(h.pg)) continue;
     // due pagine con tabella e netto propri sono due cedolini, anche se il mese è lo stesso
-    const again = ((g?.closes && h.closes) || (g?.own && h.own)) && (g.netto !== h.netto || g.comp !== h.comp);
-    if (!g || differs || again) groups.push({ pages: [h.pg], period: h.period, closes: h.closes, own: h.own, netto: h.netto, comp: h.comp });
+    const others = g?.who.cf && h.who.cf ? g.who.cf.v !== h.who.cf.v : !!(g?.who.nome && h.who.nome && g.who.nome.v !== h.who.nome.v);
+    const again = ((g?.closes && h.closes) || (g?.own && h.own && (others || !(g.carry || h.carry)))) && (g.netto !== h.netto || g.comp !== h.comp);
+    if (!g || differs || again) groups.push({ pages: [h.pg], period: h.period, closes: h.closes, own: h.own, netto: h.netto, comp: h.comp, who: h.who, carry: h.carry, months: h.months });
     else { g.pages.push(h.pg); g.period ??= h.period; if (h.closes || (h.own && !g.closes)) Object.assign(g, { closes: h.closes, own: h.own, netto: h.netto, comp: h.comp }); }
   }
   const docs = [];
@@ -58,19 +60,24 @@ export function analyze(rawPages) {
 }
 
 function readOne(pages, text, index) {
-  const tables = [];
-  for (const pg of pages) {
-    const own = readTables(pg), last = tables.at(-1);
-    tables.push(...(own.length || !last || last.page === pg.n ? own : readTables(pg, last)));
-  }
-  let extraDed = [];
+  let tables = pages.flatMap(pg => readTables(pg)), extraDed = [];
   const S = (l, side) => sum(l.filter(i => i.side === side), i => i.amount);
-  const sums = tables.length ? ['zone', 'right', 'center'].map(s => toItems(tables, s)).map(l => ({ comp: S(l, 'comp'), tratt: S(l, 'tratt') })) : [];
-  let totals = readTotals(pages, [], sums);
+  const addUp = () => (tables.length ? ['zone', 'right', 'center'].map(s => toItems(tables, s)).map(l => ({ comp: S(l, 'comp'), tratt: S(l, 'tratt') })) : []);
+  let sums = addUp(), totals = readTotals(pages, [], sums);
+  // pagine senza intestazione che continuano la tabella: servono solo se le righe già lette non bastano
+  if (tables.length && pages.length > 1 && !(totals.closes && sums.some(s => near(s.comp, totals.competenze.v) && near(Math.abs(s.tratt), Math.abs(totals.trattenute.v))))) {
+    const more = [];
+    for (const pg of pages) {
+      const own = tables.filter(t => t.page === pg.n), last = more.at(-1);
+      more.push(...(own.length || !last || last.page === pg.n ? own : readTables(pg, last)));
+    }
+    if (more.length > tables.length) { tables = more; sums = addUp(); totals = readTotals(pages, [], sums); }
+  }
   if (!totals.closes) { // didascalie stampate sotto i valori invece che sopra
     for (const pg of pages) pg.captions = true;
     const t = readTotals(pages, [], sums);
-    if (t.closes) totals = t; else for (const pg of pages) pg.captions = false;
+    if (t.closes) totals = t;
+    for (const pg of pages) pg.captions = t.closes ? 'strict' : false;
   }
   const boxes = readBoxes(pages, tables);
   if (!totals.closes) { // stampe in cui il "totale trattenute" non comprende contributi e IRPEF
@@ -115,12 +122,30 @@ function readOne(pages, text, index) {
 /** Righe stampate dopo un primo netto (acconti, cessione, rimborsi): entrano nel conto solo se spiegano la differenza al centesimo. */
 function postNet(t, items) {
   const f = t.postNetto, diff = round2(f.v - t.netto.v), P = f.parts;
-  const sign = p => { const c = classify(p.label), n = keyOf(p.label); return p.v < 0 || /RIMB|ACCREDIT|ARRPREC|INTEGRAZ|BONUS|PREMIO/.test(n) ? 1 : CATEGORIES[c]?.side === 'comp' && !/TRATT|RECUP|ACCONT|ANTICIP/.test(n) ? 1 : -1; };
+  // netto diviso fra due conti: la somma dei versamenti è il netto, non c'è niente da togliere
+  const pay = P.filter(p => /BANCA|IBAN|BONIFIC|CONTO|CONTANT|ACCREDIT|ASSEGNOCIRC|ASSEGNOBANC|^CC/.test(keyOf(p.label)));
+  if (diff < 0 && pay.length && near(sum(pay, p => Math.abs(p.v)) + f.v, t.netto.v)) return [];
+  if (Math.abs(diff) < 1) { t.arr = round2((t.arr || 0) + diff); t.netto = { v: f.v, how: 'letto', ref: f.ref, ok: true }; return []; }
+  // segni possibili di ogni riga: certi se l'etichetta dice trattenuta o rimborso, altrimenti nessuno
+  const signs = p => {
+    const n = keyOf(p.label), c = classify(p.label);
+    if (pay.includes(p)) return [];
+    if (/^ARR/.test(n)) return [1, -1];
+    if (/^ANTICIP/.test(n)) return [-1, 1];
+    if (/TRATT(?!AMENTO|INTEGR)|RECUP|RITENUT|ACCONT|CESSION|PIGNOR|PRESTIT|SINDACA|DEBITO|QUINTO|FINANZIAM/.test(n)) return [-1];
+    if (/RIMB|CREDITO|INTEGRAT|INTEGRAZ|BONUS|PREMIO|730/.test(n) || CATEGORIES[c]?.side === 'comp') return [1];
+    return /^(?:trattenute|imposte|contributi|previdenza)/.test(c) && c !== 'trattenute.varie' ? [-1] : [];
+  };
   let best = null;
-  for (let m = 1; m < 1 << P.length; m++) {
-    const pick = P.filter((_, i) => m >> i & 1);
-    if (near(sum(pick, p => sign(p) * Math.abs(p.v)), diff) && (!best || pick.length < best.length)) best = pick;
-  }
+  (function walk(i, left, pick) {
+    if (pick.length && near(left, 0)) { if (!best || pick.length < best.length) best = pick; return; }
+    if (i === P.length || pick.length > 6) return;
+    walk(i + 1, left, pick);
+    for (const s of signs(P[i])) walk(i + 1, round2(left - s * Math.abs(P[i].v)), [...pick, { ...P[i], s }]);
+  })(0, diff, []);
+  const sign = p => p.s;
+  for (const p of (best ?? []).filter(p => /^ARR/.test(keyOf(p.label)))) t.arr = round2((t.arr || 0) + p.s * Math.abs(p.v));
+  if (best) best = best.filter(p => !/^ARR/.test(keyOf(p.label)));
   if (!best) return [`Oltre al netto di ${eur(t.netto.v)} il cedolino riporta «${f.label}» ${eur(f.v)}: non riesco a spiegare la differenza, controlla quale importo hai ricevuto.`];
   const add = (key, side, word) => {
     const l = best.filter(p => (sign(p) > 0) === (side === 'comp'));
@@ -243,6 +268,8 @@ function chooseItems(pages, tables, totals, boxes) {
   const C = totals.competenze?.v, T = totals.trattenute ? round2(totals.trattenute.v) : undefined;
   const tries = [];
   if (tables.length) for (const s of ['zone', 'right', 'center']) tries.push(toItems(tables, s));
+  // segno meno nella colonna trattenute: si prova anche l'altra lettura, decide il totale stampato
+  if (tables.length && T !== undefined) for (const flip of [false, true]) for (const s of ['zone', 'right', 'center']) { const l = toItems(tables, s, flip); if (l.length) tries.push(l); }
   if (!tables.length || tries.every(t => t.length < 2)) tries.push(looseItems(pages.flatMap(pg => readLoose(pg))));
   let best = null;
   for (const [k, items] of tries.entries()) {

@@ -16,6 +16,8 @@ const HEAD = [
   ['code', /CODICE|COD|CODVOCE|VOCE|CODICEVOCE/],
   ['desc', /VOCIVARIABILIDELMESE|DESCRIZIONEVOCE|DESCRIZIONE|DESCRIZIONEVOCI|VOCI|VOCEDESCRIZIONE|CODICEDESCRIZIONE|CODICEDESCRIZIONEVOCE|CODDESCRIZIONE|VOCEDIRETRIBUZIONE|VOCERETRIBUTIVA|DESCRIZIONEDELLAVOCE|CAUSALE/],
 ];
+// parole che nel testo corrente capitano spesso: valgono solo se occupano da sole la cella
+const GENERIC = /^(?:COMPENSI|EMOLUMENTI|RETRIBUZIONI|ASSEGNI|AVERE|DARE|ACREDITO|AFAVORE|ADEBITO)$/;
 const roleOf = key => HEAD.find(([, re]) => new RegExp(`^(?:${re.source})$`).test(key))?.[0] ?? null;
 
 /** Riga di intestazione: almeno COMPETENZE e TRATTENUTE, oppure descrizione + colonna unica. */
@@ -34,7 +36,7 @@ function headerAt(pg, i) {
       while (k < c.words.length) {
         let done = false;
         for (let e = Math.min(c.words.length, k + 4); e > k; e--) {
-          const key = c.key.slice(c.words[k].at, c.words[e]?.at ?? c.key.length), role = roleOf(key);
+          const key = c.key.slice(c.words[k].at, c.words[e]?.at ?? c.key.length), role = GENERIC.test(key) ? null : roleOf(key);
           if (role) { add(role, key, c.words[k].x0, c.words[e - 1].x1); k = e; done = true; break; }
         }
         if (!done) { add('other', c.key.slice(c.words[k].at, c.words[k + 1]?.at ?? c.key.length), c.words[k].x0, c.words[k].x1); k++; }
@@ -175,7 +177,7 @@ const STRATEGIES = {
 };
 
 /** Trasforma le righe grezze in voci con un modo di assegnare le colonne. */
-export function toItems(tables, strategy) {
+export function toItems(tables, strategy, flip = null) {
   const items = [];
   for (const t of tables) {
     const cols = t.header.cols.filter(c => c.role !== 'other' || c.x0 > Math.max(...t.moneyCols.map(m => m.x1)));
@@ -192,7 +194,10 @@ export function toItems(tables, strategy) {
   const all = items.flat().filter(Boolean);
   // trattenute stampate col segno meno nella loro colonna: è il modo di scriverle, non un rimborso
   const T = all.filter(i => i.side === 'tratt' && i.own && i.amount), core = T.filter(i => /^(contributi\.|imposte\.irpef$)/.test(i.cat)), test = core.length ? core : T;
-  if (test.length && test.every(i => i.amount < 0)) for (const i of T) i.amount = -i.amount || 0;
+  // Senza un totale che lo confermi servono indizi forti: contributi negativi, o più righe tutte negative.
+  const likely = test.length && test.every(i => i.amount < 0), sure = likely && (core.some(i => /^contributi/.test(i.cat)) || (T.length > 1 && T.every(i => i.amount < 0)));
+  if (flip === true && !likely) return [];
+  if (flip ?? sure) for (const i of T) i.amount = -i.amount || 0;
   for (const i of all) delete i.own;
   return all;
 }
@@ -231,7 +236,8 @@ function makeItem(l, got) {
 function guessSide(desc, v) {
   if (v < 0) return 'tratt';
   const cat = classify(desc), s = CATEGORIES[cat]?.side;
-  if (s === 'tratt' && /^(?:RIMB|RESTIT|CREDITO)|A CREDITO/.test(normalize(desc)) && !/DEBITO/.test(normalize(desc))) return 'comp';
+  // rimborso d'imposta o di contributi: soldi in entrata. Il rimborso di un prestito invece è una trattenuta.
+  if (/^(?:imposte|contributi)\./.test(cat) && s === 'tratt' && /^(?:RIMB\w*|CREDITO|RESTIT\w* (?:IRPEF|RIT\w*|CONTR\w*|IMPOST\w*))\b|A CREDITO/.test(normalize(desc)) && !/DEBITO/.test(normalize(desc))) return 'comp';
   return s === 'tratt' ? 'tratt' : s === 'info' ? 'info' : 'comp';
 }
 function item(l, side, amount, qty, base, pct) {

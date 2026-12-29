@@ -130,3 +130,110 @@ test('una pagina fittissima viene rifiutata subito', () => {
   assert.equal(analyze([{ n: 1, width: 595, height: 842, source: 'pdf', tokens }]).rejected.kind, 'fitto');
   assert.ok(Date.now() - t < 500);
 });
+
+// ——— Seconda revisione: buste comuni che le regole qui sopra avevano cominciato a leggere male ———
+const std = (label = 'NETTO A PAGARE', n = 1) => foot(body(top(n)), '2.100,00', '493,00', '1.607,00', label);
+const intro = (...rows) => { const p = new Page(1).row([30, 'ALFA SRL'], ...rows[0]); for (const r of rows.slice(1)) p.row(...r); return p.row([30, 'COGNOME E NOME'], [200, 'ROSSI MARIO']).gap(12); };
+const std2 = p => foot(body(p), '2.100,00', '493,00', '1.607,00');
+const box = (label, value, x = 30) => [[x, label], [x + 170, value, R]];
+
+test('netto diviso fra due conti: resta il netto intero', () => {
+  const a = std().row([250, 'BONIFICO BANCA ALFA'], [420, '1.000,00', R], [450, 'NETTO ACCREDITATO'], [560, '607,00', R]);
+  const b = std().gap(12).row([30, 'IBAN IT00A 1'], [250, 'BANCA ALFA'], [420, '1.000,00', R]).row([30, 'BANCA BETA'], [250, 'NETTO ACCREDITATO'], [420, '607,00', R]);
+  for (const p of [a, b]) { const [d] = docs(p); assert.deepEqual([nums(d), d.items.length, d.confidence], [[2100, 493, 1607], 3, 1]); }
+});
+test('arrotondamento fra netto e netto a pagare: spiegato, senza avviso', () => {
+  for (const [arr, net] of [['0,27', '1.607,00'], ['0,73-', '1.606,00']]) {
+    const p = head(top()).row([80, 'RETRIBUZIONE ORDINARIA'], [480, '2.100,00', R]).row([80, 'CONTRIBUTO IVS'], [560, '193,00', R]).row([80, 'IRPEF'], [560, '300,27', R]);
+    const [d] = docs(foot(p, '2.100,00', '493,27', '1.606,73', 'NETTO').row([250, 'ARROTONDAMENTO'], [420, arr, R], [450, 'NETTO A PAGARE'], [560, net, R]));
+    assert.deepEqual([d.totals.netto.v, d.totals.arrotondamento, d.warnings], [arr === '0,27' ? 1607 : 1606, arr === '0,27' ? 0.27 : -0.73, []]);
+  }
+});
+test('somme aggiunte dopo il primo netto', () => {
+  const [d] = docs(std('NETTO').row([250, 'CREDITO 730'], [420, '500,00', R], [450, 'NETTO A PAGARE'], [560, '2.107,00', R]));
+  assert.deepEqual([nums(d), d.warnings], [[2600, 493, 2107], []]);
+});
+test('i rimborsi nella colonna trattenute restano rimborsi', () => {
+  const boxes = p => p.gap().row([30, 'TOTALE CONTRIBUTI'], [150, 'IRPEF NETTA']).row([90, '193,00', R], [190, '300,00', R]);
+  const a = head(top()).row([80, 'RETRIBUZIONE ORDINARIA'], [480, '2.100,00', R]).row([80, 'RIMBORSO IRPEF DA 730'], [560, '-900,00', R]);
+  const [d] = docs(foot(boxes(a), '2.100,00', '-407,00', '2.507,00'));
+  assert.deepEqual([nums(d), d.items.find(i => /730/.test(i.desc)).amount], [[2100, -407, 2507], -900]);
+  const b = head(top()).row([80, 'GRATIFICA'], [480, '500,00', R]).row([80, 'IRPEF'], [560, '-250,00', R]);
+  const [e] = docs(foot(b, '500,00', '-250,00', '750,00'));
+  assert.deepEqual([nums(e), e.items[1].amount], [[500, -250, 750], -250]);
+});
+test('un netto parziale con riporto non spezza il cedolino', () => {
+  const p = head(top()).row([80, 'RETRIBUZIONE ORDINARIA'], [480, '2.100,00', R]).row([80, 'A RIPORTARE'], [480, '2.100,00', R]).gap().row([450, 'NETTO A PAGARE'], [560, '2.100,00', R]);
+  const q = head(top(2)).row([80, 'RIPORTO'], [480, '2.100,00', R]).row([80, 'CONTRIBUTO IVS'], [560, '193,00', R]).row([80, 'IRPEF'], [560, '300,00', R]);
+  const l = docs(p, foot(q, '2.100,00', '493,00', '1.607,00'));
+  assert.deepEqual([l.length, nums(l[0])], [1, [2100, 493, 1607]]);
+  const z = head(top()).row([80, 'RETRIBUZIONE ORDINARIA'], [480, '2.100,00', R]).gap().row([450, 'NETTO A PAGARE'], [560, '0,00', R]);
+  const w = head(top(2)).row([80, 'CONTRIBUTO IVS'], [560, '193,00', R]).row([80, 'IRPEF'], [560, '300,00', R]);
+  assert.equal(docs(z, foot(w, '2.100,00', '493,00', '1.607,00')).length, 1);
+});
+test('un elenco di prestiti in seconda pagina non aggiunge trattenute', () => {
+  const q = new Page(2).row([30, 'ROSSI MARIO'], [400, 'MARZO 2026']).gap(12).row([80, 'PRESTITO RESIDUO'], [560, '3.000,00', R]).row([80, 'CESSIONE QUINTO'], [560, '250,00', R]);
+  const [d] = docs(std(), q);
+  assert.deepEqual([d.items.filter(i => i.side === 'tratt').length, d.confidence], [2, 1]);
+});
+test('una frase dentro la tabella non è una nuova intestazione', () => {
+  for (const s of ['ASSEGNI NUCLEO FAMILIARE E TRATTENUTE SINDACALI', 'LE RETRIBUZIONI E LE RITENUTE SONO CALCOLATE SECONDO IL CCNL']) {
+    const p = body(top()).row([80, s]).row([80, 'ADDIZIONALE REGIONALE'], [560, '30,00', R]).row([80, 'TRATT. SINDACALE'], [560, '10,00', R]);
+    const [d] = docs(foot(p, '2.100,00', '533,00', '1.567,00'));
+    assert.deepEqual([d.items.length, d.confidence], [5, 1], s);
+  }
+});
+test('codici e rate accanto agli importi non diventano migliaia', () => {
+  const p = head(top()).row([80, 'RETRIBUZIONE'], [480, '800,00', R]).row([80, 'CONTRIBUTO IVS'], [520, '9'], [560, '173,52', R]).row([80, 'IRPEF'], [560, '26,48', R]);
+  assert.equal(docs(foot(p, '800,00', '200,00', '600,00'))[0].items[1].amount, 173.52);
+  const q = head(top()).row([80, 'RETRIBUZIONE ORDINARIA'], [480, '2 500,00', R]).row([80, 'CONTRIBUTO IVS'], [560, '229,75', R]).row([80, 'IRPEF'], [560, '400,00', R]).row([80, 'CESSIONE QUINTO STIPENDIO'], [560, 'RATA 12 250,00', R]);
+  const [d] = docs(foot(q, '2 500,00', '879,75', '1 620,25'));
+  assert.deepEqual([nums(d), d.items.at(-1).amount], [[2500, 879.75, 1620.25], 250]);
+});
+test('ferie e permessi in riquadri affiancati: il residuo resta residuo', () => {
+  const G = ['MATURATO', 'GODUTO', 'RESIDUO'], xs = [80, 150, 220, 300, 370, 440];
+  const p = std().gap(10).row([120, 'FERIE'], [320, 'PERMESSI ROL']).row(...xs.map((x, i) => [x, G[i % 3]])).row(...['6,50', '5,00', '12,00', '4,00', '2,00', '20,00'].map((v, i) => [xs[i] + 28, v, R]));
+  assert.deepEqual(docs(p)[0].leave.map(l => [l.kind, l.prev?.v, l.balance.v, l.balance.how]), [['ferie', undefined, 12, 'letto'], ['rol', undefined, 20, 'letto']]);
+});
+test('un 13 o un 14 vicino al mese non fa una mensilità aggiuntiva', () => {
+  for (const p of [intro([], [[30, 'VIA ROMA 14'], [120, 'MARZO 2026']]), intro([[380, 'N. MENSILITA 14']], [[380, 'MARZO 2026']]), intro([[300, 'FILIALE 13'], [380, 'MARZO 2026']])]) assert.equal(docs(std2(p))[0].period.kind, 'mensile');
+});
+test('il periodo delle presenze non vince sul mese di paga', () => {
+  const a = intro([[380, 'MESE RETRIBUITO'], [470, '03/2026']], [[30, 'PERIODO PRESENZE DAL 01/02/2026 AL 28/02/2026']]);
+  const b = intro([[380, 'CEDOLINO PAGA MARZO 2026']], [[30, 'PERIODO PRESENZE'], [120, 'DAL 01/02/2026 AL 28/02/2026']]);
+  const c = intro([[380, 'MESE RETRIBUITO'], [470, '03/2026']], [[30, 'PERIODO COMPORTO DAL 15/03/2026 AL 14/04/2026']]);
+  for (const p of [a, b, c]) assert.equal(docs(std2(p))[0].period.month, 3);
+});
+test('i totali subito sotto il riquadro MESE / ANNO sono del mese', () => {
+  const p = body(top()).gap().row([30, 'DATI FISCALI'], [200, 'MESE'], [300, 'ANNO']).row([30, 'IMPONIBILE FISCALE'], [216, '1.907,00', R], [316, '17.163,00', R]).row([30, 'IRPEF NETTA'], [216, '300,00', R], [316, '2.700,00', R]);
+  const [d] = docs(foot(p, '2.100,00', '493,00', '1.607,00'));
+  assert.deepEqual([nums(d), d.totals.netto.how, d.bases.fiscale.v], [[2100, 493, 1607], 'letto', 1907]);
+});
+test('«CEDOLINO N. 3 MARZO 2026» è un mese, non una data', () => {
+  const one = (n, s) => { const p = new Page(n).row([30, 'ALFA SRL'], [380, s]).row([30, 'COGNOME E NOME'], [200, 'ROSSI MARIO']).gap(12); return std2(p); };
+  assert.deepEqual(docs(one(1, 'CEDOLINO N. 3 MARZO 2026'), one(2, 'CEDOLINO N. 4 APRILE 2026')).map(d => d.period.month), [3, 4]);
+});
+test('nei mesi di assenza il TFR sulla paga piena si legge', () => {
+  const p = head(top()).row([80, 'CONGEDO PARENTALE 30%'], [480, '1.200,00', R]).row([80, 'IRPEF'], [560, '120,00', R]);
+  const [d] = docs(foot(p, '1.200,00', '120,00', '1.080,00').gap(10).row(...box('RETRIBUZIONE UTILE TFR', '4.000,00')).row(...box('QUOTA TFR', '276,30')));
+  assert.deepEqual([d.tfr.utile?.v, d.tfr.quota?.v], [4000, 276.3]);
+});
+test('totale imponibile da solo e riquadro progressivo a sinistra', () => {
+  const [d] = docs(std().gap(10).row(...box('TOTALE IMPONIBILE INPS', '2.100,00')).row(...box('TOTALE IMPONIBILE FISCALE', '1.907,00')));
+  assert.deepEqual([d.bases.inps?.v, d.bases.fiscale?.v], [2100, 1907]);
+  const [e] = docs(std().gap(10).row([30, 'IMPIEGATO PROGRAMMATORE']).row(...box('IMPONIBILE INPS', '2.100,00')).row(...box('IMPONIBILE FISCALE', '1.907,00')));
+  assert.deepEqual([e.bases.inps?.v, e.bases.fiscale?.v], [2100, 1907]);
+});
+test('restituire un prestito è una trattenuta anche con una sola colonna importi', () => {
+  for (const [s, cat] of [['RIMBORSO PRESTITO', 'trattenute.prestito'], ['RESTITUZIONE BONUS IRPEF', 'bonus_fiscali.recupero'], ['RESTITUZIONE ANTICIPO', 'trattenute.acconto']]) {
+    const p = top().row([30, 'COD'], [80, 'DESCRIZIONE'], [300, 'QUANTITA'], [380, 'BASE'], [480, 'IMPORTO', R]);
+    for (const [t, a] of [['RETRIBUZIONE ORDINARIA', '2.100,00'], ['CONTRIBUTO IVS', '193,00'], ['IRPEF', '300,00'], [s, '100,00']]) p.row([80, t], [480, a, R]);
+    const [d] = docs(foot(p, '2.100,00', '593,00', '1.507,00')), i = d.items.at(-1);
+    assert.deepEqual([i.side, i.cat, d.confidence], ['tratt', cat, 1], s);
+  }
+});
+test('IRPEF divisa fra riga del mese e conguaglio', () => {
+  const p = head(top()).row([80, 'RETRIBUZIONE ORDINARIA'], [480, '2.100,00', R]).row([80, 'CONTRIBUTO IVS'], [560, '193,00', R]).row([80, 'IRPEF'], [560, '50,00', R]).row([80, 'CONGUAGLIO IRPEF'], [560, '250,00', R]);
+  const [d] = docs(foot(p, '2.100,00', '493,00', '1.607,00').gap(10).row(...box('IRPEF LORDA', '500,00')).row(...box('DETRAZIONI', '200,00')).row(...box('IRPEF NETTA', '300,00')));
+  assert.deepEqual([d.bases.irpefLorda.v, d.bases.detrazioni.v, d.bases.irpefNetta.v], [500, 200, 300]);
+});
