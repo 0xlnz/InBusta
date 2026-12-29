@@ -119,8 +119,9 @@ table { border-collapse: collapse; width: 100%; } th { text-align: left; font-we
 @media (max-width: 640px) {
   .sec { padding-top: 60px; } .window { padding: 18px 20px 24px; border-radius: 14px; } .window-label { font-size: 17px; } .time { grid-template-columns: 1fr; } .notice { flex-direction: column; align-items: flex-start; }
   .leave { grid-template-columns: 1fr; } .sliders { grid-template-columns: 1fr; } .search { grid-template-columns: 1fr; }
-  .hide-s { display: none; } .only-s { display: block; padding: 0 0 8px 22px; } .items th:first-child { width: 52%; } .items td, .grp td { padding-left: 6px; } .items { font-size: 15px; } .items thead th { font-size: 14px; } .items .explain td { font-variant-numeric: normal; } .explain td { padding: 14px 14px 4px !important; } .items .num::after { inset-inline: -3px; }
+  .hide-s { display: none; } .only-s { display: block; padding: 0 0 8px 22px; } .items th:first-child { width: 46%; } .items th { hyphens: auto; } .items td, .grp td { padding-left: 6px; } .items { font-size: 15px; } .items thead th { font-size: 13px; } .items .explain td { font-variant-numeric: normal; } .explain td { padding: 14px 14px 4px !important; } .items .num::after { inset-inline: -3px; }
   .f { grid-template-columns: minmax(0, 1fr) 8em 2.6em; gap: 10px; } .edit-bar .wrap { flex-direction: column; align-items: stretch; } .edit-bar .wrap > div { justify-content: space-between; }
-  .edit-items thead { display: none; } .edit-items, .edit-items tbody { display: block; } .edit-items tr { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; padding-block: 18px; border-bottom: 1px solid var(--rule); } .edit-items tbody > tr > * { border: 0; padding: 0; } .edit-items th { grid-column: 1 / -1; font-weight: 640; } .edit-items select, .edit-items td.r input { width: 100%; max-width: none; }
   .minis { gap: 16px; } .sim-out { padding: 24px 20px; }
 }
+
+@media (max-width: 900px) { .edit-items thead { display: none; } .edit-items, .edit-items tbody { display: block; } .edit-items tr { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; padding-block: 18px; border-bottom: 1px solid var(--rule); } .edit-items tbody > tr > * { border: 0; padding: 0; } .edit-items th { grid-column: 1 / -1; font-weight: 640; } .edit-items select, .edit-items td.r input { width: 100%; max-width: none; } }

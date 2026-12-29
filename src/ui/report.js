@@ -3,6 +3,9 @@ import { h, clear, uid } from './dom.js';
 import { eur, eur0, num2, qty, pct, unitLabel, plural, isNum, round2, periodLabel, periodShort } from './format.js';
 import { donut, waterfall, ruler, lines, columns, releaseCharts } from './charts.js';
 import { split, composition, itemsOf, sentence, overtime, travel, timeValue, brackets, val, GROUP_LABEL, COMP_ORDER, TRATT_ORDER } from './derive.js';
+// Sotto 640px Quantità e Base spariscono: i colspan devono contare due colonne in meno.
+const narrow = matchMedia('(max-width: 640px)'), span = n => narrow.matches ? n - 2 : n;
+narrow.addEventListener('change', () => { for (const c of document.querySelectorAll('[data-span]')) c.colSpan = span(+c.dataset.span); });
 
 export const SECTIONS = [['sintesi', 'Dove va'], ['cascata', 'Lordo e netto'], ['composizione', 'Il lordo'], ['tempo', 'Il tuo tempo'], ['imposte', 'Imposte'], ['contributi', 'Contributi'], ['straordinari', 'Straordinari'], ['trasferte', 'Trasferte'], ['ferie', 'Ferie'], ['tfr', 'TFR'], ['controlli', 'Controlli'], ['voci', 'Tutte le voci']];
 const itemVal = i => ({ v: i.amount, how: i.manual ? 'manuale' : 'letto', ref: i.ref, letto: i.letto });
@@ -220,9 +223,9 @@ function voci(ctx, p) {
   const q = h('input', { type: 'search', id: 'cerca-voci', placeholder: 'Per esempio: IRPEF', autocomplete: 'off' }), wrap = h('div'), count = h('p.muted', { role: 'status' });
   const groups = [...COMP_ORDER.map(g => ['comp', g]), ...TRATT_ORDER.map(g => ['tratt', g]), ['tratt', 'altro']], done = new Set(), body = [];
   const cell = raw => {
-    const same = v => (isNum(v) && Math.abs(v - raw.amount) < .005 && !raw.unit ? null : v), i = { ...raw, qty: same(raw.qty), base: same(raw.base) };
+    const same = v => (isNum(v) && Math.abs(v - raw.amount) < .005 && !raw.unit ? null : v), i = { ...raw, unit: raw.unit ?? (/rimborso_km/.test(raw.cat) ? 'km' : null), qty: same(raw.qty), base: same(raw.base) };
     const id = uid('spiega'), ex = ctx.api.explain?.(i), info = ex ?? { term: i.desc, short: 'Voce non presente nel dizionario.', long: 'Chiedi al tuo ufficio paghe che cosa indica questa descrizione.' };
-    const det = h('tr.explain', { id, hidden: true }, h('td', { colspan: 5 }, h('div', null, h('p', null, h('strong', { text: info.term }), '. ', info.short), info.long && info.long !== info.short ? h('p', { text: info.long }) : null, h('div.row-actions', null, i.ref ? h('button.quiet', { type: 'button', onclick: () => ctx.show({ label: i.desc, val: itemVal(i), item: i }) }, 'Fammelo vedere sul cedolino') : null, h('button.quiet', { type: 'button', onclick: () => ctx.go('correggi') }, 'Correggi')))));
+    const det = h('tr.explain', { id, hidden: true }, h('td', { colspan: span(5), 'data-span': 5 }, h('div', null, h('p', null, h('strong', { text: info.term }), '. ', info.short), info.long && info.long !== info.short ? h('p', { text: info.long }) : null, h('div.row-actions', null, i.ref ? h('button.quiet', { type: 'button', onclick: () => ctx.show({ label: i.desc, val: itemVal(i), item: i }) }, 'Fammelo vedere sul cedolino') : null, h('button.quiet', { type: 'button', onclick: () => ctx.go('correggi') }, 'Correggi')))));
     const btn = h('button.desc', { type: 'button', 'aria-expanded': 'false', 'aria-controls': id, onclick: () => { const o = det.hidden; det.hidden = !o; btn.setAttribute('aria-expanded', o); } }, h('span', { text: i.desc }));
     const meta = [isNum(i.qty) ? unitLabel(i.qty, i.unit) : null, isNum(i.base) ? `base ${num2(i.base)}` : null].filter(Boolean).join(', ');
     const amt = () => itemButton(ctx, i, { text: num2(i.amount) });
@@ -231,7 +234,7 @@ function voci(ctx, p) {
   const push = (label, items, side) => {
     if (!items.length) return;
     items.forEach(i => done.add(i));
-    const cells = items.map(cell), tot = side === 'info' ? null : items.reduce((a, i) => a + i.amount, 0), head = h('tr.grp', null, h('th', { scope: 'rowgroup', colspan: 3, text: label }), h('td.r.sens', { num: side === 'comp' && items.length > 1 ? num2(tot) : '' }), h('td.r.sens', { num: side === 'tratt' && items.length > 1 ? num2(tot) : '' }));
+    const cells = items.map(cell), tot = side === 'info' ? null : items.reduce((a, i) => a + i.amount, 0), head = h('tr.grp', null, h('th', { scope: 'rowgroup', colspan: span(3), 'data-span': 3, text: label }), h('td.r.sens', { num: side === 'comp' && items.length > 1 ? num2(tot) : '' }), h('td.r.sens', { num: side === 'tratt' && items.length > 1 ? num2(tot) : '' }));
     body.push({ tb: h('tbody', null, head, cells.flatMap(c => c.rows)), cells });
   };
   for (const [side, g] of groups) push(GROUP_LABEL[g], itemsOf(p, g, side), side);

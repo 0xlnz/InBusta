@@ -123,6 +123,7 @@ button.part .tab { color: var(--link); text-decoration: underline dotted; text-u
 .discreta .sens-n, .discreta svg .sens { filter: blur(8px); user-select: none; }
 .discreta :is(span, b, p, dd, td, input, textarea).sens { color: transparent; background: color-mix(in srgb, var(--ink) 20%, var(--paper)); border-radius: 5px; user-select: none; text-decoration: none !important; }
 .discreta :is(.start-band, .band) .sens { background: color-mix(in srgb, var(--on-band) 28%, var(--band)); } .discreta .band .window .sens { background: color-mix(in srgb, var(--ink) 20%, var(--paper)); }
+.discreta .giant .sens { display: inline-block; line-height: .92; border-radius: 10px; }
 .discreta :is(input, textarea).sens:focus { color: var(--ink); background: var(--paper); }
 .discreta .mat { filter: blur(9px); }
 

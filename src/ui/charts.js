@@ -116,12 +116,12 @@ export function waterfall({ rows, label, horizontal = false, format = eur0 }) {
       });
       return root;
     }
-    const wide = w >= 560, rowH = wide ? (rows.some(r => r.note) ? 46 : 40) : 56, H = bars.length * rowH + 4, lx = wide ? Math.min(230, w * .3) : 0, vx = 104;
+    const wide = w >= 560, rowH = wide ? (rows.some(r => r.note) ? 46 : 40) : 56, H = bars.length * rowH + 4, lx = wide ? Math.min(240, w * .36) : 0, vx = 104;
     const x = v => lx + (v - lo) / (hi - lo || 1) * (w - lx - vx);
     const root = svg(w, H, label);
     bars.forEach((b, i) => {
       const y0 = i * rowH, by = wide ? y0 + 10 : y0 + 26, x0 = x(Math.min(b.from, b.to)), bw = Math.max(2, x(Math.max(b.from, b.to)) - x0);
-      if (i < bars.length - 1) root.append(s('line', { x1: x(b.to), x2: x(b.to), y1: by + 22, y2: by + rowH - 2, class: 'joint' }));
+      if (wide && i < bars.length - 1) root.append(s('line', { x1: x(b.to), x2: x(b.to), y1: by + 22, y2: by + rowH - 2, class: 'joint' }));
       const hit = s('g', null, s('rect', { x: 0, y: y0, width: w, height: rowH, class: 'hit' }), bar(x0, by, bw, 20, b.to >= b.from ? 'right' : 'left', { class: 'mark ' + b.color }));
       root.append(hot(hit, `${b.label}: ${rowTip(b)[0].value}`, rowTip(b)));
       const cap = Math.floor((wide ? lx - 14 : w) / 7.4), name = b.label.length > cap ? b.label.slice(0, cap - 1).trimEnd() + '…' : b.label;
@@ -216,9 +216,9 @@ export function ruler({ brackets, value, label }) {
       from = to;
     });
     root.append(T(0, top + 48, '0 €', { class: 't-tick' }));
-    const vx = X(value), right = vx > w * .5;
+    const vx = X(value), right = vx > w * .5, amount = eur0(Math.round(value / 100) * 100), room = right ? vx : w - vx;
     root.append(s('line', { x1: vx, x2: vx, y1: 12, y2: top + 32, class: 'needle' }), s('circle', { cx: vx, cy: 12, r: 5, class: 'needle-dot' }));
-    root.append(T(vx + (right ? -12 : 12), 17, `Tu, circa ${eur0(Math.round(value / 100) * 100)} l'anno`, { class: 't-value sens', 'text-anchor': right ? 'end' : 'start' }));
+    root.append(T(vx + (right ? -12 : 12), 17, room > 215 ? `Tu, circa ${amount} l'anno` : `Tu, ${amount}`, { class: 't-value sens', 'text-anchor': right ? 'end' : 'start' }));
     return root;
   });
 }

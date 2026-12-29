@@ -14,9 +14,10 @@ async function load() {
   const parts = [['analyze', '../core/analyze.js'], ['lexicon', '../core/lexicon.js'], ['tax', '../core/tax.js'], ['insights', '../core/insights.js'], ['glossary', '../core/glossary.js'], ['export', '../core/export.js']];
   const got = await Promise.allSettled(parts.map(([, u]) => import(u)));
   got.forEach((r, i) => { if (r.status === 'fulfilled') Object.assign(api, r.value); else console.warn('modulo assente:', parts[i][0], r.reason?.message); });
-  if (got.some(r => r.status === 'rejected')) try { const m = await import('./mock.js'); for (const [k, v] of Object.entries(m.mockApi)) api[k] ??= v; } catch { /* i finti moduli esistono solo in sviluppo */ }
+  if (got.some(r => r.status === 'rejected')) throw new Error('moduli mancanti');
 }
-const ready = load();
+let broken = false;
+const ready = load().catch(e => { console.error(e); broken = true; });
 
 // ---- stato
 const st = { list: [], cur: null, n: 0 };
@@ -135,7 +136,9 @@ function first(list, demo, last, added) {
 }
 async function openFiles(files, demo) {
   if (busy) return; busy = true;
-  await ready; clear(errBox); errBox.hidden = true; clear($('#avvisi')); $('#avvisi').hidden = true; env.classList.add('working'); document.body.classList.add('busy');
+  await ready;
+  if (broken) { clear(errBox); errBox.hidden = false; errBox.append(h('div.wrap', null, h('p', { text: 'L\'app non si è caricata del tutto. Ricarica la pagina e riprova.' }))); busy = false; return; }
+  clear(errBox); errBox.hidden = true; clear($('#avvisi')); $('#avvisi').hidden = true; env.classList.add('working'); document.body.classList.add('busy');
   const errors = []; let added = 0;
   const jobs = demo ? [null] : [...files];
   for (const [i, file] of jobs.entries()) {
@@ -147,7 +150,7 @@ async function openFiles(files, demo) {
         let data = null;
         try { const res = await fetch('samples/demo.json'); if (res.ok) data = await res.json(); } catch { /* sotto */ }
         if (data?.pages) { const pages = data.pages.map(p => ({ ...p, source: 'demo', tokens: p.tokens.map(t => (Array.isArray(t) ? { text: t[0], x: t[1], y: t[2], w: t[3], h: t[4], base: t[5], fs: t[6], ang: 0 } : t)) })); r = addDocs(pages, { pages, demo: true }, name); }
-        else { let m = null; try { m = await import('./mock.js'); } catch { /* assente */ } if (!m) throw new Known('L\'esempio non si è caricato.', 'Ricarica la pagina e riprova.'); const keep = api.analyze; api.analyze = m.mockApi.analyze; try { r = addDocs(m.mockPages, { pages: m.mockPages, demo: true }, name); } finally { api.analyze = keep; } }
+        else throw new Known('L\'esempio non si è caricato.', 'Ricarica la pagina e riprova.');
       } else { const o = await openOne(file); r = addDocs(o.pages, o.src, name); }
       added += r.added; if (r.dup.length) errors.push({ name, msg: `Già aperto: ${r.dup.join(', ')}.` });
     } catch (e) {

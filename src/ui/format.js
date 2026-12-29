@@ -16,7 +16,7 @@ export const qty = v => minus(upTo2.format(v));
 export const dec1 = v => minus(upTo1.format(v));
 export const pct = (v, d = 1) => minus(nf(0, d).format(v * 100)) + '%';
 export const plural = (n, one, many) => `${qty(n)}${NB}${n === 1 ? one : many}`;
-export const unitLabel = (n, unit) => unit === 'ore' ? plural(n, 'ora', 'ore') : unit === 'giorni' ? plural(n, 'giorno', 'giorni') : unit === '%' ? qty(n) + '%' : qty(n);
+export const unitLabel = (n, unit) => unit === 'ore' ? plural(n, 'ora', 'ore') : unit === 'giorni' ? plural(n, 'giorno', 'giorni') : unit === 'km' ? qty(n) + ' km' : unit === '%' ? qty(n) + '%' : qty(n);
 
 /** "1.234,56" "1234.56" "€ 12" "12,50-" -> numero, null se non è un numero. */
 export function parseNum(s) {
